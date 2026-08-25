@@ -16,7 +16,7 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
 
-import { db } from "@/lib/firebase";
+import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
 import { StatusEquipamento, type Equipamento } from "@/models/equipamento";
 import type { EquipamentoRepository } from "@/repositories/equipamento.repository";
@@ -28,10 +28,20 @@ import type { EquipamentoRepository } from "@/repositories/equipamento.repositor
  * entidade de domínio acontece aqui.
  */
 export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
-  private readonly colecao;
+  private readonly colecaoEquipamentos;
 
   constructor(firestore: Firestore = db) {
-    this.colecao = collection(firestore, COLECOES.EQUIPAMENTOS);
+    this.colecaoEquipamentos = collection(firestore, COLECOES.EQUIPAMENTOS);
+  }
+
+  /**
+   * Referência da coleção, validando antes que as credenciais do Firebase
+   * existam (RNF-05). Sem essa checagem o SDK falharia com um erro genérico de
+   * rede; aqui a causa real chega à interface em uma mensagem legível.
+   */
+  private get colecao() {
+    if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
+    return this.colecaoEquipamentos;
   }
 
   /** Converte um documento do Firestore na entidade de domínio. */

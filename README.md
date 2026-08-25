@@ -78,6 +78,9 @@ npm run dev                  # http://localhost:3000
 As credenciais do Firebase são lidas de variáveis de ambiente (RNF-05);
 ver `.env.example`. O arquivo `.env.local` não é versionado.
 
+Onde encontrar cada credencial, a estrutura das coleções do Firestore, as
+convenções de data e as Security Rules estão em **[docs/FIREBASE.md](docs/FIREBASE.md)**.
+
 ## Scripts
 
 - `npm run dev` — servidor de desenvolvimento

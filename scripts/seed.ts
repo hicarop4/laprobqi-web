@@ -119,7 +119,7 @@ const PRODUTOS = [
   { nome: "Glicose Anidra", codigo: "ACU", quantidade: 5, unidade: "kg", validadeEmDias: 700, observacoes: "" },
   { nome: "Azul de Metileno", codigo: "COR", quantidade: 25, unidade: "g", validadeEmDias: null, observacoes: "" },
   { nome: "Cloreto de Sódio P.A.", codigo: "SAIS", quantidade: 3, unidade: "kg", validadeEmDias: null, observacoes: "" },
-  { nome: "Extrato de Levedura", codigo: "RGF", quantidade: 0, unidade: "g", validadeEmDias: 90, observacoes: "Estoque zerado — não aparece na saída (RN-12)." },
+  { nome: "Extrato de Levedura", codigo: "RGF", quantidade: 0, unidade: "g", validadeEmDias: 90, observacoes: "Estoque zerado — não deve aparecer na saída." },
 ];
 
 // ---------------------------------------------------------------------------
@@ -327,7 +327,7 @@ async function main(): Promise<void> {
     }
     console.log(`  ${registros.length} registros de uso.`);
 
-    // logs_reservas: auditoria (RN-14). Vocabulário de status difere de `reservas`.
+    // logs_reservas: auditoria. Vocabulário de status difere de `reservas`.
     console.log("Gravando logs de reservas...");
     for (const [i, r] of reservas.entries()) {
       const id = `seed-log-${String(i + 1).padStart(2, "0")}`;

@@ -6,7 +6,7 @@ não da documentação — em vários pontos os dois divergem, e o código é a 
 verdade sobre o que realmente está gravado no banco. As divergências encontradas
 estão listadas na seção final.
 
-> **RNF-14** — a versão web deve conectar-se ao **mesmo projeto Firebase já em
+> **RNF-11** — a versão web deve conectar-se ao **mesmo projeto Firebase já em
 > produção**, reaproveitando coleções e Security Rules, **sem migração de
 > dados**. Portanto, no cenário normal você **não cria coleção nenhuma**: apenas
 > aponta a aplicação para o projeto existente.
@@ -28,7 +28,7 @@ descartável para testar escrita.
 ### Cenário B — você não tem acesso e precisa de um projeto próprio
 
 Crie um projeto novo e replique a estrutura das seções 4 a 7. Serve para
-desenvolver, mas **não cumpre o RNF-14** — na monografia isso precisa ser
+desenvolver, mas **não cumpre o RNF-11** — na monografia isso precisa ser
 declarado como limitação, ou o acesso à produção precisa ser obtido antes da
 avaliação com usuários reais.
 
@@ -85,7 +85,7 @@ encontrados no sistema"* — é a checagem em
 [`auth.service.ts`](../src/services/auth.service.ts), que espelha o
 `UsuarioRepositoryFirebase.autenticar` do Android.
 
-Para criar um **Coordenador** (necessário para testar RF-21..23, RF-36..42):
+Para criar um **Coordenador** (necessário para testar RF-10, RF-14 e RF-15):
 
 1. *Authentication* → *Users* → *Add user* → informe e-mail e senha.
 2. Copie o **UID** gerado.
@@ -103,8 +103,8 @@ Para criar um **Coordenador** (necessário para testar RF-21..23, RF-36..42):
 Para um Aluno, idem com `nivelAcesso: "ALUNO"`.
 
 > As Security Rules **impedem** que o próprio usuário altere seu `nivelAcesso`
-> (RN-02). Promover alguém a Coordenador só pelo Console ou pelo fluxo de
-> aprovação (RF-40..42).
+> (RF-03). Promover alguém a Coordenador só pelo Console ou pelo fluxo de
+> aprovação (RF-15).
 
 ---
 
@@ -201,7 +201,7 @@ todas as outras. Ver seção 5.
 > O campo `id` do `Produto` Java é `int` e serve só ao SQLite legado — **não vai
 > para o Firestore**.
 
-### `solicitacoes_coordenador/{id}` — RF-04, RF-40..42
+### `solicitacoes_coordenador/{id}` — RF-02, RF-15
 
 | Campo                      | Tipo Firestore | Observação                            |
 | -------------------------- | -------------- | ------------------------------------- |
@@ -213,9 +213,9 @@ todas as outras. Ver seção 5.
 | `coordenadorAprovadorId`   | string         | preenchido na aprovação               |
 | `coordenadorAprovadorNome` | string         |                                       |
 | `dataAprovacao`            | string         |                                       |
-| `motivoRejeicao`           | string         | RF-42                                 |
+| `motivoRejeicao`           | string         | RF-15                                 |
 
-### `logs_reservas/{id}` — auditoria (RN-14, não editável pelo usuário)
+### `logs_reservas/{id}` — auditoria de reservas, não editável pelo usuário
 
 | Campo                  | Tipo Firestore | Observação                          |
 | ---------------------- | -------------- | ----------------------------------- |
@@ -237,7 +237,7 @@ todas as outras. Ver seção 5.
 
 | Campo                 | Tipo Firestore | Observação                       |
 | --------------------- | -------------- | -------------------------------- |
-| `urlPastaGoogleDrive` | string         | RF-33, RF-34                     |
+| `urlPastaGoogleDrive` | string         | RF-16                            |
 | `instrucoes`          | string         | texto livre exibido ao usuário   |
 | `ultimaAtualizacao`   | string         | formato `dd/MM/yyyy HH:mm`       |
 | `atualizadoPor`       | string         | e-mail do coordenador            |
@@ -271,14 +271,15 @@ usa `yyyy-MM-dd` + `HH:mm`.
 **Consequências para a web:**
 
 - `horaInicio` e `horaFim` de `reservas` **não são horários isolados**: são
-  instantes completos (data + hora). A validação de conflito (RN-08, RF-18) pode
-  compará-los diretamente, sem remontar data + hora.
-- O filtro por período do relatório de presenças (RF-37) **não pode** usar
+  instantes completos (data + hora). A validação de conflito (RF-07) pode
+  compará-los diretamente, sem remontar data + hora. É também o que permite
+  reservas de vários dias sem campo adicional.
+- O filtro por período do relatório de presenças (RF-14) **não pode** usar
   `where` com Timestamp em `presencas_lab` — as datas são strings. Como o
   formato é `yyyy-MM-dd`, a ordem lexicográfica coincide com a cronológica, então
   comparação de strings funciona.
 - **Escrever `serverTimestamp()` onde o Android espera string (ou vice-versa)
-  quebra o app Android em produção.** É o risco mais concreto do RNF-14. Toda
+  quebra o app Android em produção.** É o risco mais concreto do RNF-11. Toda
   escrita nova pela web deve respeitar a tabela acima.
 
 ---
@@ -312,7 +313,7 @@ Resumo do que elas garantem (RNF-04):
    que a proteção de rota (RNF-03) precisa ser resolvida.
 
 2. **`configuracoes/documentos` permite escrita por qualquer autenticado**, o
-   que **viola a RN-15** ("só Coordenadores configuram a URL de documentos"). É
+   que **viola o RF-16** ("o Coordenador configura o link da pasta"). É
    um bug das regras atuais, herdado do Android. Corrigir trocando
    `allow write: if request.auth != null;` por `allow write: if isCoordinator();`
    — mas isso altera produção e afeta o app Android, então é decisão sua.
@@ -347,6 +348,101 @@ código vence** — é ele que produziu os dados em produção.
 | Coleção de presenças | `presencas` | **`presencas_lab`** — confirmado na constante `PresencaLabRepositoryFirestore.COLLECTION` |
 | `reservas.dataFim` | listado como campo | **nunca é gravado** — existe no modelo Java, mas o repositório não o persiste |
 | Tipos de data | modelos Java declaram `String` | convertidos para **Timestamp** na fronteira do repositório |
-| `equipamentos.linkPop` | — | **não existe no Android**; o campo foi introduzido só no modelo web ([`models/equipamento.ts`](../src/models/equipamento.ts)). Ou é uma extensão deliberada da versão web — e precisa entrar no capítulo comparativo — ou deve ser removido. **Decisão pendente.** |
+| `equipamentos.linkPop` | — | **não existe no Android**. É extensão deliberada da versão web, exigida pelo **RF-10** — ver seção 9. |
 
 `lib/collections.ts` já usa `presencas_lab`, ou seja, está correto.
+
+---
+
+## 9. Mudanças de schema previstas pelo TCC web
+
+As seções 4 e 5 descrevem o schema **como está em produção hoje**, gravado pelo
+app Android. O TCC web (`Texto Parcial/UFV-modelo-TCC.tex`) especifica
+funcionalidades que o Android não tem, e algumas exigem campos ou coleções
+novas. Esta seção é a diferença entre os dois.
+
+> ⚠️ Toda mudança aqui esbarra na **RNF-11** (mesmo Firebase de produção, sem
+> migração de dados). A regra prática: **adicionar** campos é seguro — o Android
+> ignora o que não conhece; **alterar o tipo** de um campo existente quebra o
+> Android, que lê com `getString`/`getTimestamp` tipados e recebe `null`.
+
+| # | Mudança | Origem | Tipo | Situação |
+| - | ------- | ------ | ---- | -------- |
+| 1 | `equipamentos.linkPop` | RF-10 | string (URL) | ✅ implementado no modelo e no seed |
+| 2 | `presencas_lab` com horários precisos | RF-04 | Timestamp | ⚠️ conflita com RNF-11 — ver abaixo |
+| 3 | `presencas_lab.checklistLimpeza` | Caso de uso *Registrar presença* | a definir | ⚠️ itens do checklist não especificados |
+| 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
+| 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
+| 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
+
+### 1. `equipamentos.linkPop` — campo novo, seguro
+
+RF-10 exige que o Coordenador cadastre "o link para o POP específico de cada
+equipamento". Não existe no Android. Como é aditivo, o app Android continua
+funcionando: ele simplesmente não lê esse campo.
+
+### 2. `presencas_lab` — o único conflito real
+
+RF-04 pede "armazenamento de **timestamps precisos**"; o caso de uso repete
+"horários **precisos** de entrada e saída". Mas em produção esses campos são
+strings de precisão de minuto, sem fuso:
+
+```
+dataEntrada: "2026-08-25"   horaEntrada: "08:45"
+```
+
+Gravar Timestamp nesses mesmos campos faz o `getString("dataEntrada")` do
+Android devolver `null` — o histórico de presenças quebra no app em produção.
+
+**Solução recomendada — escrita dupla, aditiva:**
+
+| Campo | Tipo | Para quem |
+| ----- | ---- | --------- |
+| `dataEntrada`, `horaEntrada`, `dataSaida`, `horaSaida` | string (mantidos) | compatibilidade com o Android |
+| `dataHoraEntrada`, `dataHoraSaida` | **Timestamp** (novos) | precisão exigida pelo RF-04 |
+
+A web grava os dois e lê o Timestamp quando existe, caindo para as strings em
+documentos legados — o mesmo padrão defensivo já usado em
+[`equipamento.firestore.ts`](../src/repositories/firestore/equipamento.firestore.ts).
+Atende RF-04 e RNF-11 ao mesmo tempo, e rende um achado concreto para o capítulo
+comparativo: *a portabilidade sem migração obriga a conviver com o schema legado
+em vez de corrigi-lo*.
+
+### 3. `presencas_lab.checklistLimpeza` — falta especificação
+
+O caso de uso torna o checklist **obrigatório** no check-out ("Checklist
+incompleto: o sistema exibe aviso e não permite o check-out"), mas não lista
+quais itens o compõem. É conteúdo que depende do laboratório, não decisão
+técnica — precisa vir da coordenadora.
+
+### 4. `produtos` — estoque mínimo
+
+RF-12 fala em "produtos com estoque **abaixo do mínimo**". O `Produto` do Android
+não tem esse campo; hoje o alerta é só por validade. Campo novo, numérico,
+por produto.
+
+### 5. Coleção `projetos` — sem RF
+
+O caso de uso *Gerenciar projetos* prevê criar, editar, excluir projetos de
+pesquisa e associar alunos a eles. No Android era um botão desabilitado. Campos
+sugeridos: `nome`, `descricao`, `alunos` (array de UIDs). Coleção nova, sem
+impacto no Android.
+
+### 6. Reservas de múltiplos dias — já representável
+
+RF-07 permite reservas que "abrangem dias diferentes". Isso **não exige campo
+novo**: `horaInicio` e `horaFim` já são Timestamps completos (data + hora), então
+uma reserva de três dias é `horaInicio` no dia 1 e `horaFim` no dia 3.
+
+Detalhe de compatibilidade: o `Reserva.java` tem um campo `dataFim`, mas o
+repositório Android **nunca o grava nem o lê**. Ao exibir uma reserva de vários
+dias criada pela web, o app Android mostrará apenas o dia inicial — degradação
+graciosa, não quebra. Vale citar no comparativo.
+
+### Lacunas no próprio texto do TCC
+
+Encontradas ao conferir o `.tex`, para correção na monografia:
+
+- **RNF-02 não existe** — a numeração salta de RNF-01 para RNF-03.
+- **"Gerenciar projetos" e o "checklist de limpeza"** aparecem nos casos de uso
+  mas **não têm RF correspondente** nas tabelas de requisitos.

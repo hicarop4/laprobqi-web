@@ -81,14 +81,14 @@ const epochString = (d: Date) => String(d.getTime());
 // ---------------------------------------------------------------------------
 
 const EQUIPAMENTOS = [
-  { nome: "Agitador Magnético com Aquecimento", descricao: "Agitador de bancada com placa aquecedora, até 350 °C.", status: StatusEquipamento.DISPONIVEL, emManutencao: false },
-  { nome: "Autoclave Vertical 75 L", descricao: "Esterilização de meios de cultura e vidraria.", status: StatusEquipamento.DISPONIVEL, emManutencao: false },
-  { nome: "Banho-Maria Termostático", descricao: "Banho com circulação, faixa de 5 a 100 °C.", status: StatusEquipamento.DISPONIVEL, emManutencao: false },
-  { nome: "Biorreator de Bancada 5 L", descricao: "Fermentador com controle de pH, temperatura e aeração.", status: StatusEquipamento.RESERVADO, emManutencao: false },
-  { nome: "Centrífuga Refrigerada", descricao: "Até 15.000 rpm, controle de temperatura de -9 a 40 °C.", status: StatusEquipamento.EM_USO, emManutencao: false },
-  { nome: "Espectrofotômetro UV-Vis", descricao: "Leitura de 190 a 1100 nm, cubeta de quartzo.", status: StatusEquipamento.DISPONIVEL, emManutencao: false },
+  { nome: "Agitador Magnético com Aquecimento", descricao: "Agitador de bancada com placa aquecedora, até 350 °C.", status: StatusEquipamento.DISPONIVEL, emManutencao: false, linkPop: "https://drive.google.com/file/d/EXEMPLO-POP-001-agitador-magnetico/view"},
+  { nome: "Autoclave Vertical 75 L", descricao: "Esterilização de meios de cultura e vidraria.", status: StatusEquipamento.DISPONIVEL, emManutencao: false, linkPop: "https://drive.google.com/file/d/EXEMPLO-POP-002-autoclave/view"},
+  { nome: "Banho-Maria Termostático", descricao: "Banho com circulação, faixa de 5 a 100 °C.", status: StatusEquipamento.DISPONIVEL, emManutencao: false, linkPop: "https://drive.google.com/file/d/EXEMPLO-POP-003-banho-maria/view"},
+  { nome: "Biorreator de Bancada 5 L", descricao: "Fermentador com controle de pH, temperatura e aeração.", status: StatusEquipamento.RESERVADO, emManutencao: false, linkPop: "https://drive.google.com/file/d/EXEMPLO-POP-004-biorreator/view"},
+  { nome: "Centrífuga Refrigerada", descricao: "Até 15.000 rpm, controle de temperatura de -9 a 40 °C.", status: StatusEquipamento.EM_USO, emManutencao: false, linkPop: "https://drive.google.com/file/d/EXEMPLO-POP-005-centrifuga/view"},
+  { nome: "Espectrofotômetro UV-Vis", descricao: "Leitura de 190 a 1100 nm, cubeta de quartzo.", status: StatusEquipamento.DISPONIVEL, emManutencao: false, linkPop: "https://drive.google.com/file/d/EXEMPLO-POP-006-espectrofotometro/view"},
   { nome: "Estufa de Secagem e Esterilização", descricao: "Estufa de circulação forçada, até 200 °C.", status: StatusEquipamento.DISPONIVEL, emManutencao: false },
-  { nome: "pHmetro de Bancada", descricao: "Eletrodo de vidro combinado, compensação automática.", status: StatusEquipamento.DISPONIVEL, emManutencao: true },
+  { nome: "pHmetro de Bancada", descricao: "Eletrodo de vidro combinado, compensação automática.", status: StatusEquipamento.DISPONIVEL, emManutencao: true, linkPop: "https://drive.google.com/file/d/EXEMPLO-POP-008-phmetro/view"},
 ];
 
 /**
@@ -220,6 +220,10 @@ async function main(): Promise<void> {
         descricao: eq.descricao,
         status: eq.status,
         emManutencao: eq.emManutencao,
+        // RF-10 — link do POP específico do equipamento. Campo NOVO da versão
+        // web: não existe no app Android. Omitido quando ausente, pois o
+        // Firestore recusa valores undefined.
+        ...("linkPop" in eq ? { linkPop: eq.linkPop } : {}),
         dataCriacao: ts(emDias(-90)), // Timestamp, como o Android grava
       });
     }

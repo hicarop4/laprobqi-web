@@ -1,36 +1,33 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# dependências
 /node_modules
 /.pnp
 .pnp.js
 
-# testing
-/coverage
-
-# next.js
+# build / next
 /.next/
 /out/
-
-# production
 /build
+next-env.d.ts
 
-# misc
-.DS_Store
-*.pem
+# variáveis de ambiente (RNF-05 — credenciais do Firebase nunca versionadas)
+.env
+.env.local
+.env*.local
 
-# debug
+# logs e SO
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+.DS_Store
+*.pem
 
-# local env files
-.env*.local
-.env
+# editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
 
-# vercel
-.vercel
-
-# typescript
+# artefatos de build do TypeScript
 *.tsbuildinfo
-next-env.d.ts
+
+# deploy
+.vercel

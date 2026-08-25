@@ -1,0 +1,19 @@
+{
+  "comum": {
+    "app": "LaProBqi",
+    "carregando": "Loading...",
+    "entrar": "Sign in",
+    "sair": "Sign out"
+  },
+  "equipamentos": {
+    "titulo": "Equipment",
+    "buscar": "Search by name",
+    "vazio": "No equipment found.",
+    "status": {
+      "DISPONIVEL": "Available",
+      "RESERVADO": "Reserved",
+      "EM_USO": "In Use"
+    },
+    "emManutencao": "Under Maintenance"
+  }
+}

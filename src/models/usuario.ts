@@ -1,6 +1,7 @@
 /**
  * CAMADA DE DOMÍNIO — entidade Usuario (coleção Firestore `usuarios`).
- * Espelha o modelo `Usuario` do app Android.
+ * Espelha o modelo `Usuario` do app Android, acrescido do status de aprovação
+ * exigido pelo caso de uso "Aprovar cadastro de usuário".
  */
 
 /** Nível de acesso do usuário (RF-02, RF-03). */
@@ -9,15 +10,49 @@ export enum NivelAcesso {
   COORDENADOR = "COORDENADOR",
 }
 
+/**
+ * Situação do cadastro (RF-02). Campo NOVO da versão web: no Android só havia
+ * aprovação para o perfil Coordenador, e qualquer pessoa virava Aluno na hora.
+ * O caso de uso "Aprovar cadastro de usuário" estende a aprovação a todos —
+ * "necessário pois qualquer pessoa pode se cadastrar na aplicação web".
+ *
+ * Aditivo e seguro: o app Android não lê este campo e segue funcionando. A
+ * contrapartida é que um cadastro pendente feito pela web ainda entra pelo
+ * Android — limitação a registrar no capítulo comparativo.
+ */
+export enum StatusCadastro {
+  PENDENTE = "PENDENTE",
+  APROVADO = "APROVADO",
+  REJEITADO = "REJEITADO",
+}
+
 export interface Usuario {
   /** Corresponde ao UID do Firebase Authentication. */
   id: string;
   nome: string;
   email: string;
   nivelAcesso: NivelAcesso;
+  /**
+   * Ausente nos documentos criados pelo Android. Documentos sem este campo são
+   * tratados como aprovados — ver {@link estaAprovado} — para não trancar
+   * usuários que já usam o sistema em produção (RNF-11).
+   */
+  status?: StatusCadastro;
+  /** Motivo informado pelo Coordenador ao rejeitar (RF-15). */
+  motivoRejeicao?: string;
 }
 
 /** Verdadeiro se o usuário tem perfil Coordenador (RF-03). */
 export function isCoordenador(usuario: Usuario | null): boolean {
   return usuario?.nivelAcesso === NivelAcesso.COORDENADOR;
+}
+
+/**
+ * Verdadeiro se o cadastro está liberado para uso (RF-02). A ausência do campo
+ * significa cadastro legado, criado pelo Android antes da aprovação existir —
+ * e legado é tratado como aprovado.
+ */
+export function estaAprovado(usuario: Usuario | null): boolean {
+  if (!usuario) return false;
+  return usuario.status === undefined || usuario.status === StatusCadastro.APROVADO;
 }

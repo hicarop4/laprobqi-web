@@ -108,18 +108,21 @@ const CATEGORIAS: Record<string, { categoria: string; cor: string; hexColor: str
   IND: { categoria: "Reagentes não classificados/Indefinidos", cor: "Cinza", hexColor: "#9E9E9E" },
 };
 
-/** `validadeEmDias: null` = produto sem validade aplicável. Valores negativos = vencido. */
+/**
+ * `validadeEmDias: null` = produto sem validade aplicável; negativo = vencido.
+ * `quantidadeMinima` (RF-12) é campo NOVO da web: `undefined` = sem mínimo.
+ */
 const PRODUTOS = [
-  { nome: "Ácido Sulfúrico P.A.", codigo: "COM", quantidade: 2.5, unidade: "L", validadeEmDias: 400, observacoes: "Armazenar em capela." },
-  { nome: "Albumina Sérica Bovina (BSA)", codigo: "PAA", quantidade: 100, unidade: "g", validadeEmDias: 20, observacoes: "" },
-  { nome: "Caseína Hidrolisada", codigo: "PAA", quantidade: 500, unidade: "g", validadeEmDias: 180, observacoes: "" },
-  { nome: "Meio LB Broth", codigo: "MDC", quantidade: 1000, unidade: "g", validadeEmDias: 60, observacoes: "Meio de cultura para E. coli." },
-  { nome: "Ágar Bacteriológico", codigo: "MDC", quantidade: 250, unidade: "g", validadeEmDias: 5, observacoes: "Reposição urgente." },
-  { nome: "Celulase de Trichoderma reesei", codigo: "ENZ", quantidade: 50, unidade: "mL", validadeEmDias: -10, observacoes: "VENCIDO — descartar." },
-  { nome: "Glicose Anidra", codigo: "ACU", quantidade: 5, unidade: "kg", validadeEmDias: 700, observacoes: "" },
+  { nome: "Ácido Sulfúrico P.A.", codigo: "COM", quantidade: 2.5, unidade: "L", validadeEmDias: 400, observacoes: "Armazenar em capela.", quantidadeMinima: 1 },
+  { nome: "Albumina Sérica Bovina (BSA)", codigo: "PAA", quantidade: 100, unidade: "g", validadeEmDias: 20, observacoes: "", quantidadeMinima: 50 },
+  { nome: "Caseína Hidrolisada", codigo: "PAA", quantidade: 500, unidade: "g", validadeEmDias: 180, observacoes: "", quantidadeMinima: 200 },
+  { nome: "Meio LB Broth", codigo: "MDC", quantidade: 1000, unidade: "g", validadeEmDias: 60, observacoes: "Meio de cultura para E. coli.", quantidadeMinima: 500 },
+  { nome: "Ágar Bacteriológico", codigo: "MDC", quantidade: 250, unidade: "g", validadeEmDias: 5, observacoes: "Reposição urgente.", quantidadeMinima: 300 },
+  { nome: "Celulase de Trichoderma reesei", codigo: "ENZ", quantidade: 50, unidade: "mL", validadeEmDias: -10, observacoes: "VENCIDO — descartar.", quantidadeMinima: 20 },
+  { nome: "Glicose Anidra", codigo: "ACU", quantidade: 5, unidade: "kg", validadeEmDias: 700, observacoes: "", quantidadeMinima: 2 },
   { nome: "Azul de Metileno", codigo: "COR", quantidade: 25, unidade: "g", validadeEmDias: null, observacoes: "" },
   { nome: "Cloreto de Sódio P.A.", codigo: "SAIS", quantidade: 3, unidade: "kg", validadeEmDias: null, observacoes: "" },
-  { nome: "Extrato de Levedura", codigo: "RGF", quantidade: 0, unidade: "g", validadeEmDias: 90, observacoes: "Estoque zerado — não deve aparecer na saída." },
+  { nome: "Extrato de Levedura", codigo: "RGF", quantidade: 0, unidade: "g", validadeEmDias: 90, observacoes: "Estoque zerado — não deve aparecer na saída.", quantidadeMinima: 100 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -178,22 +181,30 @@ async function main(): Promise<void> {
     let perfil = await getDoc(refPerfil);
 
     if (!perfil.exists()) {
-      console.log(`\nNão existe o documento usuarios/${uid}.`);
-      console.log("Sem ele o login da aplicação falha e as Security Rules recusam");
-      console.log(`gravar equipamentos (exigem nivelAcesso ${NivelAcesso.COORDENADOR}).\n`);
-      const criar = await rl.question("Criar esse perfil como COORDENADOR agora? [s/N]: ");
-      if (criar.trim().toLowerCase() !== "s") {
-        throw new Error("Perfil ausente. Crie-o no Console — ver docs/FIREBASE.md, passo 6.");
-      }
-      const nomeInformado = (await rl.question("Seu nome: ")).trim();
-      await setDoc(refPerfil, {
-        id: uid,
-        nome: nomeInformado || "Coordenador de Teste",
-        email,
-        nivelAcesso: NivelAcesso.COORDENADOR,
-      });
-      console.log(`Perfil criado em usuarios/${uid}.`);
-      perfil = await getDoc(refPerfil);
+      throw new Error(
+        `Não existe o documento usuarios/${uid}.
+
+` +
+          `  As Security Rules impedem que alguém se cadastre como COORDENADOR
+` +
+          `  (restrição de cadastro seletivo), então o primeiro Coordenador tem
+` +
+          `  de ser criado pelo Console — não há como o seed criá-lo.
+
+` +
+          `  Firestore Database > coleção "usuarios" > Adicionar documento
+` +
+          `  ID do documento (cole exatamente, sem "ID automático"):
+` +
+          `    ${uid}
+` +
+          `  Campos: id="${uid}", nome, email="${email}",
+` +
+          `          nivelAcesso="${NivelAcesso.COORDENADOR}"
+
+` +
+          `  Ver docs/FIREBASE.md, passo 6.`,
+      );
     }
 
     // Um perfil que já existe nunca é promovido automaticamente: elevar
@@ -245,18 +256,23 @@ async function main(): Promise<void> {
         unidade: p.unidade,
         validade: p.validadeEmDias === null ? null : ts(emDias(p.validadeEmDias)),
         observacoes: p.observacoes,
+        // RF-12 — alerta de estoque abaixo do mínimo. Campo NOVO da versão web.
+        ...("quantidadeMinima" in p ? { quantidadeMinima: p.quantidadeMinima } : {}),
       });
     }
     console.log(`  ${PRODUTOS.length} produtos.`);
 
     // presencas_lab usa STRINGS (yyyy-MM-dd + HH:mm), não Timestamps.
     console.log("Gravando presenças...");
+    // Coordenadas aproximadas do campus da UFV em Viçosa/MG. Substituir pelas
+    // do laboratório quando forem levantadas — é o centro do raio de 50 m.
+    const LOCAL_LABORATORIO = { latitude: -20.7546, longitude: -42.8825 };
     const presencas = [
       { dias: -7, entrada: [8, 30], saida: [12, 0] },
       { dias: -5, entrada: [13, 15], saida: [18, 45] },
       { dias: -3, entrada: [9, 0], saida: [17, 30] },
       { dias: -1, entrada: [8, 0], saida: [11, 20] },
-      { dias: 0, entrada: [8, 45], saida: null }, // ainda no laboratório (RF-11)
+      { dias: 0, entrada: [8, 45], saida: null }, // ainda no laboratório (RF-05)
     ];
     for (const [i, pr] of presencas.entries()) {
       const id = `seed-presenca-${String(i + 1).padStart(2, "0")}`;
@@ -267,10 +283,23 @@ async function main(): Promise<void> {
         usuarioId: uid,
         usuarioNome: nomeUsuario,
         usuarioEmail: email,
+        // Campos legados em string, mantidos para o app Android continuar
+        // lendo o histórico de presenças (RNF-11).
         dataEntrada: dataIso(entrada),
         horaEntrada: horaCurta(entrada),
         dataSaida: saida ? dataIso(saida) : "",
         horaSaida: saida ? horaCurta(saida) : "",
+        // Campos NOVOS da web: o RF-04 exige "timestamps precisos", que as
+        // strings acima (precisão de minuto, sem fuso) não oferecem.
+        dataHoraEntrada: ts(entrada),
+        ...(saida ? { dataHoraSaida: ts(saida) } : {}),
+        // O Android valida a proximidade mas não registra onde o usuário
+        // estava, o que impede auditar a validação depois.
+        localizacaoEntrada: {
+          latitude: LOCAL_LABORATORIO.latitude,
+          longitude: LOCAL_LABORATORIO.longitude,
+          precisao: 12,
+        },
         status: saida ? "SAIU" : "PRESENTE",
       });
     }
@@ -278,10 +307,12 @@ async function main(): Promise<void> {
 
     // reservas: horaInicio/horaFim são Timestamps COMPLETOS (data + hora).
     console.log("Gravando reservas...");
+    // `diasFim` diferente de `dias` produz uma reserva que abrange vários dias
+    // (RF-07) — o caso que o retorno dos usuários pediu explicitamente.
     const reservas = [
-      { equip: 3, dias: 2, inicio: 9, fim: 12, status: "ATIVA" },
-      { equip: 4, dias: -4, inicio: 14, fim: 17, status: "FINALIZADA" },
-      { equip: 5, dias: -2, inicio: 8, fim: 10, status: "CANCELADA" },
+      { equip: 3, dias: 2, diasFim: 4, inicio: 9, fim: 12, status: "ATIVA" },
+      { equip: 4, dias: -4, diasFim: -4, inicio: 14, fim: 17, status: "FINALIZADA" },
+      { equip: 5, dias: -2, diasFim: -2, inicio: 8, fim: 10, status: "CANCELADA" },
     ];
     for (const [i, r] of reservas.entries()) {
       const id = `seed-reserva-${String(i + 1).padStart(2, "0")}`;
@@ -293,8 +324,11 @@ async function main(): Promise<void> {
         usuarioId: uid, // as Rules exigem que seja o próprio autenticado
         usuarioNome: nomeUsuario,
         dataReserva: ts(dia), // só a data, hora zerada
+        // RF-07 — data de término, para reservas que abrangem dias diferentes.
+        // Campo NOVO: existe no modelo Java, mas o Android nunca o grava.
+        dataFim: ts(emDias(r.diasFim, 0, 0)),
         horaInicio: ts(emDias(r.dias, r.inicio)), // data + hora combinadas
-        horaFim: ts(emDias(r.dias, r.fim)),
+        horaFim: ts(emDias(r.diasFim, r.fim)),
         status: r.status,
         dataCriacao: ts(emDias(r.dias - 1)),
       });
@@ -380,6 +414,33 @@ async function main(): Promise<void> {
       });
     }
     console.log(`  ${solicitacoes.length} solicitações (1 PENDENTE).`);
+
+    // projetos: coleção NOVA da versão web (caso de uso "Gerenciar projetos").
+    // No Android o botão existe mas está desabilitado.
+    console.log("Gravando projetos...");
+    const projetos = [
+      {
+        nome: "Produção de bioetanol a partir de bagaço de cana",
+        descricao: "Hidrólise enzimática e fermentação de resíduos lignocelulósicos.",
+      },
+      {
+        nome: "Caracterização de proteases fúngicas",
+        descricao: "Isolamento e caracterização bioquímica de proteases de fungos filamentosos.",
+      },
+    ];
+    for (const [i, pj] of projetos.entries()) {
+      const id = `seed-projeto-${String(i + 1).padStart(2, "0")}`;
+      await setDoc(doc(db, COLECOES.PROJETOS, id), {
+        id,
+        nome: pj.nome,
+        descricao: pj.descricao,
+        // Só há um usuário no banco de teste; um projeto fica sem alunos para
+        // exercitar o caso vazio.
+        alunos: i === 0 ? [uid] : [],
+        dataCriacao: ts(emDias(-60)),
+      });
+    }
+    console.log(`  ${projetos.length} projetos.`);
 
     // configuracoes/documentos: documento único, datas em dd/MM/yyyy HH:mm.
     console.log("Gravando configuração de documentos...");

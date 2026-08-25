@@ -1,0 +1,19 @@
+{
+  "comum": {
+    "app": "LaProBqi",
+    "carregando": "Carregando...",
+    "entrar": "Entrar",
+    "sair": "Sair"
+  },
+  "equipamentos": {
+    "titulo": "Equipamentos",
+    "buscar": "Buscar por nome",
+    "vazio": "Nenhum equipamento encontrado.",
+    "status": {
+      "DISPONIVEL": "Disponível",
+      "RESERVADO": "Reservado",
+      "EM_USO": "Em Uso"
+    },
+    "emManutencao": "Em Manutenção"
+  }
+}

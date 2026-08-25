@@ -163,7 +163,6 @@ async function main(): Promise<void> {
     console.log("As credenciais são usadas apenas nesta execução e não são gravadas.\n");
     const email = (await rl.question("E-mail: ")).trim();
     const senha = await rl.question("Senha: ");
-    rl.close();
 
     const cred = await signInWithEmailAndPassword(obterAuth(), email, senha);
     const uid = cred.user.uid;
@@ -171,20 +170,42 @@ async function main(): Promise<void> {
 
     // Confirma que o perfil existe e é COORDENADOR — sem isso as Security Rules
     // recusam a escrita em `equipamentos`, com um erro pouco explicativo.
-    const perfil = await getDoc(doc(db, COLECOES.USUARIOS, uid));
+    // O perfil vive em usuarios/{uid} e é ele que carrega o nivelAcesso; a
+    // conta do Firebase Auth sozinha não basta. As Rules permitem que o próprio
+    // usuário crie o seu documento, então o seed oferece criá-lo em vez de
+    // exigir que seja feito à mão no Console.
+    const refPerfil = doc(db, COLECOES.USUARIOS, uid);
+    let perfil = await getDoc(refPerfil);
+
     if (!perfil.exists()) {
+      console.log(`\nNão existe o documento usuarios/${uid}.`);
+      console.log("Sem ele o login da aplicação falha e as Security Rules recusam");
+      console.log(`gravar equipamentos (exigem nivelAcesso ${NivelAcesso.COORDENADOR}).\n`);
+      const criar = await rl.question("Criar esse perfil como COORDENADOR agora? [s/N]: ");
+      if (criar.trim().toLowerCase() !== "s") {
+        throw new Error("Perfil ausente. Crie-o no Console — ver docs/FIREBASE.md, passo 6.");
+      }
+      const nomeInformado = (await rl.question("Seu nome: ")).trim();
+      await setDoc(refPerfil, {
+        id: uid,
+        nome: nomeInformado || "Coordenador de Teste",
+        email,
+        nivelAcesso: NivelAcesso.COORDENADOR,
+      });
+      console.log(`Perfil criado em usuarios/${uid}.`);
+      perfil = await getDoc(refPerfil);
+    }
+
+    // Um perfil que já existe nunca é promovido automaticamente: elevar
+    // privilégio é decisão deliberada, não efeito colateral de um seed.
+    if (perfil.data()?.["nivelAcesso"] !== NivelAcesso.COORDENADOR) {
       throw new Error(
-        `Não existe o documento usuarios/${uid}. Crie-o no Console com nivelAcesso ` +
-          `"${NivelAcesso.COORDENADOR}" — ver docs/FIREBASE.md, passo 6.`,
+        `usuarios/${uid} tem nivelAcesso "${perfil.data()?.["nivelAcesso"]}". ` +
+          `As Security Rules exigem ${NivelAcesso.COORDENADOR} para gravar equipamentos. ` +
+          `Ajuste pelo Console se for essa a intenção.`,
       );
     }
-    if (perfil.data()["nivelAcesso"] !== NivelAcesso.COORDENADOR) {
-      throw new Error(
-        `usuarios/${uid} tem nivelAcesso "${perfil.data()["nivelAcesso"]}". ` +
-          `As Security Rules exigem ${NivelAcesso.COORDENADOR} para gravar equipamentos.`,
-      );
-    }
-    const nomeUsuario = String(perfil.data()["nome"] ?? "Coordenador de Teste");
+    const nomeUsuario = String(perfil.data()?.["nome"] ?? "Coordenador de Teste");
 
     // IDs fixos e determinísticos: reexecutar o seed sobrescreve os mesmos
     // documentos em vez de duplicá-los.

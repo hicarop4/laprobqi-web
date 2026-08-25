@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { AuthProvider } from "@/providers/auth-provider";
 import "./globals.css";
+
+/**
+ * Tipografia do protótipo. `next/font` hospeda a fonte junto com a aplicação em
+ * vez de buscá-la no Google a cada visita, o que evita o salto de layout na
+ * troca da fonte de fallback pela definitiva.
+ */
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--fonte-jakarta",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "LaProBqi — Gestão do Laboratório",
@@ -19,8 +32,8 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
-      <body>
+    <html lang={locale} className={jakarta.variable}>
+      <body className="font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>{children}</AuthProvider>
         </NextIntlClientProvider>

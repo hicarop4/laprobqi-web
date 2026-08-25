@@ -1,15 +1,19 @@
 "use client";
 
 /**
- * Tela de autenticação (RF-01). Integrada ao Firebase Auth via auth.service;
+ * Tela de autenticação (RF-01), no layout do protótipo: painel de marca à
+ * esquerda e formulário à direita no desktop; no mobile o painel vira um
+ * cabeçalho compacto com o logo. Integrada ao Firebase Auth via auth.service;
  * validação client-side com React Hook Form + Zod.
  */
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Lock, Mail } from "lucide-react";
 
 import { login, resetarSenha } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
@@ -19,6 +23,11 @@ const esquema = z.object({
   senha: z.string().min(6, "Mínimo de 6 caracteres"),
 });
 type FormData = z.infer<typeof esquema>;
+
+const CLASSE_CAMPO =
+  "flex h-[50px] items-center gap-2.5 rounded-campo border-[1.5px] border-contorno-forte bg-areia-superficie px-3.5 focus-within:border-vinho";
+const CLASSE_INPUT =
+  "w-full border-none bg-transparent text-[14.5px] text-tinta outline-none placeholder:text-tinta-suave";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,7 +48,7 @@ export default function LoginPage() {
     try {
       const usuario = await login(email, senha);
       definirUsuario(usuario);
-      router.push("/equipamentos");
+      router.push("/inicio");
     } catch (e) {
       setErro(traduzirErro(e));
     }
@@ -64,73 +73,144 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 p-8">
-      <div>
-        <h1 className="text-2xl font-bold text-laprobqi">LaProBqi</h1>
-        <p className="mt-1 text-sm text-gray-500">Faça login para continuar</p>
+    <main className="flex min-h-screen flex-col lg:flex-row">
+      {/* Painel de marca */}
+      <div className="relative flex shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-vinho to-vinho-profundo px-7 py-8 text-white sm:px-14 lg:w-[46%] lg:py-16">
+        <div
+          aria-hidden
+          className="absolute -bottom-24 -right-24 h-[340px] w-[340px] rounded-full bg-ouro/10"
+        />
+        <div
+          aria-hidden
+          className="absolute -top-16 right-16 h-44 w-44 rounded-full bg-white/5"
+        />
+
+        <div className="relative flex items-center gap-3.5">
+          <Image
+            src="/logo.png"
+            alt=""
+            width={54}
+            height={54}
+            className="h-11 w-11 rounded-[13px] bg-white p-1 lg:h-[54px] lg:w-[54px]"
+          />
+          <span className="text-xl font-extrabold tracking-[0.1em] lg:text-[26px]">
+            LAPROBQI
+          </span>
+        </div>
+
+        <div className="relative mt-8 lg:mt-0">
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight lg:text-[38px]">
+            Gestão do laboratório,
+            <br />
+            agora na web.
+          </h1>
+          <p className="mt-4 max-w-md text-[14px] font-medium leading-relaxed text-vinho-tint lg:mt-5 lg:text-[15.5px]">
+            Controle de presença, estoque de reagentes, reservas de equipamentos e
+            documentação — acessível de qualquer dispositivo.
+          </p>
+        </div>
+
+        <p className="relative mt-8 text-[12.5px] font-semibold text-vinho-tint/80 lg:mt-0">
+          Departamento de Tecnologia de Alimentos · UFV
+        </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-sm font-medium text-gray-700">
-            E-mail
-          </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-laprobqi focus:outline-none focus:ring-1 focus:ring-laprobqi"
-            {...register("email")}
-          />
-          {errors.email && (
-            <p className="text-xs text-red-600">{errors.email.message}</p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="senha" className="text-sm font-medium text-gray-700">
-            Senha
-          </label>
-          <input
-            id="senha"
-            type="password"
-            autoComplete="current-password"
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-laprobqi focus:outline-none focus:ring-1 focus:ring-laprobqi"
-            {...register("senha")}
-          />
-          {errors.senha && (
-            <p className="text-xs text-red-600">{errors.senha.message}</p>
-          )}
-        </div>
-
-        {erro && (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>
-        )}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-md bg-laprobqi px-4 py-2 font-medium text-white hover:bg-laprobqi-escuro disabled:opacity-60"
-        >
-          {isSubmitting ? "Entrando..." : "Entrar"}
-        </button>
-      </form>
-
-      <div className="text-center">
-        {recuperacaoEnviada ? (
-          <p className="text-sm text-green-700">
-            E-mail de recuperação enviado. Verifique sua caixa de entrada.
+      {/* Formulário */}
+      <div className="flex flex-1 items-center justify-center bg-white p-7 sm:p-10">
+        <div className="w-full max-w-[380px]">
+          <h2 className="text-[27px] font-extrabold text-tinta">Entrar</h2>
+          <p className="mb-8 mt-2 text-[14.5px] font-medium text-tinta-suave">
+            Acesse sua conta para continuar.
           </p>
-        ) : (
-          <button
-            type="button"
-            onClick={handleRecuperarSenha}
-            disabled={enviandoRecuperacao}
-            className="text-sm text-laprobqi underline-offset-2 hover:underline disabled:opacity-60"
-          >
-            {enviandoRecuperacao ? "Enviando..." : "Esqueci minha senha"}
-          </button>
-        )}
+
+          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col" noValidate>
+            <label htmlFor="email" className="mb-1.5 text-[12.5px] font-bold text-tinta-media">
+              E-mail
+            </label>
+            <div className={CLASSE_CAMPO}>
+              <Mail aria-hidden className="h-[18px] w-[18px] shrink-0 text-tinta-tenue" />
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="seu.email@ufv.br"
+                aria-invalid={!!errors.email}
+                className={CLASSE_INPUT}
+                {...register("email")}
+              />
+            </div>
+            {errors.email && (
+              <p className="mt-1.5 text-xs font-semibold text-negativo">
+                {errors.email.message}
+              </p>
+            )}
+
+            <label
+              htmlFor="senha"
+              className="mb-1.5 mt-4 text-[12.5px] font-bold text-tinta-media"
+            >
+              Senha
+            </label>
+            <div className={CLASSE_CAMPO}>
+              <Lock aria-hidden className="h-[18px] w-[18px] shrink-0 text-tinta-tenue" />
+              <input
+                id="senha"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                aria-invalid={!!errors.senha}
+                className={CLASSE_INPUT}
+                {...register("senha")}
+              />
+            </div>
+            {errors.senha && (
+              <p className="mt-1.5 text-xs font-semibold text-negativo">
+                {errors.senha.message}
+              </p>
+            )}
+
+            <div className="mt-2.5 flex justify-end">
+              {recuperacaoEnviada ? (
+                <p className="text-[13px] font-bold text-positivo">
+                  E-mail de recuperação enviado.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleRecuperarSenha}
+                  disabled={enviandoRecuperacao}
+                  className="text-[13px] font-bold text-vinho hover:underline disabled:opacity-60"
+                >
+                  {enviandoRecuperacao ? "Enviando…" : "Esqueci minha senha"}
+                </button>
+              )}
+            </div>
+
+            {erro && (
+              <p
+                role="alert"
+                className="mt-5 rounded-campo border border-vinho/20 bg-vinho-tint px-3.5 py-2.5 text-sm font-semibold text-vinho-escuro"
+              >
+                {erro}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="mt-6 h-[52px] rounded-botao bg-vinho text-[15px] font-extrabold tracking-wide text-white transition-colors hover:bg-vinho-escuro disabled:opacity-60"
+            >
+              {isSubmitting ? "Entrando…" : "Entrar"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-[13.5px] font-medium text-tinta-suave">
+            Não tem conta?{" "}
+            <span className="font-extrabold text-tinta-fraca">
+              Cadastro em breve
+            </span>
+          </p>
+        </div>
       </div>
     </main>
   );

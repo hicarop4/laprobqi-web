@@ -9,7 +9,18 @@ import { NextResponse, type NextRequest } from "next/server";
  * integrada, o esqueleto abaixo mostra o ponto exato onde o redirecionamento
  * para /login deve ocorrer.
  */
-const ROTAS_PROTEGIDAS = ["/equipamentos", "/reservas", "/estoque", "/presencas"];
+const ROTAS_PROTEGIDAS = [
+  "/inicio",
+  "/equipamentos",
+  "/configuracoes",
+  "/presenca",
+  "/estoque",
+  "/registros",
+  "/documentos",
+  "/projetos",
+  "/aprovacoes",
+  "/relatorio",
+];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -28,5 +39,16 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/equipamentos/:path*", "/reservas/:path*", "/estoque/:path*", "/presencas/:path*"],
+  matcher: [
+    "/inicio/:path*",
+    "/equipamentos/:path*",
+    "/configuracoes/:path*",
+    "/presenca/:path*",
+    "/estoque/:path*",
+    "/registros/:path*",
+    "/documentos/:path*",
+    "/projetos/:path*",
+    "/aprovacoes/:path*",
+    "/relatorio/:path*",
+  ],
 };

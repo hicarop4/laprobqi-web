@@ -150,7 +150,10 @@ async function main(): Promise<void> {
   try {
     console.log(`\nEste script GRAVA dados no projeto Firebase: ${projectId}`);
     console.log("Use apenas em um projeto de TESTE — nunca no de produção do laboratório.\n");
-    const confirmacao = await rl.question(`Digite o ID do projeto para confirmar: `);
+    // O valor a digitar é mostrado de propósito: a trava existe para evitar
+    // rodar no projeto errado, não para testar memória. Quem estivesse prestes
+    // a gravar em produção leria aqui o nome do projeto de produção e pararia.
+    const confirmacao = await rl.question(`Confirme digitando "${projectId}": `);
     if (confirmacao.trim() !== projectId) {
       console.log("\nConfirmação não confere. Nada foi gravado.");
       return;

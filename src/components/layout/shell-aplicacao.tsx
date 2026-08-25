@@ -79,7 +79,7 @@ export function ShellAplicacao({ children }: { children: React.ReactNode }) {
             className="h-[34px] w-[34px] object-contain sm:hidden"
           />
 
-          <label className="hidden h-[42px] w-80 max-w-[42%] items-center gap-2.5 rounded-[11px] border border-contorno-forte bg-areia-superficie px-3.5 sm:flex">
+          <label className="hidden h-[42px] w-80 max-w-[42%] items-center gap-2.5 rounded-[11px] border border-contorno-forte bg-areia-superficie px-3.5 transition-colors focus-within:border-vinho sm:flex">
             <Search aria-hidden className="h-[17px] w-[17px] shrink-0 text-tinta-tenue" />
             <span className="sr-only">Buscar no sistema</span>
             <input

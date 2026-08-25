@@ -1,10 +1,17 @@
 "use client";
 
 /**
- * Tela de autenticação (RF-01), no layout do protótipo: painel de marca à
- * esquerda e formulário à direita no desktop; no mobile o painel vira um
- * cabeçalho compacto com o logo. Integrada ao Firebase Auth via auth.service;
- * validação client-side com React Hook Form + Zod.
+ * Tela de autenticação (RF-01). O protótipo desenha web e mobile como telas
+ * distintas, não como a mesma tela redimensionada, e esta implementação
+ * respeita isso (RNF-01):
+ *
+ * - a partir de `lg`: painel de marca vinho à esquerda, formulário à direita,
+ *   com botão principal em vinho;
+ * - abaixo de `lg`: fundo claro, logo e marca centralizados no topo, e botão
+ *   principal no gradiente dourado.
+ *
+ * Integrada ao Firebase Auth via auth.service; validação client-side com React
+ * Hook Form + Zod.
  */
 
 import { useState } from "react";
@@ -24,10 +31,12 @@ const esquema = z.object({
 });
 type FormData = z.infer<typeof esquema>;
 
+/** O contêiner é quem indica o foco — ver a nota em globals.css. */
 const CLASSE_CAMPO =
-  "flex h-[50px] items-center gap-2.5 rounded-campo border-[1.5px] border-contorno-forte bg-areia-superficie px-3.5 focus-within:border-vinho";
+  "flex h-[52px] items-center gap-2.5 rounded-[13px] border-[1.5px] border-contorno-forte bg-white px-3.5 transition-colors focus-within:border-vinho lg:h-[50px] lg:rounded-campo lg:bg-areia-superficie";
 const CLASSE_INPUT =
   "w-full border-none bg-transparent text-[14.5px] text-tinta outline-none placeholder:text-tinta-suave";
+const CLASSE_ROTULO = "mb-1.5 text-[12.5px] font-bold tracking-wide text-tinta-media";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -72,18 +81,28 @@ export default function LoginPage() {
     }
   }
 
+  const botaoEsqueci = recuperacaoEnviada ? (
+    <p className="text-[12.5px] font-bold text-positivo">E-mail de recuperação enviado.</p>
+  ) : (
+    <button
+      type="button"
+      onClick={handleRecuperarSenha}
+      disabled={enviandoRecuperacao}
+      className="rounded text-[12.5px] font-bold text-tinta-suave hover:underline disabled:opacity-60 lg:text-[13px] lg:text-vinho"
+    >
+      {enviandoRecuperacao ? "Enviando…" : "Esqueci minha senha"}
+    </button>
+  );
+
   return (
-    <main className="flex min-h-screen flex-col lg:flex-row">
-      {/* Painel de marca */}
-      <div className="relative flex shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-vinho to-vinho-profundo px-7 py-8 text-white sm:px-14 lg:w-[46%] lg:py-16">
+    <main className="min-h-screen lg:flex">
+      {/* Painel de marca — apenas no desktop */}
+      <div className="relative hidden shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-vinho to-vinho-profundo px-14 py-16 text-white lg:flex lg:w-[46%]">
         <div
           aria-hidden
           className="absolute -bottom-24 -right-24 h-[340px] w-[340px] rounded-full bg-ouro/10"
         />
-        <div
-          aria-hidden
-          className="absolute -top-16 right-16 h-44 w-44 rounded-full bg-white/5"
-        />
+        <div aria-hidden className="absolute -top-16 right-16 h-44 w-44 rounded-full bg-white/5" />
 
         <div className="relative flex items-center gap-3.5">
           <Image
@@ -91,44 +110,65 @@ export default function LoginPage() {
             alt=""
             width={54}
             height={54}
-            className="h-11 w-11 rounded-[13px] bg-white p-1 lg:h-[54px] lg:w-[54px]"
+            className="h-[54px] w-[54px] rounded-[13px] bg-white p-1"
           />
-          <span className="text-xl font-extrabold tracking-[0.1em] lg:text-[26px]">
-            LAPROBQI
-          </span>
+          <span className="text-[26px] font-extrabold tracking-[0.1em]">LAPROBQI</span>
         </div>
 
-        <div className="relative mt-8 lg:mt-0">
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight lg:text-[38px]">
+        <div className="relative">
+          <h1 className="text-[38px] font-extrabold leading-tight tracking-tight">
             Gestão do laboratório,
             <br />
             agora na web.
           </h1>
-          <p className="mt-4 max-w-md text-[14px] font-medium leading-relaxed text-vinho-tint lg:mt-5 lg:text-[15.5px]">
+          <p className="mt-5 max-w-md text-[15.5px] font-medium leading-relaxed text-vinho-tint">
             Controle de presença, estoque de reagentes, reservas de equipamentos e
             documentação — acessível de qualquer dispositivo.
           </p>
         </div>
 
-        <p className="relative mt-8 text-[12.5px] font-semibold text-vinho-tint/80 lg:mt-0">
+        <p className="relative text-[12.5px] font-semibold text-vinho-tint/80">
           Departamento de Tecnologia de Alimentos · UFV
         </p>
       </div>
 
-      {/* Formulário */}
-      <div className="flex flex-1 items-center justify-center bg-white p-7 sm:p-10">
+      {/* Coluna do formulário */}
+      <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-areia-superficie px-7 py-12 lg:min-h-0 lg:bg-white lg:p-10">
         <div className="w-full max-w-[380px]">
-          <h2 className="text-[27px] font-extrabold text-tinta">Entrar</h2>
-          <p className="mb-8 mt-2 text-[14.5px] font-medium text-tinta-suave">
-            Acesse sua conta para continuar.
-          </p>
+          {/* Marca — apenas no mobile */}
+          <div className="flex flex-col items-center text-center lg:hidden">
+            <Image
+              src="/logo.png"
+              alt=""
+              width={92}
+              height={92}
+              priority
+              className="h-[92px] w-[92px] object-contain"
+            />
+            <h1 className="mt-4 text-[31px] font-extrabold tracking-[0.12em] text-vinho">
+              LAPROBQI
+            </h1>
+            <p className="mt-2 text-sm font-semibold leading-snug text-ouro-escuro">
+              Laboratório de Processos
+              <br />
+              Bioquímicos e Fermentativos
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col" noValidate>
-            <label htmlFor="email" className="mb-1.5 text-[12.5px] font-bold text-tinta-media">
+          {/* Cabeçalho — apenas no desktop */}
+          <div className="hidden lg:block">
+            <h2 className="text-[27px] font-extrabold text-tinta">Entrar</h2>
+            <p className="mt-2 text-[14.5px] font-medium text-tinta-suave">
+              Acesse sua conta para continuar.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-10 flex flex-col lg:mt-8" noValidate>
+            <label htmlFor="email" className={CLASSE_ROTULO}>
               E-mail
             </label>
             <div className={CLASSE_CAMPO}>
-              <Mail aria-hidden className="h-[18px] w-[18px] shrink-0 text-tinta-tenue" />
+              <Mail aria-hidden className="h-[19px] w-[19px] shrink-0 text-tinta-tenue" />
               <input
                 id="email"
                 type="email"
@@ -140,19 +180,14 @@ export default function LoginPage() {
               />
             </div>
             {errors.email && (
-              <p className="mt-1.5 text-xs font-semibold text-negativo">
-                {errors.email.message}
-              </p>
+              <p className="mt-1.5 text-xs font-semibold text-negativo">{errors.email.message}</p>
             )}
 
-            <label
-              htmlFor="senha"
-              className="mb-1.5 mt-4 text-[12.5px] font-bold text-tinta-media"
-            >
+            <label htmlFor="senha" className={`${CLASSE_ROTULO} mt-4`}>
               Senha
             </label>
             <div className={CLASSE_CAMPO}>
-              <Lock aria-hidden className="h-[18px] w-[18px] shrink-0 text-tinta-tenue" />
+              <Lock aria-hidden className="h-[19px] w-[19px] shrink-0 text-tinta-tenue" />
               <input
                 id="senha"
                 type="password"
@@ -164,27 +199,11 @@ export default function LoginPage() {
               />
             </div>
             {errors.senha && (
-              <p className="mt-1.5 text-xs font-semibold text-negativo">
-                {errors.senha.message}
-              </p>
+              <p className="mt-1.5 text-xs font-semibold text-negativo">{errors.senha.message}</p>
             )}
 
-            <div className="mt-2.5 flex justify-end">
-              {recuperacaoEnviada ? (
-                <p className="text-[13px] font-bold text-positivo">
-                  E-mail de recuperação enviado.
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleRecuperarSenha}
-                  disabled={enviandoRecuperacao}
-                  className="text-[13px] font-bold text-vinho hover:underline disabled:opacity-60"
-                >
-                  {enviandoRecuperacao ? "Enviando…" : "Esqueci minha senha"}
-                </button>
-              )}
-            </div>
+            {/* Recuperação acima do botão — posição do protótipo web */}
+            <div className="mt-2.5 hidden justify-end lg:flex">{botaoEsqueci}</div>
 
             {erro && (
               <p
@@ -195,21 +214,30 @@ export default function LoginPage() {
               </p>
             )}
 
+            {/* Dourado no mobile, vinho no desktop — como no protótipo. */}
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-6 h-[52px] rounded-botao bg-vinho text-[15px] font-extrabold tracking-wide text-white transition-colors hover:bg-vinho-escuro disabled:opacity-60"
+              className="mt-6 h-[54px] rounded-[15px] bg-gradient-to-b from-ouro to-ouro-escuro text-[15.5px] font-extrabold uppercase tracking-[0.06em] text-white transition-opacity hover:opacity-95 disabled:opacity-60 lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:bg-none lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
             >
               {isSubmitting ? "Entrando…" : "Entrar"}
             </button>
-          </form>
 
-          <p className="mt-6 text-center text-[13.5px] font-medium text-tinta-suave">
-            Não tem conta?{" "}
-            <span className="font-extrabold text-tinta-fraca">
-              Cadastro em breve
-            </span>
-          </p>
+            <p className="mt-6 text-center text-[13.5px] font-medium text-tinta-suave">
+              <span className="lg:hidden">
+                <span className="font-extrabold uppercase tracking-wide text-tinta-fraca">
+                  Cadastro em breve
+                </span>
+              </span>
+              <span className="hidden lg:inline">
+                Não tem conta?{" "}
+                <span className="font-extrabold text-tinta-fraca">Cadastro em breve</span>
+              </span>
+            </p>
+
+            {/* Recuperação abaixo — posição do protótipo mobile */}
+            <div className="mt-3 flex justify-center lg:hidden">{botaoEsqueci}</div>
+          </form>
         </div>
       </div>
     </main>

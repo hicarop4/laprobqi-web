@@ -7,10 +7,26 @@
     @apply bg-areia-superficie text-tinta antialiased;
   }
 
-  /* Foco visível e consistente em toda a aplicação (RNF-01 — navegação por
-     teclado). O anel usa a cor primária para não competir com o conteúdo. */
-  :focus-visible {
+  /* Foco visível em elementos acionáveis (RNF-01 — navegação por teclado). */
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
     @apply outline-none ring-2 ring-vinho/60 ring-offset-2 ring-offset-areia-superficie;
+  }
+
+  /* Campos de texto ficam FORA da regra acima de propósito. Eles vivem dentro
+     de contêineres arredondados que já reagem ao foco via `focus-within`, e um
+     anel no próprio input desenharia um retângulo sem arredondamento dentro da
+     borda — o anel acompanha o raio do elemento em que é aplicado, e o input
+     não tem raio nenhum. A indicação de foco fica por conta do contêiner. */
+  input:focus,
+  input:focus-visible,
+  textarea:focus,
+  textarea:focus-visible {
+    @apply outline-none ring-0;
   }
 }
 

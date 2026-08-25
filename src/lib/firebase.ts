@@ -23,13 +23,34 @@ export const app: FirebaseApp = getApps().length ? getApp() : initializeApp(fire
 export const db: Firestore = getFirestore(app);
 
 /**
+ * Erro de configuração: as variáveis de ambiente do Firebase (RNF-05) não foram
+ * preenchidas. É um erro de ambiente, não de domínio — a mensagem já vem pronta
+ * para exibição, pois a interface mostra `error.message` diretamente.
+ */
+export class FirebaseNaoConfiguradoError extends Error {
+  constructor() {
+    super(
+      "Firebase não configurado: preencha as credenciais em .env.local (ver .env.example).",
+    );
+    this.name = "FirebaseNaoConfiguradoError";
+  }
+}
+
+/** Verdadeiro quando as variáveis obrigatórias do Firebase estão preenchidas (RNF-05). */
+export function firebaseConfigurado(): boolean {
+  return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
+}
+
+/**
  * O Firebase Auth valida a apiKey no momento da criação e lança erro se ela
  * estiver ausente. A inicialização preguiçosa abaixo evita que o build quebre
  * quando as variáveis de ambiente ainda não foram preenchidas, e garante que o
- * Auth só é instanciado quando realmente usado.
+ * Auth só é instanciado quando realmente usado. Sem configuração, lança um erro
+ * tipado e legível em vez do `auth/invalid-api-key` cru do SDK.
  */
 let authInstancia: Auth | undefined;
 export function obterAuth(): Auth {
+  if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
   if (!authInstancia) authInstancia = getAuth(app);
   return authInstancia;
 }

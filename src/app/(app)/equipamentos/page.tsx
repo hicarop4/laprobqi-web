@@ -1,4 +1,7 @@
+import { getTranslations } from "next-intl/server";
+
 import { ListaEquipamentos } from "@/components/equipamentos/lista-equipamentos";
+import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
 
 // Dados ao vivo do Firestore (RNF-06) — renderização dinâmica, sem pré-render estático.
 export const dynamic = "force-dynamic";
@@ -10,13 +13,11 @@ export const dynamic = "force-dynamic";
  * Essa divisão entre Server e Client Components é o modelo de renderização do
  * App Router descrito na metodologia.
  */
-export default function EquipamentosPage() {
+export default async function EquipamentosPage() {
+  const t = await getTranslations("equipamentos");
   return (
     <section className="animate-entrada">
-      <h1 className="text-[25px] font-extrabold text-tinta">Equipamentos</h1>
-      <p className="mb-6 mt-1.5 text-[14.5px] font-medium text-tinta-suave">
-        Consulte a disponibilidade e o POP de cada equipamento do laboratório.
-      </p>
+      <CabecalhoPagina titulo={t("titulo")} descricao={t("descricao")} />
       <ListaEquipamentos />
     </section>
   );

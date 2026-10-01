@@ -1,35 +1,59 @@
 import {
-  onAuthStateChanged,
+  onIdTokenChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   type Unsubscribe,
+  type User,
 } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
 
-import { db, obterAuth } from "@/lib/firebase";
-import { COLECOES } from "@/lib/collections";
-import { NivelAcesso, type Usuario } from "@/models/usuario";
+import { obterAuth } from "@/lib/firebase";
+import { apagarCookieSessao, gravarCookieSessao } from "@/lib/sessao";
+import { repositorios } from "@/repositories";
+import type { Usuario } from "@/models/usuario";
+
+/**
+ * A conta existe no Firebase Auth, mas não há perfil em `usuarios/{uid}`. Sem
+ * perfil não há nível de acesso, então o login é desfeito.
+ */
+export class PerfilNaoEncontradoError extends Error {
+  constructor() {
+    super("Dados do usuário não encontrados no sistema.");
+    this.name = "PerfilNaoEncontradoError";
+  }
+}
+
+/**
+ * Renova o cookie lido pelo middleware (RNF-03) com o token atual do usuário.
+ * `getIdTokenResult` já devolve um token renovado se o anterior expirou.
+ */
+async function renovarSessao(firebaseUser: User): Promise<void> {
+  const { token, expirationTime } = await firebaseUser.getIdTokenResult();
+  gravarCookieSessao(token, new Date(expirationTime).getTime());
+}
 
 /**
  * Autentica com Firebase Auth e busca o perfil no Firestore (RF-01).
  * Espelha o fluxo de `UsuarioRepositoryFirebase.autenticar` do Android.
+ *
+ * O cookie de sessão é gravado aqui, antes de devolver, para que a navegação
+ * logo em seguida já passe pelo middleware.
  */
 export async function login(email: string, senha: string): Promise<Usuario> {
-  const cred = await signInWithEmailAndPassword(obterAuth(), email, senha);
-  const snap = await getDoc(doc(db, COLECOES.USUARIOS, cred.user.uid));
-  if (!snap.exists()) throw new Error("Dados do usuário não encontrados no sistema.");
-  const dados = snap.data();
-  return {
-    id: cred.user.uid,
-    nome: dados["nome"] ?? "",
-    email: dados["email"] ?? email,
-    nivelAcesso: (dados["nivelAcesso"] as NivelAcesso) ?? NivelAcesso.ALUNO,
-  };
+  const auth = obterAuth();
+  const cred = await signInWithEmailAndPassword(auth, email, senha);
+  const usuario = await repositorios.usuarios.obterUsuario(cred.user.uid);
+  if (!usuario) {
+    await signOut(auth);
+    throw new PerfilNaoEncontradoError();
+  }
+  await renovarSessao(cred.user);
+  return { ...usuario, email: cred.user.email ?? usuario.email };
 }
 
-/** Encerra a sessão no Firebase Auth. */
+/** Encerra a sessão no Firebase Auth e no servidor. */
 export async function logout(): Promise<void> {
+  apagarCookieSessao();
   await signOut(obterAuth());
 }
 
@@ -39,31 +63,34 @@ export async function resetarSenha(email: string): Promise<void> {
 }
 
 /**
- * Escuta mudanças de estado de autenticação e devolve o perfil completo
- * (Firebase Auth + Firestore). Retorna a função de cancelamento (unsubscribe).
- * Usado pelo AuthProvider para manter o store Zustand sincronizado.
+ * Escuta a sessão e devolve o perfil completo (Firebase Auth + Firestore).
+ * Retorna a função de cancelamento (unsubscribe). Usado pelo AuthProvider para
+ * manter o store Zustand sincronizado.
+ *
+ * Usa `onIdTokenChanged` em vez de `onAuthStateChanged` porque, além de login e
+ * logout, ele dispara a cada renovação horária do token — momento em que o
+ * cookie do middleware precisa ser regravado. De quebra, o perfil é relido, e
+ * uma mudança de nível de acesso ou de aprovação chega sem novo login.
  */
 export function escutarMudancaAuth(
   callback: (usuario: Usuario | null) => void,
 ): Unsubscribe {
-  return onAuthStateChanged(obterAuth(), async (firebaseUser) => {
+  const auth = obterAuth();
+  return onIdTokenChanged(auth, async (firebaseUser) => {
     if (!firebaseUser) {
+      apagarCookieSessao();
       callback(null);
       return;
     }
     try {
-      const snap = await getDoc(doc(db, COLECOES.USUARIOS, firebaseUser.uid));
-      if (!snap.exists()) {
-        callback(null);
+      const usuario = await repositorios.usuarios.obterUsuario(firebaseUser.uid);
+      if (!usuario) {
+        // Dispara este mesmo listener com `null`, que limpa a sessão.
+        await signOut(auth);
         return;
       }
-      const dados = snap.data();
-      callback({
-        id: firebaseUser.uid,
-        nome: dados["nome"] ?? "",
-        email: firebaseUser.email ?? "",
-        nivelAcesso: (dados["nivelAcesso"] as NivelAcesso) ?? NivelAcesso.ALUNO,
-      });
+      await renovarSessao(firebaseUser);
+      callback({ ...usuario, email: firebaseUser.email ?? usuario.email });
     } catch {
       callback(null);
     }

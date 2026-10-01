@@ -1,5 +1,7 @@
 import { EquipamentoRepositoryFirestore } from "./firestore/equipamento.firestore";
+import { UsuarioRepositoryFirestore } from "./firestore/usuario.firestore";
 import type { EquipamentoRepository } from "./equipamento.repository";
+import type { UsuarioRepository } from "./usuario.repository";
 
 /**
  * Provedor de repositórios (equivalente ao `RepositoryProvider` do app Android).
@@ -10,9 +12,9 @@ import type { EquipamentoRepository } from "./equipamento.repository";
  */
 export const repositorios = {
   equipamentos: new EquipamentoRepositoryFirestore() as EquipamentoRepository,
+  usuarios: new UsuarioRepositoryFirestore() as UsuarioRepository,
   // Conforme cada módulo for implementado, registra-se aqui a sua implementação:
   // reservas:  new ReservaRepositoryFirestore(),
   // produtos:  new ProdutoRepositoryFirestore(),
   // presencas: new PresencaLabRepositoryFirestore(),
-  // usuarios:  new UsuarioRepositoryFirestore(),
 };

@@ -374,6 +374,7 @@ novas. Esta seção é a diferença entre os dois.
 | 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
 | 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
 | 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
+| 7 | `usuarios.idioma` | RF-17, RNF-10 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
 
 ### 1. `equipamentos.linkPop` — campo novo, seguro
 
@@ -438,6 +439,14 @@ Detalhe de compatibilidade: o `Reserva.java` tem um campo `dataFim`, mas o
 repositório Android **nunca o grava nem o lê**. Ao exibir uma reserva de vários
 dias criada pela web, o app Android mostrará apenas o dia inicial — degradação
 graciosa, não quebra. Vale citar no comparativo.
+
+### 7. `usuarios.idioma` — campo novo, seguro
+
+A tela de Configurações guarda aqui o idioma escolhido, para que ele acompanhe
+o usuário em outro navegador. Quem decide o idioma de cada requisição é o
+cookie `NEXT_LOCALE`; o campo só serve para restaurar o cookie depois do login.
+As regras atuais já permitem que o próprio usuário altere o campo, porque a
+alteração não mexe em `nivelAcesso` nem em `status`. O Android ignora o campo.
 
 ### Lacunas no próprio texto do TCC
 

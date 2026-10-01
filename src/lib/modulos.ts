@@ -7,12 +7,14 @@ import {
   FlaskConical,
   FolderOpen,
   Home,
+  Star,
   UserCheck,
   type LucideIcon,
 } from "lucide-react";
 
 /**
- * Módulos do sistema, conforme a grade do protótipo. Fonte única usada tanto
+ * Módulos do sistema, conforme a grade do protótipo. Os textos ficam nas
+ * mensagens de tradução (RNF-10), não aqui. Fonte única usada tanto
  * pela navegação lateral quanto pela grade do painel inicial, para os dois não
  * saírem de sincronia.
  *
@@ -23,11 +25,11 @@ import {
  * flag.
  */
 export interface Modulo {
-  chave: string;
-  titulo: string;
-  /** Rótulo curto para a navegação lateral. */
-  rotuloNav: string;
-  descricao: string;
+  /**
+   * Identificador e chave das mensagens em `messages/*.json`:
+   * `modulos.<chave>.titulo`, `.nav` (rótulo curto da lateral) e `.descricao`.
+   */
+  chave: ChaveModulo;
   href: string;
   icone: LucideIcon;
   /** Exclusivo do perfil Coordenador (RF-03). */
@@ -35,57 +37,58 @@ export interface Modulo {
   disponivel: boolean;
 }
 
+export type ChaveModulo =
+  | "presenca"
+  | "estoque"
+  | "reserva"
+  | "registros"
+  | "pops"
+  | "pontos"
+  | "projetos"
+  | "aprovar"
+  | "relatorio";
+
 export const MODULOS: Modulo[] = [
   {
     chave: "presenca",
-    titulo: "Presença",
-    rotuloNav: "Presença",
-    descricao: "Check-in e check-out no laboratório",
     href: "/presenca",
     icone: Clock,
     disponivel: false,
   },
   {
     chave: "estoque",
-    titulo: "Estoque de Reagentes",
-    rotuloNav: "Estoque",
-    descricao: "Inventário, entradas e alertas de validade",
     href: "/estoque",
     icone: FlaskConical,
     disponivel: false,
   },
   {
     chave: "reserva",
-    titulo: "Reservar Equipamento",
-    rotuloNav: "Reservas",
-    descricao: "Agende e gerencie reservas",
     href: "/equipamentos",
     icone: CalendarDays,
     disponivel: true,
   },
   {
     chave: "registros",
-    titulo: "Registros de Uso",
-    rotuloNav: "Registros",
-    descricao: "Histórico de uso dos equipamentos",
     href: "/registros",
     icone: ClipboardList,
     disponivel: false,
   },
   {
     chave: "pops",
-    titulo: "POPs e Guias",
-    rotuloNav: "POPs e Guias",
-    descricao: "Documentos técnicos e manuais",
     href: "/documentos",
     icone: FileText,
     disponivel: false,
   },
   {
+    // Placeholder também no Android, e sem RF no TCC: fica "Em breve" de
+    // propósito, registrado como trabalho futuro.
+    chave: "pontos",
+    href: "/pontos",
+    icone: Star,
+    disponivel: false,
+  },
+  {
     chave: "projetos",
-    titulo: "Gerenciar Projetos",
-    rotuloNav: "Projetos",
-    descricao: "Projetos de pesquisa e equipes",
     href: "/projetos",
     icone: FolderOpen,
     soCoordenador: true,
@@ -93,9 +96,6 @@ export const MODULOS: Modulo[] = [
   },
   {
     chave: "aprovar",
-    titulo: "Aprovar Cadastros",
-    rotuloNav: "Aprovações",
-    descricao: "Solicitações de acesso pendentes",
     href: "/aprovacoes",
     icone: UserCheck,
     soCoordenador: true,
@@ -103,9 +103,6 @@ export const MODULOS: Modulo[] = [
   },
   {
     chave: "relatorio",
-    titulo: "Relatório de Presenças",
-    rotuloNav: "Relatórios",
-    descricao: "Estatísticas e exportação CSV",
     href: "/relatorio",
     icone: BarChart3,
     soCoordenador: true,
@@ -115,7 +112,6 @@ export const MODULOS: Modulo[] = [
 
 /** Item "Início" da navegação lateral, que não é um módulo da grade. */
 export const ITEM_INICIO = {
-  rotuloNav: "Início",
   href: "/inicio",
   icone: Home,
 } as const;
@@ -128,4 +124,9 @@ export const ITEM_INICIO = {
  */
 export function modulosVisiveis(ehCoordenador: boolean): Modulo[] {
   return MODULOS.filter((m) => !m.soCoordenador || ehCoordenador);
+}
+
+/** Módulo a que pertence a rota atual, para saber se ela é exclusiva de Coordenador. */
+export function moduloDaRota(caminho: string): Modulo | undefined {
+  return MODULOS.find((m) => caminho === m.href || caminho.startsWith(`${m.href}/`));
 }

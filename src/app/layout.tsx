@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { AuthProvider } from "@/providers/auth-provider";
+import { Notificador } from "@/components/ui/toast";
 import "./globals.css";
 
 /**
@@ -36,6 +37,7 @@ export default async function RootLayout({
       <body className="font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>{children}</AuthProvider>
+          <Notificador />
         </NextIntlClientProvider>
       </body>
     </html>

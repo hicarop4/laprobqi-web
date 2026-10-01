@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 
 import { modulosVisiveis, type Modulo } from "@/lib/modulos";
@@ -16,13 +17,14 @@ import { cn } from "@/lib/utils";
  * "Em breve", em vez de links que não levam a lugar nenhum.
  */
 export function GradeModulos() {
+  const t = useTranslations("inicio");
   const usuario = useAuthStore((s) => s.usuario);
   const modulos = modulosVisiveis(isCoordenador(usuario));
 
   return (
     <>
       <p className="mb-3.5 text-[13px] font-extrabold uppercase tracking-[0.06em] text-tinta-fraca">
-        Módulos
+        {t("modulos")}
       </p>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {modulos.map((modulo) => (
@@ -36,6 +38,8 @@ export function GradeModulos() {
 }
 
 function CartaoModulo({ modulo }: { modulo: Modulo }) {
+  const t = useTranslations("modulos");
+  const tComum = useTranslations("comum");
   const Icone = modulo.icone;
   const destaque = modulo.soCoordenador;
 
@@ -59,21 +63,21 @@ function CartaoModulo({ modulo }: { modulo: Modulo }) {
               modulo.disponivel ? "text-tinta" : "text-tinta-suave",
             )}
           >
-            {modulo.titulo}
+            {t(`${modulo.chave}.titulo`)}
           </span>
           {destaque && (
             <span className="rounded-md border border-ouro-borda bg-ouro-tint px-1.5 py-px text-[9.5px] font-extrabold tracking-wide text-ouro-texto">
-              COORD
+              {tComum("coord")}
             </span>
           )}
           {!modulo.disponivel && (
             <span className="rounded-md bg-contorno px-1.5 py-px text-[9.5px] font-extrabold tracking-wide text-tinta-fraca">
-              EM BREVE
+              {tComum("emBreve")}
             </span>
           )}
         </span>
         <span className="mt-1.5 block text-[12.5px] font-semibold leading-relaxed text-tinta-suave">
-          {modulo.descricao}
+          {t(`${modulo.chave}.descricao`)}
         </span>
       </span>
     </>

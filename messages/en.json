@@ -1,14 +1,167 @@
 {
   "comum": {
     "app": "LaProBqi",
-    "carregando": "Loading...",
+    "carregando": "Loading…",
     "entrar": "Sign in",
-    "sair": "Sign out"
+    "sair": "Sign out",
+    "fechar": "Close",
+    "emBreve": "COMING SOON",
+    "coord": "COORD",
+    "erroInesperado": "An unexpected error occurred.",
+    "visitante": "Guest"
+  },
+  "idiomas": {
+    "pt-BR": "Português (Brasil)",
+    "en": "English"
+  },
+  "perfil": {
+    "COORDENADOR": "Coordinator",
+    "ALUNO": "Student",
+    "seloCOORDENADOR": "COORDINATOR",
+    "seloALUNO": "STUDENT"
+  },
+  "inicioPublico": {
+    "laboratorio": "Biochemical and Fermentative Processes Laboratory",
+    "texto": "Attendance control, reagent inventory, equipment booking and technical documentation — from the Department of Food Technology at UFV."
+  },
+  "login": {
+    "titulo": "Sign in",
+    "subtitulo": "Access your account to continue.",
+    "laboratorioLinha1": "Biochemical and Fermentative",
+    "laboratorioLinha2": "Processes Laboratory",
+    "heroiLinha1": "Laboratory management,",
+    "heroiLinha2": "now on the web.",
+    "heroiTexto": "Attendance control, reagent inventory, equipment booking and documentation — available on any device.",
+    "departamento": "Department of Food Technology · UFV",
+    "email": "Email",
+    "emailPlaceholder": "your.email@ufv.br",
+    "senha": "Password",
+    "entrando": "Signing in…",
+    "esqueci": "Forgot my password",
+    "enviando": "Sending…",
+    "recuperacaoEnviada": "Recovery email sent.",
+    "informeEmail": "Enter your email above before recovering your password.",
+    "semConta": "Don't have an account?",
+    "pecaAoCoordenador": "Ask the laboratory Coordinator.",
+    "erros": {
+      "emailInvalido": "Invalid email",
+      "senhaCurta": "At least 6 characters",
+      "credenciais": "Invalid email or password.",
+      "muitasTentativas": "Too many attempts. Please try again later.",
+      "conexao": "Connection error. Check your internet.",
+      "perfilAusente": "Your account has no profile in the system. Contact the laboratory Coordinator."
+    }
+  },
+  "acesso": {
+    "pendenteTitulo": "Registration awaiting approval",
+    "pendenteTexto": "A laboratory Coordinator needs to grant your access. You will be able to sign in as soon as that happens.",
+    "rejeitadoTitulo": "Access not granted",
+    "rejeitadoTexto": "Your registration was not approved. If in doubt, contact the laboratory Coordinator.",
+    "motivo": "Reason: {motivo}",
+    "verificar": "Check again",
+    "restritoTitulo": "Restricted access",
+    "restritoTexto": "This area is exclusive to the Coordinator profile.",
+    "voltarInicio": "Back to home"
+  },
+  "navegacao": {
+    "principal": "Main navigation",
+    "inicio": "Home",
+    "configuracoes": "Settings",
+    "painelCoordenador": "Coordinator panel",
+    "painelLaboratorio": "Laboratory panel",
+    "abrirMenu": "Open menu",
+    "fecharMenu": "Close menu",
+    "buscar": "Search the system",
+    "buscarPlaceholder": "Search equipment, reagents…"
+  },
+  "modulos": {
+    "presenca": {
+      "titulo": "Attendance",
+      "nav": "Attendance",
+      "descricao": "Laboratory check-in and check-out"
+    },
+    "estoque": {
+      "titulo": "Reagent Inventory",
+      "nav": "Inventory",
+      "descricao": "Stock, entries and expiry alerts"
+    },
+    "reserva": {
+      "titulo": "Book Equipment",
+      "nav": "Bookings",
+      "descricao": "Schedule and manage bookings"
+    },
+    "registros": {
+      "titulo": "Usage Logs",
+      "nav": "Usage logs",
+      "descricao": "Equipment usage history"
+    },
+    "pops": {
+      "titulo": "SOPs and Guides",
+      "nav": "SOPs and Guides",
+      "descricao": "Technical documents and manuals"
+    },
+    "pontos": {
+      "titulo": "Points",
+      "nav": "Points",
+      "descricao": "Your score and the LaProBqi challenge"
+    },
+    "projetos": {
+      "titulo": "Manage Projects",
+      "nav": "Projects",
+      "descricao": "Research projects and teams"
+    },
+    "aprovar": {
+      "titulo": "Approve Registrations",
+      "nav": "Approvals",
+      "descricao": "Pending access requests"
+    },
+    "relatorio": {
+      "titulo": "Attendance Report",
+      "nav": "Reports",
+      "descricao": "Statistics and CSV export"
+    }
+  },
+  "inicio": {
+    "saudacao": "Hello, {nome} 👋",
+    "panorama": "Here is today's overview of the laboratory.",
+    "bemVindo": "Welcome to LaProBqi",
+    "entreParaAcessar": "Sign in to access the laboratory modules.",
+    "modulos": "Modules",
+    "estatisticas": {
+      "presentes": "Present now",
+      "aguardaPresenca": "awaits the attendance module",
+      "equipEmUso": "Equipment in use",
+      "reservados": "{n, plural, =0 {none booked} one {# booked} other {# booked}}",
+      "falhaCarregar": "failed to load",
+      "estoqueBaixo": "Low stock",
+      "aguardaEstoque": "awaits the inventory module",
+      "cadastrosPendentes": "Pending sign-ups",
+      "aguardaAprovacoes": "awaits the approvals module"
+    }
+  },
+  "configuracoes": {
+    "titulo": "Settings",
+    "perfil": "User profile",
+    "idioma": "Interface language",
+    "seguranca": "Security & account",
+    "alterarSenha": "Change password",
+    "enviando": "Sending…",
+    "encerrarSessao": "Sign out",
+    "emailRedefinicao": "We sent you an email to reset your password.",
+    "falhaEmail": "The email could not be sent.",
+    "sessaoAusente": "Session not found. Sign in again to see your settings.",
+    "salvar": "Save settings",
+    "falhaSalvarPerfil": "The language was applied in this browser, but it could not be saved to your profile."
   },
   "equipamentos": {
     "titulo": "Equipment",
+    "descricao": "Check the availability and the SOP of each piece of laboratory equipment.",
     "buscar": "Search by name",
-    "vazio": "No equipment found.",
+    "buscarRotulo": "Search equipment by name",
+    "vazio": "No equipment registered.",
+    "vazioBusca": "No equipment found for “{termo}”.",
+    "erroCarregar": "Failed to load equipment.",
+    "verPop": "View equipment SOP",
     "status": {
       "DISPONIVEL": "Available",
       "RESERVADO": "Reserved",

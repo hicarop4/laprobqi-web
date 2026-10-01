@@ -58,6 +58,11 @@ const config: Config = {
         /** Cores semânticas de feedback. */
         positivo: "#1F8A5B",
         negativo: "#C0392B",
+        /** Toast de confirmação ("Configurações salvas"), escuro com check verde. */
+        aviso: {
+          fundo: "#1F2A22",
+          icone: "#7FD49B",
+        },
       },
       fontFamily: {
         // Preenchido pela variável de next/font em app/layout.tsx.

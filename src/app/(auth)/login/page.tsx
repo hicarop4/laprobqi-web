@@ -10,40 +10,61 @@
  * - abaixo de `lg`: fundo claro, logo e marca centralizados no topo, e botão
  *   principal no gradiente dourado.
  *
+ * Não há autocadastro: as contas são criadas pelo Coordenador. No lugar do
+ * "Cadastre-se" do protótipo fica a orientação de procurar a coordenação.
+ *
  * Integrada ao Firebase Auth via auth.service; validação client-side com React
  * Hook Form + Zod.
  */
 
-import { useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Lock, Mail } from "lucide-react";
 
-import { login, resetarSenha } from "@/services/auth.service";
+import { PerfilNaoEncontradoError, login, resetarSenha } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
+import { destinoSeguro } from "@/lib/redirecionamento";
+import { Botao } from "@/components/ui/botao";
+import { Campo } from "@/components/ui/campo";
+import { Alerta } from "@/components/ui/alerta";
 
-const esquema = z.object({
-  email: z.string().email("E-mail inválido"),
-  senha: z.string().min(6, "Mínimo de 6 caracteres"),
-});
-type FormData = z.infer<typeof esquema>;
-
-/** O contêiner é quem indica o foco — ver a nota em globals.css. */
-const CLASSE_CAMPO =
-  "flex h-[52px] items-center gap-2.5 rounded-[13px] border-[1.5px] border-contorno-forte bg-white px-3.5 transition-colors focus-within:border-vinho lg:h-[50px] lg:rounded-campo lg:bg-areia-superficie";
-const CLASSE_INPUT =
-  "w-full border-none bg-transparent text-[14.5px] text-tinta outline-none placeholder:text-tinta-suave";
-const CLASSE_ROTULO = "mb-1.5 text-[12.5px] font-bold tracking-wide text-tinta-media";
+/** No mobile o campo é branco e um pouco mais alto, como no protótipo. */
+const CLASSE_CAMPO_MOBILE = "h-[52px] rounded-[13px] bg-white lg:h-[50px] lg:rounded-campo lg:bg-areia-superficie";
 
 export default function LoginPage() {
+  // `useSearchParams` exige um limite de Suspense para a página poder ser
+  // pré-renderizada.
+  return (
+    <Suspense>
+      <TelaLogin />
+    </Suspense>
+  );
+}
+
+function TelaLogin() {
+  const t = useTranslations("login");
   const router = useRouter();
+  const destino = destinoSeguro(useSearchParams().get("next"));
+  const usuario = useAuthStore((s) => s.usuario);
   const definirUsuario = useAuthStore((s) => s.definirUsuario);
   const [erro, setErro] = useState<string | null>(null);
   const [recuperacaoEnviada, setRecuperacaoEnviada] = useState(false);
   const [enviandoRecuperacao, setEnviandoRecuperacao] = useState(false);
+
+  const esquema = useMemo(
+    () =>
+      z.object({
+        email: z.string().email(t("erros.emailInvalido")),
+        senha: z.string().min(6, t("erros.senhaCurta")),
+      }),
+    [t],
+  );
+  type FormData = z.infer<typeof esquema>;
 
   const {
     register,
@@ -52,12 +73,31 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ resolver: zodResolver(esquema) });
 
+  // Com sessão ativa — recém-entrou, ou voltou com o token expirado e o
+  // Firebase já o renovou —, segue para onde a pessoa queria ir (RF-01).
+  useEffect(() => {
+    if (usuario) router.replace(destino);
+  }, [usuario, destino, router]);
+
+  function traduzirErro(e: unknown): string {
+    if (e instanceof PerfilNaoEncontradoError) return t("erros.perfilAusente");
+    if (!(e instanceof Error)) return t("erros.credenciais");
+    if (
+      e.message.includes("invalid-credential") ||
+      e.message.includes("wrong-password") ||
+      e.message.includes("user-not-found") ||
+      e.message.includes("invalid-email")
+    )
+      return t("erros.credenciais");
+    if (e.message.includes("too-many-requests")) return t("erros.muitasTentativas");
+    if (e.message.includes("network-request-failed")) return t("erros.conexao");
+    return e.message;
+  }
+
   async function onSubmit({ email, senha }: FormData) {
     setErro(null);
     try {
-      const usuario = await login(email, senha);
-      definirUsuario(usuario);
-      router.push("/inicio");
+      definirUsuario(await login(email, senha));
     } catch (e) {
       setErro(traduzirErro(e));
     }
@@ -66,7 +106,7 @@ export default function LoginPage() {
   async function handleRecuperarSenha() {
     const email = getValues("email");
     if (!email) {
-      setErro("Informe o e-mail acima antes de recuperar a senha.");
+      setErro(t("informeEmail"));
       return;
     }
     setErro(null);
@@ -82,7 +122,7 @@ export default function LoginPage() {
   }
 
   const botaoEsqueci = recuperacaoEnviada ? (
-    <p className="text-[12.5px] font-bold text-positivo">E-mail de recuperação enviado.</p>
+    <p className="text-[12.5px] font-bold text-positivo">{t("recuperacaoEnviada")}</p>
   ) : (
     <button
       type="button"
@@ -90,7 +130,7 @@ export default function LoginPage() {
       disabled={enviandoRecuperacao}
       className="rounded text-[12.5px] font-bold text-tinta-suave hover:underline disabled:opacity-60 lg:text-[13px] lg:text-vinho"
     >
-      {enviandoRecuperacao ? "Enviando…" : "Esqueci minha senha"}
+      {enviandoRecuperacao ? t("enviando") : t("esqueci")}
     </button>
   );
 
@@ -117,18 +157,17 @@ export default function LoginPage() {
 
         <div className="relative">
           <h1 className="text-[38px] font-extrabold leading-tight tracking-tight">
-            Gestão do laboratório,
+            {t("heroiLinha1")}
             <br />
-            agora na web.
+            {t("heroiLinha2")}
           </h1>
           <p className="mt-5 max-w-md text-[15.5px] font-medium leading-relaxed text-vinho-tint">
-            Controle de presença, estoque de reagentes, reservas de equipamentos e
-            documentação — acessível de qualquer dispositivo.
+            {t("heroiTexto")}
           </p>
         </div>
 
         <p className="relative text-[12.5px] font-semibold text-vinho-tint/80">
-          Departamento de Tecnologia de Alimentos · UFV
+          {t("departamento")}
         </p>
       </div>
 
@@ -149,90 +188,63 @@ export default function LoginPage() {
               LAPROBQI
             </h1>
             <p className="mt-2 text-sm font-semibold leading-snug text-ouro-escuro">
-              Laboratório de Processos
+              {t("laboratorioLinha1")}
               <br />
-              Bioquímicos e Fermentativos
+              {t("laboratorioLinha2")}
             </p>
           </div>
 
           {/* Cabeçalho — apenas no desktop */}
           <div className="hidden lg:block">
-            <h2 className="text-[27px] font-extrabold text-tinta">Entrar</h2>
-            <p className="mt-2 text-[14.5px] font-medium text-tinta-suave">
-              Acesse sua conta para continuar.
-            </p>
+            <h2 className="text-[27px] font-extrabold text-tinta">{t("titulo")}</h2>
+            <p className="mt-2 text-[14.5px] font-medium text-tinta-suave">{t("subtitulo")}</p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-10 flex flex-col lg:mt-8" noValidate>
-            <label htmlFor="email" className={CLASSE_ROTULO}>
-              E-mail
-            </label>
-            <div className={CLASSE_CAMPO}>
-              <Mail aria-hidden className="h-[19px] w-[19px] shrink-0 text-tinta-tenue" />
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="seu.email@ufv.br"
-                aria-invalid={!!errors.email}
-                className={CLASSE_INPUT}
-                {...register("email")}
-              />
-            </div>
-            {errors.email && (
-              <p className="mt-1.5 text-xs font-semibold text-negativo">{errors.email.message}</p>
-            )}
+            <Campo
+              id="email"
+              type="email"
+              rotulo={t("email")}
+              icone={Mail}
+              autoComplete="email"
+              placeholder={t("emailPlaceholder")}
+              erro={errors.email?.message}
+              classeContainer={CLASSE_CAMPO_MOBILE}
+              {...register("email")}
+            />
 
-            <label htmlFor="senha" className={`${CLASSE_ROTULO} mt-4`}>
-              Senha
-            </label>
-            <div className={CLASSE_CAMPO}>
-              <Lock aria-hidden className="h-[19px] w-[19px] shrink-0 text-tinta-tenue" />
-              <input
-                id="senha"
-                type="password"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                aria-invalid={!!errors.senha}
-                className={CLASSE_INPUT}
-                {...register("senha")}
-              />
-            </div>
-            {errors.senha && (
-              <p className="mt-1.5 text-xs font-semibold text-negativo">{errors.senha.message}</p>
-            )}
+            <Campo
+              id="senha"
+              type="password"
+              rotulo={t("senha")}
+              icone={Lock}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              erro={errors.senha?.message}
+              classeContainer={CLASSE_CAMPO_MOBILE}
+              className="mt-4"
+              {...register("senha")}
+            />
 
             {/* Recuperação acima do botão — posição do protótipo web */}
             <div className="mt-2.5 hidden justify-end lg:flex">{botaoEsqueci}</div>
 
-            {erro && (
-              <p
-                role="alert"
-                className="mt-5 rounded-campo border border-vinho/20 bg-vinho-tint px-3.5 py-2.5 text-sm font-semibold text-vinho-escuro"
-              >
-                {erro}
-              </p>
-            )}
+            {erro && <Alerta className="mt-5">{erro}</Alerta>}
 
             {/* Dourado no mobile, vinho no desktop — como no protótipo. */}
-            <button
+            <Botao
               type="submit"
-              disabled={isSubmitting}
-              className="mt-6 h-[54px] rounded-[15px] bg-gradient-to-b from-ouro to-ouro-escuro text-[15.5px] font-extrabold uppercase tracking-[0.06em] text-white transition-opacity hover:opacity-95 disabled:opacity-60 lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:bg-none lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
+              variante="ouro"
+              tamanho="lg"
+              carregando={isSubmitting}
+              className="mt-6 h-[54px] rounded-[15px] text-[15.5px] uppercase tracking-[0.06em] lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:bg-none lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
             >
-              {isSubmitting ? "Entrando…" : "Entrar"}
-            </button>
+              {isSubmitting ? t("entrando") : t("titulo")}
+            </Botao>
 
             <p className="mt-6 text-center text-[13.5px] font-medium text-tinta-suave">
-              <span className="lg:hidden">
-                <span className="font-extrabold uppercase tracking-wide text-tinta-fraca">
-                  Cadastro em breve
-                </span>
-              </span>
-              <span className="hidden lg:inline">
-                Não tem conta?{" "}
-                <span className="font-extrabold text-tinta-fraca">Cadastro em breve</span>
-              </span>
+              {t("semConta")}{" "}
+              <span className="font-extrabold text-vinho">{t("pecaAoCoordenador")}</span>
             </p>
 
             {/* Recuperação abaixo — posição do protótipo mobile */}
@@ -242,19 +254,4 @@ export default function LoginPage() {
       </div>
     </main>
   );
-}
-
-function traduzirErro(e: unknown): string {
-  if (!(e instanceof Error)) return "Ocorreu um erro inesperado.";
-  if (
-    e.message.includes("invalid-credential") ||
-    e.message.includes("wrong-password") ||
-    e.message.includes("user-not-found")
-  )
-    return "E-mail ou senha incorretos.";
-  if (e.message.includes("too-many-requests"))
-    return "Muitas tentativas. Tente novamente mais tarde.";
-  if (e.message.includes("network-request-failed"))
-    return "Erro de conexão. Verifique sua internet.";
-  return e.message;
 }

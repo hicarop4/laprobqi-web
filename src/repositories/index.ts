@@ -1,5 +1,7 @@
 import { EquipamentoRepositoryFirestore } from "./firestore/equipamento.firestore";
 import { UsuarioRepositoryFirestore } from "./firestore/usuario.firestore";
+import { ContaRepositoryFirebaseAuth } from "./firebase-auth/conta.firebase-auth";
+import type { ContaRepository } from "./conta.repository";
 import type { EquipamentoRepository } from "./equipamento.repository";
 import type { UsuarioRepository } from "./usuario.repository";
 
@@ -13,6 +15,7 @@ import type { UsuarioRepository } from "./usuario.repository";
 export const repositorios = {
   equipamentos: new EquipamentoRepositoryFirestore() as EquipamentoRepository,
   usuarios: new UsuarioRepositoryFirestore() as UsuarioRepository,
+  contas: new ContaRepositoryFirebaseAuth() as ContaRepository,
   // Conforme cada módulo for implementado, registra-se aqui a sua implementação:
   // reservas:  new ReservaRepositoryFirestore(),
   // produtos:  new ProdutoRepositoryFirestore(),

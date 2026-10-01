@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
+import { getAuth, inMemoryPersistence, initializeAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
 /**
@@ -53,4 +53,32 @@ export function obterAuth(): Auth {
   if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
   if (!authInstancia) authInstancia = getAuth(app);
   return authInstancia;
+}
+
+/**
+ * Segunda instância do Firebase Auth, usada só para o Coordenador criar contas
+ * de membros. `createUserWithEmailAndPassword` autentica a conta recém-criada
+ * na instância em que roda — na principal, isso derrubaria a sessão do próprio
+ * Coordenador. Numa instância separada e sem persistência, a conta nova vive só
+ * em memória e é descartada logo depois, sem tocar na sessão de quem cadastrou.
+ *
+ * É a forma de fazer isso sem `firebase-admin`, que exigiria um servidor com
+ * conta de serviço.
+ */
+const NOME_APP_CADASTRO = "cadastro-membros";
+let authCadastroInstancia: Auth | undefined;
+export function obterAuthCadastro(): Auth {
+  if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
+  if (!authCadastroInstancia) {
+    const appCadastro =
+      getApps().find((a) => a.name === NOME_APP_CADASTRO) ??
+      initializeApp(firebaseConfig, NOME_APP_CADASTRO);
+    try {
+      authCadastroInstancia = initializeAuth(appCadastro, { persistence: inMemoryPersistence });
+    } catch {
+      // Já inicializada (hot-reload do Next reavalia este módulo).
+      authCadastroInstancia = getAuth(appCadastro);
+    }
+  }
+  return authCadastroInstancia;
 }

@@ -110,6 +110,11 @@
       "nav": "Projetos",
       "descricao": "Projetos de pesquisa e equipes"
     },
+    "membros": {
+      "titulo": "Gerenciar Membros",
+      "nav": "Membros",
+      "descricao": "Cadastro de alunos e coordenadores"
+    },
     "aprovar": {
       "titulo": "Aprovar Cadastros",
       "nav": "Aprovações",
@@ -168,5 +173,48 @@
       "EM_USO": "Em Uso"
     },
     "emManutencao": "Em Manutenção"
+  },
+  "membros": {
+    "titulo": "Membros do laboratório",
+    "descricao": "Cadastre alunos e coordenadores. Cada membro recebe um e-mail para definir a própria senha.",
+    "cadastrar": "Cadastrar membro",
+    "buscar": "Buscar por nome ou e-mail",
+    "buscarRotulo": "Buscar membro",
+    "total": "{n, plural, one {# membro} other {# membros}}",
+    "vazio": "Nenhum membro cadastrado.",
+    "vazioBusca": "Nenhum membro encontrado para “{termo}”.",
+    "erroCarregar": "Não foi possível carregar os membros.",
+    "voce": "você",
+    "reenviar": "Reenviar acesso",
+    "reenviado": "E-mail de acesso enviado para {email}.",
+    "falhaReenviar": "Não foi possível enviar o e-mail para {email}.",
+    "status": {
+      "PENDENTE": "Pendente",
+      "REJEITADO": "Recusado"
+    },
+    "formulario": {
+      "titulo": "Cadastrar membro",
+      "descricao": "A conta é criada já liberada. Enviaremos ao membro um e-mail para ele definir a senha.",
+      "nome": "Nome completo",
+      "nomePlaceholder": "Ex.: Ana Souza",
+      "email": "E-mail",
+      "emailPlaceholder": "nome@ufv.br",
+      "perfil": "Perfil",
+      "perfilAluno": "Usa os módulos do laboratório.",
+      "perfilCoordenador": "Também gerencia membros, equipamentos e relatórios.",
+      "cancelar": "Cancelar",
+      "salvar": "Cadastrar",
+      "salvando": "Cadastrando…",
+      "erros": {
+        "nomeObrigatorio": "Informe o nome.",
+        "emailInvalido": "E-mail inválido.",
+        "emailEmUso": "Já existe uma conta com este e-mail.",
+        "semPermissao": "Sem permissão para cadastrar. Confirme que seu perfil é Coordenador.",
+        "conexao": "Erro de conexão. Verifique sua internet.",
+        "inesperado": "Não foi possível cadastrar o membro."
+      }
+    },
+    "sucesso": "Conta criada. {email} vai receber o e-mail para definir a senha.",
+    "sucessoSemEmail": "Conta criada, mas o e-mail não foi enviado. Use “Reenviar acesso”."
   }
 }

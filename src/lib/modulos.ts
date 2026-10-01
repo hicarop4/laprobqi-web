@@ -9,6 +9,7 @@ import {
   Home,
   Star,
   UserCheck,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -45,6 +46,7 @@ export type ChaveModulo =
   | "pops"
   | "pontos"
   | "projetos"
+  | "membros"
   | "aprovar"
   | "relatorio";
 
@@ -93,6 +95,15 @@ export const MODULOS: Modulo[] = [
     icone: FolderOpen,
     soCoordenador: true,
     disponivel: false,
+  },
+  {
+    // Não está no protótipo: nasceu da decisão de que só o Coordenador
+    // cadastra membros (não há autocadastro na web).
+    chave: "membros",
+    href: "/membros",
+    icone: Users,
+    soCoordenador: true,
+    disponivel: true,
   },
   {
     chave: "aprovar",

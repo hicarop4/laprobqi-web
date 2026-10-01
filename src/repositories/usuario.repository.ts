@@ -1,14 +1,24 @@
 import type { Idioma } from "@/i18n/idiomas";
 import type { Usuario } from "@/models/usuario";
+import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
  * CAMADA DE ACESSO A DADOS — contrato do repositório de usuários (RNF-08).
- * Começa só com o que a autenticação e as configurações precisam; o cadastro
- * pelo Coordenador e as aprovações acrescentam métodos nas fases seguintes.
+ * Cobre o perfil (`usuarios/{uid}`); a conta de login fica no
+ * `ContaRepository`.
  */
 export interface UsuarioRepository {
   /** Perfil do usuário, ou `null` se não houver documento em `usuarios/{id}`. */
   obterUsuario(id: string): Promise<Usuario | null>;
+
+  /**
+   * Grava o perfil de um membro recém-cadastrado pelo Coordenador. O id do
+   * documento é o UID da conta no Firebase Auth, como no Android.
+   */
+  criarPerfil(usuario: Usuario, criadoPorId: string): Promise<void>;
+
+  /** Todos os membros, a cada alteração (RNF-06). Leitura exclusiva do Coordenador. */
+  escutarUsuarios(aoReceber: AoReceber<Usuario[]>, aoFalhar: AoFalhar): CancelarEscuta;
 
   /** Preferência de idioma da interface (RF-17). */
   atualizarIdioma(id: string, idioma: Idioma): Promise<void>;

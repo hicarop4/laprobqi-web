@@ -9,7 +9,7 @@ produção** usado pelo app Android (RNF-11), sem migração de dados.
 
 | Camada      | Tecnologia                                   |
 | ----------- | -------------------------------------------- |
-| Framework   | Next.js 14 (App Router)                      |
+| Framework   | Next.js 15 (App Router) + React 19           |
 | Linguagem   | TypeScript 5                                 |
 | Auth + BD   | Firebase Authentication + Cloud Firestore    |
 | UI          | Tailwind CSS (base para shadcn/ui)           |

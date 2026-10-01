@@ -10,7 +10,7 @@ import { COOKIE_IDIOMA, IDIOMA_PADRAO, ehIdioma } from "./idiomas";
  * as mesmas nos dois idiomas, como no app Android.
  */
 export default getRequestConfig(async () => {
-  const valor = cookies().get(COOKIE_IDIOMA)?.value;
+  const valor = (await cookies()).get(COOKIE_IDIOMA)?.value;
   const locale = ehIdioma(valor) ? valor : IDIOMA_PADRAO;
   return {
     locale,

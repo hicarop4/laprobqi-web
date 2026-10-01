@@ -11,25 +11,20 @@ service cloud.firestore {
     
     // Coleção usuarios
     match /usuarios/{userId} {
-      // Usuário lê o próprio documento; o Coordenador lê todos, pois precisa
-      // listar cadastros pendentes para aprovar ou rejeitar.
+      // Usuário lê o próprio documento; o Coordenador lê todos, pois a tela
+      // Membros lista quem tem acesso ao sistema.
       allow read: if request.auth != null &&
                      (request.auth.uid == userId || isCoordinator());
       
-      // Restrição de cadastro seletivo: ao se cadastrar, o usuário só pode
-      // criar o PRÓPRIO documento, sempre como ALUNO e nunca já aprovado.
-      // Sem isso, qualquer pessoa se cadastraria como COORDENADOR — era o
-      // comportamento anterior. Quem quer ser Coordenador abre uma solicitação
-      // em `solicitacoes_coordenador`, que só um Coordenador aprova.
+      // Cadastro seletivo: só o Coordenador cria perfis (decisão da
+      // coordenação — "o Aluno precisa ser cadastrado pelo Coordenador").
+      // A web cria a conta numa instância secundária do Auth e grava este
+      // documento com a sessão do Coordenador.
       //
-      // `status` é lido com valor padrão porque o app Android não conhece esse
-      // campo e não o envia; exigi-lo quebraria o cadastro em produção.
-      allow create: if request.auth != null && (
-                       isCoordinator() ||
-                       (request.auth.uid == userId &&
-                        request.resource.data.nivelAcesso == 'ALUNO' &&
-                        request.resource.data.get('status', 'PENDENTE') == 'PENDENTE')
-                     );
+      // ⚠️ Fecha também a tela "Cadastrar" do app Android: lá a conta do Auth
+      // é criada, mas a gravação do perfil passa a ser recusada. Ver
+      // docs/REGRAS_PENDENTES.md, item 2.
+      allow create: if isCoordinator();
       
       // Usuário NÃO pode alterar o nivelAcesso nem o próprio status de
       // aprovação — sem congelar `status`, qualquer um se autoaprovaria.

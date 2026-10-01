@@ -13,14 +13,16 @@ export enum NivelAcesso {
 }
 
 /**
- * Situação do cadastro (RF-02). Campo NOVO da versão web: no Android só havia
- * aprovação para o perfil Coordenador, e qualquer pessoa virava Aluno na hora.
- * O caso de uso "Aprovar cadastro de usuário" estende a aprovação a todos —
- * "necessário pois qualquer pessoa pode se cadastrar na aplicação web".
+ * Situação do cadastro (RF-02). Campo NOVO da versão web.
+ *
+ * Na web não há autocadastro: o Coordenador cadastra cada membro, e a conta já
+ * nasce `APROVADO`. `PENDENTE` e `REJEITADO` existem para o Coordenador poder
+ * suspender ou recusar um acesso — inclusive de quem se cadastrou pelo app
+ * Android, que ainda tem tela de cadastro aberta.
  *
  * Aditivo e seguro: o app Android não lê este campo e segue funcionando. A
- * contrapartida é que um cadastro pendente feito pela web ainda entra pelo
- * Android — limitação a registrar no capítulo comparativo.
+ * contrapartida é que a suspensão só vale na web — limitação a registrar no
+ * capítulo comparativo.
  */
 export enum StatusCadastro {
   PENDENTE = "PENDENTE",
@@ -62,4 +64,11 @@ export function isCoordenador(usuario: Usuario | null): boolean {
 export function estaAprovado(usuario: Usuario | null): boolean {
   if (!usuario) return false;
   return usuario.status === undefined || usuario.status === StatusCadastro.APROVADO;
+}
+
+/** Dados que o Coordenador informa ao cadastrar um membro (RF-01, RF-02). */
+export interface NovoMembro {
+  nome: string;
+  email: string;
+  nivelAcesso: NivelAcesso;
 }

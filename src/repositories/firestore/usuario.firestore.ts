@@ -1,10 +1,21 @@
-import { collection, doc, getDoc, updateDoc, type DocumentData, type Firestore } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  type DocumentData,
+  type Firestore,
+} from "firebase/firestore";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
 import { ehIdioma, type Idioma } from "@/i18n/idiomas";
 import { NivelAcesso, StatusCadastro, type Usuario } from "@/models/usuario";
 import type { UsuarioRepository } from "@/repositories/usuario.repository";
+import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
  * CAMADA DE ACESSO A DADOS — implementação Firestore do
@@ -49,6 +60,36 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
   async obterUsuario(id: string): Promise<Usuario | null> {
     const snap = await getDoc(doc(this.colecao, id));
     return snap.exists() ? this.mapear(snap.id, snap.data()) : null;
+  }
+
+  async criarPerfil(usuario: Usuario, criadoPorId: string): Promise<void> {
+    // `id`, `nome`, `email` e `nivelAcesso` são os campos que o Android lê;
+    // `status`, `dataCriacao` e `criadoPorId` são aditivos da versão web.
+    await setDoc(doc(this.colecao, usuario.id), {
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email,
+      nivelAcesso: usuario.nivelAcesso,
+      ...(usuario.status && { status: usuario.status }),
+      dataCriacao: serverTimestamp(),
+      criadoPorId,
+    });
+  }
+
+  escutarUsuarios(aoReceber: AoReceber<Usuario[]>, aoFalhar: AoFalhar): CancelarEscuta {
+    // Sem `orderBy("nome")` de propósito: o Firestore omite da consulta os
+    // documentos que não têm o campo ordenado, e um perfil legado sem nome
+    // sumiria da lista. Ordena-se em memória.
+    return onSnapshot(
+      this.colecao,
+      (snap) =>
+        aoReceber(
+          snap.docs
+            .map((d) => this.mapear(d.id, d.data()))
+            .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+        ),
+      aoFalhar,
+    );
   }
 
   async atualizarIdioma(id: string, idioma: Idioma): Promise<void> {

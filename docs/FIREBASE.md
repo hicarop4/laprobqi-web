@@ -291,7 +291,14 @@ As regras vigentes estão em
 publicadas** no projeto de produção. No cenário B, copie o arquivo inteiro para
 *Firestore Database* → *Regras*.
 
-Resumo do que elas garantem (RNF-04):
+> A web precisa de regras além das de produção — perfis criados só pelo
+> Coordenador, leitura de todos os perfis por ele, coleção `projetos`. A versão
+> esperada está em [`firestore.rules`](firestore.rules), e cada diferença,
+> com o motivo e o efeito no Android, em
+> [`REGRAS_PENDENTES.md`](REGRAS_PENDENTES.md). No cenário B, publique
+> `firestore.rules` no projeto de teste.
+
+Resumo do que as regras de produção garantem (RNF-04):
 
 | Coleção                    | Aluno                              | Coordenador          |
 | -------------------------- | ---------------------------------- | -------------------- |
@@ -375,6 +382,7 @@ novas. Esta seção é a diferença entre os dois.
 | 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
 | 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
 | 7 | `usuarios.idioma` | RF-17, RNF-10 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
+| 8 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
 
 ### 1. `equipamentos.linkPop` — campo novo, seguro
 

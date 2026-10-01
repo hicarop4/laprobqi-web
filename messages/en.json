@@ -110,6 +110,11 @@
       "nav": "Projects",
       "descricao": "Research projects and teams"
     },
+    "membros": {
+      "titulo": "Manage Members",
+      "nav": "Members",
+      "descricao": "Register students and coordinators"
+    },
     "aprovar": {
       "titulo": "Approve Registrations",
       "nav": "Approvals",
@@ -168,5 +173,48 @@
       "EM_USO": "In Use"
     },
     "emManutencao": "Under Maintenance"
+  },
+  "membros": {
+    "titulo": "Laboratory members",
+    "descricao": "Register students and coordinators. Each member receives an email to set their own password.",
+    "cadastrar": "Register member",
+    "buscar": "Search by name or email",
+    "buscarRotulo": "Search member",
+    "total": "{n, plural, one {# member} other {# members}}",
+    "vazio": "No members registered.",
+    "vazioBusca": "No member found for “{termo}”.",
+    "erroCarregar": "Members could not be loaded.",
+    "voce": "you",
+    "reenviar": "Resend access",
+    "reenviado": "Access email sent to {email}.",
+    "falhaReenviar": "The email to {email} could not be sent.",
+    "status": {
+      "PENDENTE": "Pending",
+      "REJEITADO": "Declined"
+    },
+    "formulario": {
+      "titulo": "Register member",
+      "descricao": "The account is created already enabled. We will email the member a link to set their password.",
+      "nome": "Full name",
+      "nomePlaceholder": "E.g. Ana Souza",
+      "email": "Email",
+      "emailPlaceholder": "name@ufv.br",
+      "perfil": "Profile",
+      "perfilAluno": "Uses the laboratory modules.",
+      "perfilCoordenador": "Also manages members, equipment and reports.",
+      "cancelar": "Cancel",
+      "salvar": "Register",
+      "salvando": "Registering…",
+      "erros": {
+        "nomeObrigatorio": "Enter the name.",
+        "emailInvalido": "Invalid email.",
+        "emailEmUso": "An account with this email already exists.",
+        "semPermissao": "No permission to register. Make sure your profile is Coordinator.",
+        "conexao": "Connection error. Check your internet.",
+        "inesperado": "The member could not be registered."
+      }
+    },
+    "sucesso": "Account created. {email} will receive the email to set the password.",
+    "sucessoSemEmail": "Account created, but the email was not sent. Use “Resend access”."
   }
 }

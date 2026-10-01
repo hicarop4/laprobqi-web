@@ -6,10 +6,11 @@ const ESQUEMAS_PERMITIDOS = new Set(["http:", "https:"]);
  * `undefined` caso contrário.
  *
  * Links como o POP de um equipamento vêm do banco, gravados por um
- * Coordenador ou pelo app Android. O React 18 ainda renderiza
- * `href="javascript:…"` (só avisa no console), e um clique executaria código
- * no navegador de quem abrisse a lista — com acesso ao token de sessão. Por
- * isso todo link vindo de dados passa por aqui antes de virar `href`.
+ * Coordenador ou pelo app Android. Um `href="javascript:…"` executaria código
+ * no navegador de quem abrisse a lista, com acesso ao token de sessão. O
+ * React 19 já neutraliza `javascript:`, mas não outros esquemas (`data:`,
+ * `vbscript:`), e a defesa não deve depender da versão do React. Por isso todo
+ * link vindo de dados passa por aqui antes de virar `href`.
  */
 export function urlExternaSegura(valor: unknown): string | undefined {
   if (typeof valor !== "string") return undefined;

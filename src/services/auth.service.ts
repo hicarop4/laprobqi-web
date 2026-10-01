@@ -8,7 +8,7 @@ import {
 } from "firebase/auth";
 
 import { obterAuth } from "@/lib/firebase";
-import { apagarCookieSessao, gravarCookieSessao } from "@/lib/sessao";
+import { apagarCookieSessao, gravarCookieSessao, sessaoAceitaPeloServidor } from "@/lib/sessao";
 import { repositorios } from "@/repositories";
 import type { Usuario } from "@/models/usuario";
 
@@ -24,20 +24,44 @@ export class PerfilNaoEncontradoError extends Error {
 }
 
 /**
- * Renova o cookie lido pelo middleware (RNF-03) com o token atual do usuário.
- * `getIdTokenResult` já devolve um token renovado se o anterior expirou.
+ * Regrava o cookie lido pelo middleware (RNF-03) com o token do usuário.
+ * Sem `forcar`, o SDK devolve o token em cache ou um renovado, se o dele já
+ * venceu pelo relógio do computador.
  */
-async function renovarSessao(firebaseUser: User): Promise<void> {
-  const { token, expirationTime } = await firebaseUser.getIdTokenResult();
-  gravarCookieSessao(token, new Date(expirationTime).getTime());
+async function renovarSessao(firebaseUser: User, forcar = false): Promise<void> {
+  gravarCookieSessao(await firebaseUser.getIdToken(forcar));
+}
+
+/**
+ * Garante que o servidor aceita a sessão antes de a interface navegar para
+ * uma rota protegida. Regrava o cookie e pergunta ao servidor; se ele recusar,
+ * tenta uma vez com um token novo, que resolve o token vencido e o relógio do
+ * computador atrasado.
+ *
+ * Devolve `false` quando nem assim o servidor aceita — sinal de problema no
+ * ambiente (relógio adiantado demais, servidor sem acesso às chaves do Google).
+ * Quem chama mostra o erro em vez de redirecionar, o que evitaria o loop
+ * login → página → login.
+ */
+export async function confirmarSessao(): Promise<boolean> {
+  const firebaseUser = obterAuth().currentUser;
+  if (!firebaseUser) return false;
+  try {
+    await renovarSessao(firebaseUser);
+    if (await sessaoAceitaPeloServidor()) return true;
+    await renovarSessao(firebaseUser, true);
+    return await sessaoAceitaPeloServidor();
+  } catch {
+    return false;
+  }
 }
 
 /**
  * Autentica com Firebase Auth e busca o perfil no Firestore (RF-01).
  * Espelha o fluxo de `UsuarioRepositoryFirebase.autenticar` do Android.
  *
- * O cookie de sessão é gravado aqui, antes de devolver, para que a navegação
- * logo em seguida já passe pelo middleware.
+ * Não grava o cookie: isso é feito por {@link confirmarSessao}, que a tela de
+ * login chama antes de navegar.
  */
 export async function login(email: string, senha: string): Promise<Usuario> {
   const auth = obterAuth();
@@ -47,7 +71,6 @@ export async function login(email: string, senha: string): Promise<Usuario> {
     await signOut(auth);
     throw new PerfilNaoEncontradoError();
   }
-  await renovarSessao(cred.user);
   return { ...usuario, email: cred.user.email ?? usuario.email };
 }
 
@@ -71,13 +94,20 @@ export async function resetarSenha(email: string): Promise<void> {
  * logout, ele dispara a cada renovação horária do token — momento em que o
  * cookie do middleware precisa ser regravado. De quebra, o perfil é relido, e
  * uma mudança de nível de acesso ou de aprovação chega sem novo login.
+ *
+ * Invariante: sem usuário na interface, não há cookie de sessão. Se os dois
+ * divergissem, o middleware e a tela de login passariam a pessoa um para o
+ * outro sem fim.
  */
 export function escutarMudancaAuth(
   callback: (usuario: Usuario | null) => void,
 ): Unsubscribe {
   const auth = obterAuth();
+  let uidCarregado: string | null = null;
+
   return onIdTokenChanged(auth, async (firebaseUser) => {
     if (!firebaseUser) {
+      uidCarregado = null;
       apagarCookieSessao();
       callback(null);
       return;
@@ -90,8 +120,19 @@ export function escutarMudancaAuth(
         return;
       }
       await renovarSessao(firebaseUser);
+      uidCarregado = firebaseUser.uid;
       callback({ ...usuario, email: firebaseUser.email ?? usuario.email });
     } catch {
+      // Falha ao reler o perfil na renovação horária (rede instável): o usuário
+      // já carregado continua valendo, e o cookie recebe o token novo mesmo assim.
+      if (uidCarregado === firebaseUser.uid) {
+        await renovarSessao(firebaseUser).catch(() => {});
+        return;
+      }
+      // Falha na primeira carga: não há perfil para mostrar, então também não
+      // pode haver cookie (ver a invariante acima).
+      uidCarregado = null;
+      apagarCookieSessao();
       callback(null);
     }
   });

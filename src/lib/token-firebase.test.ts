@@ -66,13 +66,53 @@ describe("verificarTokenFirebase (RNF-03)", () => {
     expect(await verificarTokenFirebase(await assinar({ sub: "" }), PROJETO, chaves)).toBeNull();
   });
 
-  it("recusa token adulterado e lixo", async () => {
+  // Os tokens forjados abaixo têm claims perfeitas (iss, aud, sub, exp): só a
+  // assinatura está errada. Se a recusa viesse das claims, o teste não provaria
+  // que a assinatura é conferida.
+  it("recusa token com corpo trocado e assinatura original", async () => {
     const token = await assinar();
-    const [cabecalho, , assinatura] = token.split(".");
-    const corpoFalso = Buffer.from(JSON.stringify({ sub: "intruso" })).toString("base64url");
+    const [cabecalho, corpo, assinatura] = token.split(".");
+    const claims = JSON.parse(Buffer.from(corpo!, "base64url").toString());
+    const corpoFalso = Buffer.from(JSON.stringify({ ...claims, sub: "intruso" })).toString(
+      "base64url",
+    );
     expect(
       await verificarTokenFirebase(`${cabecalho}.${corpoFalso}.${assinatura}`, PROJETO, chaves),
     ).toBeNull();
+  });
+
+  it("recusa token assinado por outra chave, mesmo com o kid do Google", async () => {
+    const { privateKey: chaveIntrusa } = await generateKeyPair("RS256");
+    const forjado = await new SignJWT({})
+      .setProtectedHeader({ alg: "RS256", kid: "chave-teste" })
+      .setIssuer(`https://securetoken.google.com/${PROJETO}`)
+      .setAudience(PROJETO)
+      .setSubject("intruso")
+      .setIssuedAt()
+      .setExpirationTime("1h")
+      .sign(chaveIntrusa);
+    expect(await verificarTokenFirebase(forjado, PROJETO, chaves)).toBeNull();
+  });
+
+  it("recusa token sem assinatura (alg none) e com HS256", async () => {
+    const claims = {
+      iss: `https://securetoken.google.com/${PROJETO}`,
+      aud: PROJETO,
+      sub: "intruso",
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    };
+    const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    const semAssinatura = `${b64({ alg: "none", kid: "chave-teste" })}.${b64(claims)}.`;
+    expect(await verificarTokenFirebase(semAssinatura, PROJETO, chaves)).toBeNull();
+
+    const hs256 = await new SignJWT(claims)
+      .setProtectedHeader({ alg: "HS256", kid: "chave-teste" })
+      .sign(new TextEncoder().encode("segredo-qualquer-com-32-bytes-ok!"));
+    expect(await verificarTokenFirebase(hs256, PROJETO, chaves)).toBeNull();
+  });
+
+  it("recusa texto que não é JWT", async () => {
     expect(await verificarTokenFirebase("nao-e-um-jwt", PROJETO, chaves)).toBeNull();
   });
 

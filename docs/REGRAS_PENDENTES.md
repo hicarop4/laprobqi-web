@@ -9,6 +9,18 @@ versão do arquivo, copiada do app Android (commit `b836aba`).
 Para publicar, basta colar o conteúdo inteiro de `firestore.rules` no console.
 Os itens abaixo explicam cada diferença, para a decisão ser consciente.
 
+**Projeto de teste (`laprobqi-web`).** Publique lá antes, para testar a web
+com as regras que ela espera. Pelo terminal, depois de entrar uma vez com
+`npx firebase-tools@15 login`:
+
+```bash
+npm run regras:publicar-teste
+```
+
+O script fixa `--project laprobqi-web`, e o `.firebaserc` aponta o projeto
+padrão para o de teste — publicar na produção exige trocar o projeto de
+propósito.
+
 | # | Coleção | Mudança | Fase | Sem ela, na web… |
 | - | ------- | ------- | ---- | ---------------- |
 | 1 | `usuarios` | Coordenador lê todos os perfis | 1 | a tela Membros dá "sem permissão" |

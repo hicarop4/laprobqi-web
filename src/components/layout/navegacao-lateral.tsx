@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -8,6 +7,7 @@ import { LogOut, Settings } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { ITEM_INICIO, modulosVisiveis } from "@/lib/modulos";
+import { Logo } from "@/components/layout/logo";
 
 /**
  * Navegação lateral do protótipo (256 px). Marca o item da rota atual e oculta
@@ -49,7 +49,7 @@ export function NavegacaoLateral({
         onClick={aoNavegar}
         className="flex items-center gap-3 px-2 pb-4 pt-1.5"
       >
-        <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+        <Logo tamanho={36} />
         <span className="leading-none">
           <span className="block text-base font-extrabold tracking-wider text-vinho">
             LAPROBQI

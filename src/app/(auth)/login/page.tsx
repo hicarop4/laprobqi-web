@@ -18,7 +18,6 @@
  */
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -32,6 +31,7 @@ import { destinoSeguro } from "@/lib/redirecionamento";
 import { Botao } from "@/components/ui/botao";
 import { Campo } from "@/components/ui/campo";
 import { Alerta } from "@/components/ui/alerta";
+import { Logo } from "@/components/layout/logo";
 
 /** No mobile o campo é branco e um pouco mais alto, como no protótipo. */
 const CLASSE_CAMPO_MOBILE = "h-[52px] rounded-[13px] bg-white lg:h-[50px] lg:rounded-campo lg:bg-areia-superficie";
@@ -145,13 +145,7 @@ function TelaLogin() {
         <div aria-hidden className="absolute -top-16 right-16 h-44 w-44 rounded-full bg-white/5" />
 
         <div className="relative flex items-center gap-3.5">
-          <Image
-            src="/logo.png"
-            alt=""
-            width={54}
-            height={54}
-            className="h-[54px] w-[54px] rounded-[13px] bg-white p-1"
-          />
+          <Logo tamanho={54} placa />
           <span className="text-[26px] font-extrabold tracking-[0.1em]">LAPROBQI</span>
         </div>
 
@@ -176,14 +170,7 @@ function TelaLogin() {
         <div className="w-full max-w-[380px]">
           {/* Marca — apenas no mobile */}
           <div className="flex flex-col items-center text-center lg:hidden">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={92}
-              height={92}
-              priority
-              className="h-[92px] w-[92px] object-contain"
-            />
+            <Logo tamanho={92} prioridade />
             <h1 className="mt-4 text-[31px] font-extrabold tracking-[0.12em] text-vinho">
               LAPROBQI
             </h1>

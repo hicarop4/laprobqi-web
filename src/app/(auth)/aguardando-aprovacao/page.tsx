@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Clock, LogOut, RefreshCw, ShieldX } from "lucide-react";
@@ -13,6 +12,7 @@ import { ROTA_INICIAL } from "@/lib/redirecionamento";
 import { Botao } from "@/components/ui/botao";
 import { Cartao } from "@/components/ui/cartao";
 import { Esqueleto } from "@/components/ui/esqueleto";
+import { Logo } from "@/components/layout/logo";
 
 /**
  * Destino de quem está autenticado mas não tem o cadastro liberado (RF-02).
@@ -45,14 +45,7 @@ export default function AguardandoAprovacaoPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-areia-superficie px-5 py-12">
       <Cartao tom="branco" className="w-full max-w-md p-8 text-center">
-        <Image
-          src="/logo.png"
-          alt=""
-          width={64}
-          height={64}
-          priority
-          className="mx-auto h-16 w-16 object-contain"
-        />
+        <Logo tamanho={64} prioridade className="mx-auto block" />
 
         {carregando || !usuario ? (
           <Esqueleto className="mt-6 h-32" />

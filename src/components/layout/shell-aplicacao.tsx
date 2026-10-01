@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Menu, Search, X } from "lucide-react";
 
@@ -12,6 +11,7 @@ import { isCoordenador } from "@/models/usuario";
 import { Avatar } from "@/components/layout/selo-perfil";
 import { NavegacaoLateral } from "@/components/layout/navegacao-lateral";
 import { GuardaRota } from "@/components/layout/guarda-rota";
+import { Logo } from "@/components/layout/logo";
 
 /**
  * Shell das rotas autenticadas: navegação lateral fixa e barra superior, como
@@ -76,13 +76,7 @@ export function ShellAplicacao({ children }: { children: React.ReactNode }) {
             {menuAberto ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          <Image
-            src="/logo.png"
-            alt="LaProBqi"
-            width={34}
-            height={34}
-            className="h-[34px] w-[34px] object-contain sm:hidden"
-          />
+          <Logo tamanho={34} alt="LaProBqi" className="sm:hidden" />
 
           <label className="hidden h-[42px] w-80 max-w-[42%] items-center gap-2.5 rounded-[11px] border border-contorno-forte bg-areia-superficie px-3.5 transition-colors focus-within:border-vinho sm:flex">
             <Search aria-hidden className="h-[17px] w-[17px] shrink-0 text-tinta-tenue" />

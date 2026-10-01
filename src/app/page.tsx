@@ -1,6 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+
+import { Logo } from "@/components/layout/logo";
 
 /**
  * Página inicial (Server Component). Ponto de entrada público da aplicação:
@@ -13,14 +14,7 @@ export default async function HomePage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-br from-vinho to-vinho-profundo p-8 text-center text-white">
-      <Image
-        src="/logo.png"
-        alt=""
-        width={104}
-        height={104}
-        priority
-        className="h-24 w-24 rounded-[22px] bg-white p-2 sm:h-26 sm:w-26"
-      />
+      <Logo tamanho={112} placa prioridade />
       <div>
         <h1 className="text-3xl font-extrabold tracking-[0.1em] sm:text-4xl">LAPROBQI</h1>
         <p className="mt-2 text-sm font-semibold text-vinho-tint sm:text-base">

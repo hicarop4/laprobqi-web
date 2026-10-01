@@ -43,13 +43,16 @@
     "informeEmail": "Enter your email above before recovering your password.",
     "semConta": "Don't have an account?",
     "pecaAoCoordenador": "Ask the laboratory Coordinator.",
+    "tentarNovamente": "Try again",
+    "usarOutraConta": "Use another account",
     "erros": {
       "emailInvalido": "Invalid email",
       "senhaCurta": "At least 6 characters",
       "credenciais": "Invalid email or password.",
       "muitasTentativas": "Too many attempts. Please try again later.",
       "conexao": "Connection error. Check your internet.",
-      "perfilAusente": "Your account has no profile in the system. Contact the laboratory Coordinator."
+      "perfilAusente": "Your account has no profile in the system. Contact the laboratory Coordinator.",
+      "sessaoRecusada": "The server did not accept your session. Check that this computer's date and time are correct and try again. If the problem persists, tell the Coordinator."
     }
   },
   "acesso": {

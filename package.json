@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "regras:publicar-teste": "npx --yes firebase-tools@15 deploy --only firestore:rules --project laprobqi-web"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

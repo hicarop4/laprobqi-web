@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { COOKIE_SESSAO } from "@/lib/sessao";
-import { ROTA_INICIAL, destinoSeguro } from "@/lib/redirecionamento";
+import { ROTA_INICIAL, ROTA_LOGIN, destinoSeguro } from "@/lib/redirecionamento";
 import { verificarTokenFirebase } from "@/lib/token-firebase";
 
 /**
@@ -18,7 +18,7 @@ import { verificarTokenFirebase } from "@/lib/token-firebase";
  * Rules (RNF-04).
  */
 const ROTAS_PUBLICAS = new Set(["/"]);
-const ROTA_LOGIN = "/login";
+const PREFIXO_API = "/api/";
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -38,6 +38,12 @@ export async function middleware(request: NextRequest) {
 
   if (sessao) return NextResponse.next();
 
+  // Rotas de API respondem 401 em vez de redirecionar: quem chama é código,
+  // não uma pessoa, e precisa distinguir "sem sessão" de uma página de login.
+  if (pathname.startsWith(PREFIXO_API)) {
+    return NextResponse.json({ erro: "sessao-invalida" }, { status: 401 });
+  }
+
   // Sem sessão válida: manda para o login lembrando onde a pessoa queria ir.
   // Se o token apenas expirou, o login renova a sessão sozinho (o Firebase
   // mantém o usuário no navegador, RF-01) e devolve a pessoa para cá.
@@ -50,6 +56,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Tudo, menos os arquivos do próprio Next e os estáticos de `public/`
-  // (qualquer caminho com extensão, como /logo.png).
+  // (qualquer caminho com extensão, como /logo-desktop.png).
   matcher: ["/((?!_next/static|_next/image|.*\\..*).*)"],
 };

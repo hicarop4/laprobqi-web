@@ -10,16 +10,40 @@
  */
 export const COOKIE_SESSAO = "sessao";
 
+/** Rota que só responde 204 se o middleware aceitou o cookie. */
+export const ROTA_VERIFICACAO_SESSAO = "/api/sessao";
+
 /**
- * Grava o token com a mesma validade dele. O SDK renova o token a cada hora
- * enquanto a aplicação está aberta, e cada renovação regrava o cookie.
+ * Validade do cookie: a mesma do ID token (1 h). É um valor fixo de propósito.
+ * Calcular a partir do `exp` do token usaria o relógio do computador, e numa
+ * máquina com o relógio adiantado o resultado seria zero — o cookie nunca
+ * chegaria a ser gravado. Quem confere se o token venceu é o servidor.
  */
-export function gravarCookieSessao(token: string, expiraEmMs: number): void {
-  const segundos = Math.max(0, Math.floor((expiraEmMs - Date.now()) / 1000));
+const VALIDADE_SEGUNDOS = 60 * 60;
+
+export function gravarCookieSessao(token: string): void {
   const seguro = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${COOKIE_SESSAO}=${token}; Path=/; Max-Age=${segundos}; SameSite=Lax${seguro}`;
+  document.cookie = `${COOKIE_SESSAO}=${token}; Path=/; Max-Age=${VALIDADE_SEGUNDOS}; SameSite=Lax${seguro}`;
 }
 
 export function apagarCookieSessao(): void {
   document.cookie = `${COOKIE_SESSAO}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
+/**
+ * Pergunta ao servidor se o cookie atual é aceito. O cliente sozinho não sabe:
+ * o token pode estar válido para o SDK e ser recusado pelo middleware (relógio
+ * divergente, chaves do Google inacessíveis, projeto errado no servidor).
+ */
+export async function sessaoAceitaPeloServidor(): Promise<boolean> {
+  try {
+    const resposta = await fetch(ROTA_VERIFICACAO_SESSAO, {
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "manual",
+    });
+    return resposta.status === 204;
+  } catch {
+    return false;
+  }
 }

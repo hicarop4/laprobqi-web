@@ -25,7 +25,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Lock, Mail } from "lucide-react";
 
-import { PerfilNaoEncontradoError, login, resetarSenha } from "@/services/auth.service";
+import {
+  PerfilNaoEncontradoError,
+  confirmarSessao,
+  login,
+  logout,
+  resetarSenha,
+} from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
 import { destinoSeguro } from "@/lib/redirecionamento";
 import { Botao } from "@/components/ui/botao";
@@ -55,6 +61,10 @@ function TelaLogin() {
   const [erro, setErro] = useState<string | null>(null);
   const [recuperacaoEnviada, setRecuperacaoEnviada] = useState(false);
   const [enviandoRecuperacao, setEnviandoRecuperacao] = useState(false);
+  // "verificando": há usuário e o servidor está sendo consultado; "recusada":
+  // o servidor não aceitou a sessão, e a tela para em vez de redirecionar.
+  const [sessao, setSessao] = useState<"ociosa" | "verificando" | "recusada">("ociosa");
+  const [tentativa, setTentativa] = useState(0);
 
   const esquema = useMemo(
     () =>
@@ -73,11 +83,31 @@ function TelaLogin() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ resolver: zodResolver(esquema) });
 
-  // Com sessão ativa — recém-entrou, ou voltou com o token expirado e o
-  // Firebase já o renovou —, segue para onde a pessoa queria ir (RF-01).
+  // Com sessão ativa — recém-entrou, ou voltou com o token expirado —, segue
+  // para onde a pessoa queria ir (RF-01). Antes, confirma que o SERVIDOR aceita
+  // a sessão: redirecionar só pelo estado do navegador causaria um loop
+  // login → página → login sempre que os dois discordassem.
   useEffect(() => {
-    if (usuario) router.replace(destino);
-  }, [usuario, destino, router]);
+    if (!usuario) {
+      setSessao("ociosa");
+      return;
+    }
+    let ativo = true;
+    setSessao("verificando");
+    confirmarSessao().then((aceita) => {
+      if (!ativo) return;
+      if (aceita) router.replace(destino);
+      else setSessao("recusada");
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [usuario, destino, router, tentativa]);
+
+  async function sairDaSessaoRecusada() {
+    await logout().catch(() => {});
+    definirUsuario(null);
+  }
 
   function traduzirErro(e: unknown): string {
     if (e instanceof PerfilNaoEncontradoError) return t("erros.perfilAusente");
@@ -218,15 +248,29 @@ function TelaLogin() {
 
             {erro && <Alerta className="mt-5">{erro}</Alerta>}
 
+            {sessao === "recusada" && (
+              <div className="mt-5 flex flex-col gap-3">
+                <Alerta>{t("erros.sessaoRecusada")}</Alerta>
+                <div className="flex flex-wrap gap-3">
+                  <Botao variante="contorno" onClick={() => setTentativa((n) => n + 1)}>
+                    {t("tentarNovamente")}
+                  </Botao>
+                  <Botao variante="fantasma" onClick={sairDaSessaoRecusada}>
+                    {t("usarOutraConta")}
+                  </Botao>
+                </div>
+              </div>
+            )}
+
             {/* Dourado no mobile, vinho no desktop — como no protótipo. */}
             <Botao
               type="submit"
               variante="ouro"
               tamanho="lg"
-              carregando={isSubmitting}
+              carregando={isSubmitting || sessao === "verificando"}
               className="mt-6 h-[54px] rounded-[15px] text-[15.5px] uppercase tracking-[0.06em] lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:bg-none lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
             >
-              {isSubmitting ? t("entrando") : t("titulo")}
+              {isSubmitting || sessao === "verificando" ? t("entrando") : t("titulo")}
             </Botao>
 
             <p className="mt-6 text-center text-[13.5px] font-medium text-tinta-suave">

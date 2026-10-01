@@ -13,6 +13,7 @@ import { Selo, type SeloProps } from "@/components/ui/selo";
 import { Alerta } from "@/components/ui/alerta";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
+import { urlExternaSegura } from "@/lib/url-segura";
 
 /**
  * CAMADA DE APRESENTAÇÃO — Client Component (diretiva "use client"),
@@ -61,33 +62,36 @@ export function ListaEquipamentos() {
 
       {!carregando && !erro && equipamentos.length > 0 && (
         <ul className="grid gap-4 sm:grid-cols-2">
-          {equipamentos.map((eq) => (
-            <Cartao key={eq.id} como="li" tom="branco" className="flex flex-col">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-[15px] font-extrabold leading-snug text-tinta">{eq.nome}</h3>
-                <SeloStatus equipamento={eq} />
-              </div>
+          {equipamentos.map((eq) => {
+            const pop = urlExternaSegura(eq.linkPop);
+            return (
+              <Cartao key={eq.id} como="li" tom="branco" className="flex flex-col">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-[15px] font-extrabold leading-snug text-tinta">{eq.nome}</h3>
+                  <SeloStatus equipamento={eq} />
+                </div>
 
-              {eq.descricao && (
-                <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-tinta-suave">
-                  {eq.descricao}
-                </p>
-              )}
+                {eq.descricao && (
+                  <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-tinta-suave">
+                    {eq.descricao}
+                  </p>
+                )}
 
-              {/* RF-10 — link do POP específico do equipamento. */}
-              {eq.linkPop && (
-                <a
-                  href={eq.linkPop}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex w-fit items-center gap-1.5 text-[12.5px] font-extrabold text-vinho hover:underline"
-                >
-                  <ExternalLink aria-hidden className="h-[14px] w-[14px]" />
-                  {t("verPop")}
-                </a>
-              )}
-            </Cartao>
-          ))}
+                {/* RF-10 — link do POP específico do equipamento. */}
+                {pop && (
+                  <a
+                    href={pop}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex w-fit items-center gap-1.5 text-[12.5px] font-extrabold text-vinho hover:underline"
+                  >
+                    <ExternalLink aria-hidden className="h-[14px] w-[14px]" />
+                    {t("verPop")}
+                  </a>
+                )}
+              </Cartao>
+            );
+          })}
         </ul>
       )}
     </div>

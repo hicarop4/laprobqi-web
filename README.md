@@ -87,3 +87,4 @@ convenções de data e as Security Rules estão em **[docs/FIREBASE.md](docs/FIR
 - `npm run build` / `npm run start` — build e execução de produção
 - `npm run lint` — ESLint
 - `npm run typecheck` — checagem de tipos do TypeScript
+- `npm run test` / `npm run test:watch` — testes unitários (Vitest) dos modelos, services e da validação de sessão

@@ -1,6 +1,7 @@
 import { repositorios } from "@/repositories";
 import { StatusEquipamento, type Equipamento, type NovoEquipamento } from "@/models/equipamento";
 import type { EquipamentoRepository } from "@/repositories/equipamento.repository";
+import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
  * CAMADA DE LÓGICA DE NEGÓCIO de equipamentos. Centraliza as regras do
@@ -20,10 +21,13 @@ export class EquipamentoService {
     return this.repo.obterEquipamentosDisponiveis();
   }
 
-  buscarPorNome(nome: string): Promise<Equipamento[]> {
-    if (!nome.trim()) return this.listar();
-    return this.repo.buscarEquipamentosPorNome(nome);
-  }
+  /**
+   * Lista sempre atualizada, para telas que refletem mudanças na hora (RNF-06).
+   * Arrow function para poder ser passada direto ao `useTempoReal`, sem
+   * perder o `this`.
+   */
+  escutar = (aoReceber: AoReceber<Equipamento[]>, aoFalhar: AoFalhar): CancelarEscuta =>
+    this.repo.escutarTodosEquipamentos(aoReceber, aoFalhar);
 
   /** Cadastra um novo equipamento, já disponível (RF-10). */
   cadastrar(dados: NovoEquipamento): Promise<Equipamento> {

@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -20,6 +21,7 @@ import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/fire
 import { COLECOES } from "@/lib/collections";
 import { StatusEquipamento, type Equipamento } from "@/models/equipamento";
 import type { EquipamentoRepository } from "@/repositories/equipamento.repository";
+import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
  * CAMADA DE ACESSO A DADOS — implementação Firestore do
@@ -122,6 +124,17 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
     const termo = nome.trim().toLowerCase();
     const todos = await this.obterTodosEquipamentos();
     return todos.filter((e) => e.nome.toLowerCase().includes(termo));
+  }
+
+  escutarTodosEquipamentos(
+    aoReceber: AoReceber<Equipamento[]>,
+    aoFalhar: AoFalhar,
+  ): CancelarEscuta {
+    return onSnapshot(
+      query(this.colecao, orderBy("nome")),
+      (snap) => aoReceber(snap.docs.map((d) => this.mapear(d))),
+      aoFalhar,
+    );
   }
 
   async atualizarStatusEquipamento(id: string, novoStatus: StatusEquipamento): Promise<void> {

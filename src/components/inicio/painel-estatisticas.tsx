@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { BarChart3, CalendarDays, Clock, FlaskConical, type LucideIcon } from "lucide-react";
 
 import { equipamentoService } from "@/services/equipamento.service";
+import { useTempoReal } from "@/hooks/use-tempo-real";
 import { StatusEquipamento } from "@/models/equipamento";
 import { cn } from "@/lib/utils";
 
@@ -24,56 +25,45 @@ interface Estatistica {
  * módulo implementado. Os demais aparecem como "—" e dizem qual módulo falta,
  * em vez de exibir valores fictícios: um painel que inventa números não serve
  * nem para o laboratório nem para a avaliação de usabilidade do TCC.
+ *
+ * O contador acompanha o banco em tempo real (RNF-06): quando alguém reserva
+ * ou libera um equipamento, o número muda sem recarregar.
  */
 export function PainelEstatisticas() {
-  const [emUso, setEmUso] = useState<number | null>(null);
-  const [reservados, setReservados] = useState(0);
-  const [erro, setErro] = useState(false);
+  const t = useTranslations("inicio.estatisticas");
+  const { dados: equipamentos, erro } = useTempoReal(equipamentoService.escutar, []);
 
-  useEffect(() => {
-    let ativo = true;
-    equipamentoService
-      .listar()
-      .then((lista) => {
-        if (!ativo) return;
-        setEmUso(lista.filter((e) => e.status === StatusEquipamento.EM_USO).length);
-        setReservados(lista.filter((e) => e.status === StatusEquipamento.RESERVADO).length);
-      })
-      .catch(() => {
-        if (ativo) setErro(true);
-      });
-    return () => {
-      ativo = false;
-    };
-  }, []);
+  const emUso = equipamentos?.filter((e) => e.status === StatusEquipamento.EM_USO).length ?? null;
+  const reservados =
+    equipamentos?.filter((e) => e.status === StatusEquipamento.RESERVADO).length ?? 0;
 
   const estatisticas: Estatistica[] = [
     {
-      rotulo: "Presentes agora",
+      rotulo: t("presentes"),
       valor: null,
-      nota: "aguarda o módulo de presença",
+      nota: t("aguardaPresenca"),
       notaClasse: "text-tinta-fraca",
       icone: Clock,
     },
     {
-      rotulo: "Equip. em uso",
+      rotulo: t("equipEmUso"),
       valor: erro ? null : emUso,
-      nota: erro ? "falha ao carregar" : `${reservados} reservados`,
+      nota: erro ? t("falhaCarregar") : t("reservados", { n: reservados }),
       notaClasse: erro ? "text-negativo" : "text-tinta-suave",
       icone: CalendarDays,
     },
     {
-      rotulo: "Estoque baixo",
+      rotulo: t("estoqueBaixo"),
       valor: null,
-      nota: "aguarda o módulo de estoque",
+      nota: t("aguardaEstoque"),
       notaClasse: "text-tinta-fraca",
       icone: FlaskConical,
       destaque: true,
     },
     {
-      rotulo: "Cadastros pend.",
+      rotulo: t("cadastrosPendentes"),
       valor: null,
-      nota: "aguarda o módulo de aprovações",
+      nota: t("aguardaAprovacoes"),
       notaClasse: "text-tinta-fraca",
       icone: BarChart3,
       destaque: true,

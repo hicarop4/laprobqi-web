@@ -1,14 +1,167 @@
 {
   "comum": {
     "app": "LaProBqi",
-    "carregando": "Carregando...",
+    "carregando": "Carregando…",
     "entrar": "Entrar",
-    "sair": "Sair"
+    "sair": "Sair",
+    "fechar": "Fechar",
+    "emBreve": "EM BREVE",
+    "coord": "COORD",
+    "erroInesperado": "Ocorreu um erro inesperado.",
+    "visitante": "Visitante"
+  },
+  "idiomas": {
+    "pt-BR": "Português (Brasil)",
+    "en": "English"
+  },
+  "perfil": {
+    "COORDENADOR": "Coordenador",
+    "ALUNO": "Aluno",
+    "seloCOORDENADOR": "COORDENADOR",
+    "seloALUNO": "ALUNO"
+  },
+  "inicioPublico": {
+    "laboratorio": "Laboratório de Processos Bioquímicos e Fermentativos",
+    "texto": "Controle de presença, estoque de reagentes, reservas de equipamentos e documentação técnica — do Departamento de Tecnologia de Alimentos da UFV."
+  },
+  "login": {
+    "titulo": "Entrar",
+    "subtitulo": "Acesse sua conta para continuar.",
+    "laboratorioLinha1": "Laboratório de Processos",
+    "laboratorioLinha2": "Bioquímicos e Fermentativos",
+    "heroiLinha1": "Gestão do laboratório,",
+    "heroiLinha2": "agora na web.",
+    "heroiTexto": "Controle de presença, estoque de reagentes, reservas de equipamentos e documentação — acessível de qualquer dispositivo.",
+    "departamento": "Departamento de Tecnologia de Alimentos · UFV",
+    "email": "E-mail",
+    "emailPlaceholder": "seu.email@ufv.br",
+    "senha": "Senha",
+    "entrando": "Entrando…",
+    "esqueci": "Esqueci minha senha",
+    "enviando": "Enviando…",
+    "recuperacaoEnviada": "E-mail de recuperação enviado.",
+    "informeEmail": "Informe o e-mail acima antes de recuperar a senha.",
+    "semConta": "Não tem conta?",
+    "pecaAoCoordenador": "Peça ao Coordenador do laboratório.",
+    "erros": {
+      "emailInvalido": "E-mail inválido",
+      "senhaCurta": "Mínimo de 6 caracteres",
+      "credenciais": "E-mail ou senha inválidos.",
+      "muitasTentativas": "Muitas tentativas. Tente novamente mais tarde.",
+      "conexao": "Erro de conexão. Verifique sua internet.",
+      "perfilAusente": "Sua conta não tem perfil no sistema. Fale com o Coordenador do laboratório."
+    }
+  },
+  "acesso": {
+    "pendenteTitulo": "Cadastro aguardando aprovação",
+    "pendenteTexto": "Um Coordenador do laboratório precisa liberar seu acesso. Você poderá entrar assim que isso acontecer.",
+    "rejeitadoTitulo": "Acesso não liberado",
+    "rejeitadoTexto": "Seu cadastro não foi aprovado. Em caso de dúvida, fale com o Coordenador do laboratório.",
+    "motivo": "Motivo: {motivo}",
+    "verificar": "Verificar novamente",
+    "restritoTitulo": "Acesso restrito",
+    "restritoTexto": "Esta área é exclusiva do perfil Coordenador.",
+    "voltarInicio": "Voltar ao início"
+  },
+  "navegacao": {
+    "principal": "Navegação principal",
+    "inicio": "Início",
+    "configuracoes": "Configurações",
+    "painelCoordenador": "Painel do coordenador",
+    "painelLaboratorio": "Painel do laboratório",
+    "abrirMenu": "Abrir menu",
+    "fecharMenu": "Fechar menu",
+    "buscar": "Buscar no sistema",
+    "buscarPlaceholder": "Buscar equipamentos, reagentes…"
+  },
+  "modulos": {
+    "presenca": {
+      "titulo": "Presença",
+      "nav": "Presença",
+      "descricao": "Check-in e check-out no laboratório"
+    },
+    "estoque": {
+      "titulo": "Estoque de Reagentes",
+      "nav": "Estoque",
+      "descricao": "Inventário, entradas e alertas de validade"
+    },
+    "reserva": {
+      "titulo": "Reservar Equipamento",
+      "nav": "Reservas",
+      "descricao": "Agende e gerencie reservas"
+    },
+    "registros": {
+      "titulo": "Registros de Uso",
+      "nav": "Registros",
+      "descricao": "Histórico de uso dos equipamentos"
+    },
+    "pops": {
+      "titulo": "POPs e Guias",
+      "nav": "POPs e Guias",
+      "descricao": "Documentos técnicos e manuais"
+    },
+    "pontos": {
+      "titulo": "Pontos",
+      "nav": "Pontos",
+      "descricao": "Sua pontuação e o desafio LaProBqi"
+    },
+    "projetos": {
+      "titulo": "Gerenciar Projetos",
+      "nav": "Projetos",
+      "descricao": "Projetos de pesquisa e equipes"
+    },
+    "aprovar": {
+      "titulo": "Aprovar Cadastros",
+      "nav": "Aprovações",
+      "descricao": "Solicitações de acesso pendentes"
+    },
+    "relatorio": {
+      "titulo": "Relatório de Presenças",
+      "nav": "Relatórios",
+      "descricao": "Estatísticas e exportação CSV"
+    }
+  },
+  "inicio": {
+    "saudacao": "Olá, {nome} 👋",
+    "panorama": "Aqui está o panorama do laboratório hoje.",
+    "bemVindo": "Bem-vindo ao LaProBqi",
+    "entreParaAcessar": "Entre para acessar os módulos do laboratório.",
+    "modulos": "Módulos",
+    "estatisticas": {
+      "presentes": "Presentes agora",
+      "aguardaPresenca": "aguarda o módulo de presença",
+      "equipEmUso": "Equip. em uso",
+      "reservados": "{n, plural, =0 {nenhum reservado} one {# reservado} other {# reservados}}",
+      "falhaCarregar": "falha ao carregar",
+      "estoqueBaixo": "Estoque baixo",
+      "aguardaEstoque": "aguarda o módulo de estoque",
+      "cadastrosPendentes": "Cadastros pend.",
+      "aguardaAprovacoes": "aguarda o módulo de aprovações"
+    }
+  },
+  "configuracoes": {
+    "titulo": "Configurações",
+    "perfil": "Perfil do usuário",
+    "idioma": "Idioma da interface",
+    "seguranca": "Segurança & conta",
+    "alterarSenha": "Alterar senha",
+    "enviando": "Enviando…",
+    "encerrarSessao": "Encerrar sessão",
+    "emailRedefinicao": "Enviamos um e-mail para você redefinir a senha.",
+    "falhaEmail": "Não foi possível enviar o e-mail.",
+    "sessaoAusente": "Sessão não encontrada. Entre novamente para ver suas configurações.",
+    "salvar": "Salvar configurações",
+    "falhaSalvarPerfil": "O idioma foi aplicado neste navegador, mas não foi salvo no seu perfil."
   },
   "equipamentos": {
     "titulo": "Equipamentos",
+    "descricao": "Consulte a disponibilidade e o POP de cada equipamento do laboratório.",
     "buscar": "Buscar por nome",
-    "vazio": "Nenhum equipamento encontrado.",
+    "buscarRotulo": "Buscar equipamento por nome",
+    "vazio": "Nenhum equipamento cadastrado.",
+    "vazioBusca": "Nenhum equipamento encontrado para “{termo}”.",
+    "erroCarregar": "Erro ao carregar equipamentos.",
+    "verPop": "Ver POP do equipamento",
     "status": {
       "DISPONIVEL": "Disponível",
       "RESERVADO": "Reservado",

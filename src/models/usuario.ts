@@ -1,3 +1,5 @@
+import type { Idioma } from "@/i18n/idiomas";
+
 /**
  * CAMADA DE DOMÍNIO — entidade Usuario (coleção Firestore `usuarios`).
  * Espelha o modelo `Usuario` do app Android, acrescido do status de aprovação
@@ -40,6 +42,11 @@ export interface Usuario {
   status?: StatusCadastro;
   /** Motivo informado pelo Coordenador ao rejeitar (RF-15). */
   motivoRejeicao?: string;
+  /**
+   * Idioma preferido da interface (RF-17). Campo NOVO e opcional; guardado no
+   * perfil para acompanhar o usuário entre dispositivos.
+   */
+  idioma?: Idioma;
 }
 
 /** Verdadeiro se o usuário tem perfil Coordenador (RF-03). */

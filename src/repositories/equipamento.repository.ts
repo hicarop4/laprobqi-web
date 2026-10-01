@@ -1,4 +1,5 @@
 import type { Equipamento, StatusEquipamento } from "@/models/equipamento";
+import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
  * CAMADA DE ACESSO A DADOS — contrato (padrão Repository, RNF-08). Define O QUE
@@ -20,6 +21,12 @@ export interface EquipamentoRepository {
   // Consultas específicas (RF-06)
   obterEquipamentosDisponiveis(): Promise<Equipamento[]>;
   buscarEquipamentosPorNome(nome: string): Promise<Equipamento[]>;
+
+  /**
+   * Lista completa, ordenada por nome, reenviada a cada alteração no banco
+   * (RNF-06). Sem equivalente no Android, que relia a lista ao voltar à tela.
+   */
+  escutarTodosEquipamentos(aoReceber: AoReceber<Equipamento[]>, aoFalhar: AoFalhar): CancelarEscuta;
 
   // Mudança de estado (RF-09, RF-10)
   atualizarStatusEquipamento(id: string, novoStatus: StatusEquipamento): Promise<void>;

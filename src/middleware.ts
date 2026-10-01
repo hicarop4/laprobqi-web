@@ -1,54 +1,55 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { COOKIE_SESSAO } from "@/lib/sessao";
+import { ROTA_INICIAL, destinoSeguro } from "@/lib/redirecionamento";
+import { verificarTokenFirebase } from "@/lib/token-firebase";
+
 /**
- * Middleware de proteção de rotas (RNF-03 — rotas protegidas verificadas no
- * servidor). Intercepta as rotas do grupo autenticado antes da renderização.
+ * Proteção de rotas no servidor (RNF-03). Roda antes de qualquer página ser
+ * renderizada e valida o ID token do Firebase guardado no cookie `sessao`.
  *
- * A verificação definitiva dependerá de um cookie de sessão emitido após o
- * login no Firebase Authentication. Enquanto a sessão server-side não está
- * integrada, o esqueleto abaixo mostra o ponto exato onde o redirecionamento
- * para /login deve ocorrer.
+ * A política é "negar por padrão": toda rota é protegida, exceto as listadas
+ * abaixo. Assim um módulo novo nasce protegido sem ninguém lembrar de
+ * cadastrá-lo aqui.
+ *
+ * O middleware só sabe SE há alguém autenticado, não QUEM é Aluno ou
+ * Coordenador — o perfil fica no Firestore, fora do token. As telas de
+ * Coordenador são barradas no cliente (`GuardaRota`) e, de fato, pelas Security
+ * Rules (RNF-04).
  */
-const ROTAS_PROTEGIDAS = [
-  "/inicio",
-  "/equipamentos",
-  "/configuracoes",
-  "/presenca",
-  "/estoque",
-  "/registros",
-  "/documentos",
-  "/projetos",
-  "/aprovacoes",
-  "/relatorio",
-];
+const ROTAS_PUBLICAS = new Set(["/"]);
+const ROTA_LOGIN = "/login";
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const protegida = ROTAS_PROTEGIDAS.some((rota) => pathname.startsWith(rota));
-  if (!protegida) return NextResponse.next();
+export async function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (ROTAS_PUBLICAS.has(pathname)) return NextResponse.next();
 
-  const sessao = request.cookies.get("sessao")?.value;
-  if (!sessao) {
-    // TODO: reativar quando a sessão server-side estiver integrada ao Firebase Auth.
-    // const url = request.nextUrl.clone();
-    // url.pathname = "/login";
-    // return NextResponse.redirect(url);
+  const token = request.cookies.get(COOKIE_SESSAO)?.value;
+  const sessao = token
+    ? await verificarTokenFirebase(token, process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID)
+    : null;
+
+  // Quem já está autenticado não precisa ver o login.
+  if (pathname === ROTA_LOGIN) {
+    if (!sessao) return NextResponse.next();
+    const destino = destinoSeguro(request.nextUrl.searchParams.get("next"));
+    return NextResponse.redirect(new URL(destino, request.url));
   }
 
-  return NextResponse.next();
+  if (sessao) return NextResponse.next();
+
+  // Sem sessão válida: manda para o login lembrando onde a pessoa queria ir.
+  // Se o token apenas expirou, o login renova a sessão sozinho (o Firebase
+  // mantém o usuário no navegador, RF-01) e devolve a pessoa para cá.
+  const url = new URL(ROTA_LOGIN, request.url);
+  if (pathname !== ROTA_INICIAL) url.searchParams.set("next", pathname + search);
+  const resposta = NextResponse.redirect(url);
+  if (token) resposta.cookies.delete(COOKIE_SESSAO);
+  return resposta;
 }
 
 export const config = {
-  matcher: [
-    "/inicio/:path*",
-    "/equipamentos/:path*",
-    "/configuracoes/:path*",
-    "/presenca/:path*",
-    "/estoque/:path*",
-    "/registros/:path*",
-    "/documentos/:path*",
-    "/projetos/:path*",
-    "/aprovacoes/:path*",
-    "/relatorio/:path*",
-  ],
+  // Tudo, menos os arquivos do próprio Next e os estáticos de `public/`
+  // (qualquer caminho com extensão, como /logo.png).
+  matcher: ["/((?!_next/static|_next/image|.*\\..*).*)"],
 };

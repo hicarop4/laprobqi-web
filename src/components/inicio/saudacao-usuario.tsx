@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useAuthStore } from "@/stores/auth.store";
 
 /** Primeiro nome, para a saudação do painel ("Olá, Hícaro"). */
@@ -13,6 +15,7 @@ function primeiroNome(nome: string): string {
  * mudaria logo em seguida.
  */
 export function SaudacaoUsuario() {
+  const t = useTranslations("inicio");
   const usuario = useAuthStore((s) => s.usuario);
   const carregando = useAuthStore((s) => s.carregando);
 
@@ -28,12 +31,10 @@ export function SaudacaoUsuario() {
   return (
     <div className="mb-6">
       <h1 className="text-[25px] font-extrabold text-tinta">
-        {usuario ? `Olá, ${primeiroNome(usuario.nome)} 👋` : "Bem-vindo ao LaProBqi"}
+        {usuario ? t("saudacao", { nome: primeiroNome(usuario.nome) }) : t("bemVindo")}
       </h1>
       <p className="mt-1.5 text-[14.5px] font-medium text-tinta-suave">
-        {usuario
-          ? "Aqui está o panorama do laboratório hoje."
-          : "Entre para acessar os módulos do laboratório."}
+        {usuario ? t("panorama") : t("entreParaAcessar")}
       </p>
     </div>
   );

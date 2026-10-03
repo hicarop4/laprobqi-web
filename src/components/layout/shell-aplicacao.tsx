@@ -12,6 +12,7 @@ import { Avatar } from "@/components/layout/selo-perfil";
 import { NavegacaoLateral } from "@/components/layout/navegacao-lateral";
 import { GuardaRota } from "@/components/layout/guarda-rota";
 import { Logo } from "@/components/layout/logo";
+import { ReconciliadorUso } from "@/components/layout/reconciliador-uso";
 
 /**
  * Shell das rotas autenticadas: navegação lateral fixa e barra superior, como
@@ -38,6 +39,7 @@ export function ShellAplicacao({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-white">
+      <ReconciliadorUso />
       {/* Lateral fixa a partir de lg */}
       <aside className="hidden w-64 shrink-0 lg:block">
         <div className="fixed inset-y-0 w-64">

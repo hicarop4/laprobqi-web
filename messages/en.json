@@ -181,19 +181,81 @@
   },
   "equipamentos": {
     "titulo": "Equipment",
-    "descricao": "Check the availability and the SOP of each piece of laboratory equipment.",
+    "descricao": "Check availability, book and follow your bookings.",
     "buscar": "Search by name",
     "buscarRotulo": "Search equipment by name",
     "vazio": "No equipment registered.",
     "vazioBusca": "No equipment found for “{termo}”.",
+    "vazioFiltro": "No equipment with this status.",
     "erroCarregar": "Failed to load equipment.",
     "verPop": "View equipment SOP",
     "status": {
       "DISPONIVEL": "Available",
-      "RESERVADO": "Reserved",
-      "EM_USO": "In Use"
+      "RESERVADO": "Booked",
+      "EM_USO": "In use",
+      "MANUTENCAO": "Under maintenance"
     },
-    "emManutencao": "Under Maintenance"
+    "abas": {
+      "rotulo": "Equipment views",
+      "equipamentos": "Equipment",
+      "minhas": "My bookings"
+    },
+    "filtros": {
+      "rotulo": "Filter by status",
+      "todos": "All"
+    },
+    "periodo": {
+      "titulo": "Find a free slot",
+      "de": "From",
+      "ate": "To",
+      "limpar": "Clear period",
+      "livres": "{n, plural, =0 {No equipment free} one {# piece of equipment free} other {# pieces of equipment free}} in the period",
+      "invalido": "Enter a period whose end is after its start."
+    },
+    "proxima": "Next booking: {quando}",
+    "emUsoAte": "In use until {quando}",
+    "reservar": "Book",
+    "detalhes": "View details",
+    "novo": "New equipment",
+    "form": {
+      "tituloNovo": "New equipment",
+      "tituloEditar": "Edit equipment",
+      "descricaoDialogo": "Name is required. The SOP is the link to the operating procedure of this equipment.",
+      "nome": "Name",
+      "nomePlaceholder": "E.g. Vertical autoclave 75 L",
+      "descricaoCampo": "Description",
+      "descricaoPlaceholder": "Model, capacity, usage notes…",
+      "linkPop": "SOP link",
+      "linkPopPlaceholder": "https://drive.google.com/…",
+      "salvar": "Save",
+      "cancelar": "Cancel",
+      "salvo": "Equipment saved.",
+      "erros": {
+        "nomeVazio": "Enter the equipment name.",
+        "popInvalido": "The SOP must be a link starting with http:// or https://.",
+        "salvar": "The equipment could not be saved."
+      }
+    },
+    "detalhe": {
+      "voltar": "Back to equipment",
+      "agenda": "Upcoming bookings",
+      "agendaVazia": "No bookings scheduled.",
+      "naoEncontrado": "Equipment not found. It may have been deleted.",
+      "editar": "Edit",
+      "manutencaoAtivar": "Put under maintenance",
+      "manutencaoDesativar": "End maintenance",
+      "manutencaoAtivada": "Equipment under maintenance.",
+      "manutencaoDesativada": "Equipment released.",
+      "emManutencaoAviso": "Under maintenance: cannot be booked.",
+      "excluir": "Delete",
+      "excluirTitulo": "Delete {nome}?",
+      "excluirTexto": "This action cannot be undone.",
+      "excluirComReservas": "{n, plural, one {There is # active booking} other {There are # active bookings}} for this equipment. Deleting will cancel {n, plural, one {it} other {them}}.",
+      "excluirConfirmar": "Delete equipment",
+      "manter": "Keep",
+      "excluido": "Equipment deleted.",
+      "erroAcao": "The action could not be completed. Please try again."
+    }
   },
   "membros": {
     "titulo": "Laboratory members",
@@ -272,6 +334,59 @@
       "enviar": "The checklist could not be sent. Please try again.",
       "carregarEnvios": "The submissions could not be loaded.",
       "periodoInvalido": "Choose a valid period of up to {maximo} days."
+    }
+  },
+  "reservas": {
+    "dialogo": {
+      "tituloNova": "Book {equipamento}",
+      "tituloAlterar": "Change booking: {equipamento}",
+      "descricao": "Choose the start and end, in Brasília time. A booking may span several days.",
+      "inicio": "Start",
+      "fim": "End",
+      "confirmar": "Book",
+      "confirmarAlterar": "Save change",
+      "cancelar": "Cancel",
+      "ocupados": "Already booked slots",
+      "nenhumOcupado": "No upcoming bookings.",
+      "sucesso": "Booking confirmed.",
+      "alterada": "Booking changed."
+    },
+    "erros": {
+      "fimAntes": "The end must be after the start.",
+      "inicioPassado": "Choose a start in the future.",
+      "campos": "Fill in the start and the end.",
+      "conflito": "There is already a booking in this period: {quem}, {quando}.",
+      "manutencao": "This equipment is under maintenance and cannot be booked.",
+      "prazo": "Bookings can only be changed or cancelled up to 2 hours before the start.",
+      "outro": "This booking belongs to someone else.",
+      "naoIniciado": "This booking is not in progress.",
+      "inesperado": "The action could not be completed. Please try again.",
+      "carregar": "Your bookings could not be loaded."
+    },
+    "minhas": {
+      "emAndamento": "In progress",
+      "proximas": "Upcoming",
+      "historico": "Last 30 days",
+      "vazio": "You have no bookings in the last 30 days.",
+      "nenhumaProxima": "No bookings scheduled.",
+      "alterar": "Change",
+      "cancelar": "Cancel booking",
+      "finalizar": "Finish use",
+      "prazo": "Changes only up to 2 h before the start",
+      "cancelarTitulo": "Cancel this booking?",
+      "cancelarTexto": "The slot becomes free for others again.",
+      "cancelarConfirmar": "Cancel booking",
+      "manter": "Keep booking",
+      "finalizarTitulo": "Finish using it now?",
+      "finalizarTexto": "The equipment becomes available to others again.",
+      "finalizarConfirmar": "Finish use",
+      "cancelada": "Booking cancelled.",
+      "finalizado": "Use finished. The equipment is free."
+    },
+    "status": {
+      "ATIVA": "Active",
+      "CANCELADA": "Cancelled",
+      "FINALIZADA": "Finished"
     }
   }
 }

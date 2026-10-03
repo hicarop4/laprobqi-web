@@ -1,0 +1,75 @@
+import {
+  doc,
+  getDoc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  type DocumentData,
+  type Firestore,
+} from "firebase/firestore";
+import { FirebaseError } from "firebase/app";
+
+import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
+import { COLECOES } from "@/lib/collections";
+import type { ConfiguracaoRepository } from "@/repositories/configuracao.repository";
+import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
+
+/** ID fixo do documento, no mesmo padrão de `configuracoes/documentos`. */
+const DOC_CHECKLIST = "checklist";
+
+/**
+ * Leitura recusada pelas regras conta como "documento inexistente". Enquanto a
+ * regra de `configuracoes/checklist` não estiver publicada (ver
+ * `docs/REGRAS_PENDENTES.md`), o check-out segue com a lista provisória em vez
+ * de ficar impossível. A lista não é sigilosa, então não há o que proteger.
+ */
+function semPermissao(e: unknown): boolean {
+  return e instanceof FirebaseError && e.code === "permission-denied";
+}
+
+/**
+ * CAMADA DE ACESSO A DADOS — implementação Firestore do
+ * {@link ConfiguracaoRepository}. O documento `configuracoes/checklist` é NOVO
+ * da versão web; o Android não o conhece.
+ */
+export class ConfiguracaoRepositoryFirestore implements ConfiguracaoRepository {
+  constructor(private readonly firestore: Firestore = db) {}
+
+  private get refChecklist() {
+    if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
+    return doc(this.firestore, COLECOES.CONFIGURACOES, DOC_CHECKLIST);
+  }
+
+  /** Só aceita lista de textos; qualquer outra coisa conta como "sem lista". */
+  private mapear(dados: DocumentData | undefined): string[] | null {
+    const itens = dados?.["itens"];
+    if (!Array.isArray(itens)) return null;
+    return itens.filter((i): i is string => typeof i === "string");
+  }
+
+  escutarChecklist(aoReceber: AoReceber<string[] | null>, aoFalhar: AoFalhar): CancelarEscuta {
+    return onSnapshot(
+      this.refChecklist,
+      (snap) => aoReceber(this.mapear(snap.data())),
+      (e) => (semPermissao(e) ? aoReceber(null) : aoFalhar(e)),
+    );
+  }
+
+  async obterChecklist(): Promise<string[] | null> {
+    try {
+      const snap = await getDoc(this.refChecklist);
+      return this.mapear(snap.data());
+    } catch (e) {
+      if (semPermissao(e)) return null;
+      throw e;
+    }
+  }
+
+  async salvarChecklist(itens: string[], atualizadoPorId: string): Promise<void> {
+    await setDoc(this.refChecklist, {
+      itens,
+      atualizadoEm: serverTimestamp(),
+      atualizadoPorId,
+    });
+  }
+}

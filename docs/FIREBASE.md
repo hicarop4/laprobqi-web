@@ -376,8 +376,8 @@ novas. Esta seção é a diferença entre os dois.
 | # | Mudança | Origem | Tipo | Situação |
 | - | ------- | ------ | ---- | -------- |
 | 1 | `equipamentos.linkPop` | RF-10 | string (URL) | ✅ implementado no modelo e no seed |
-| 2 | `presencas_lab` com horários precisos | RF-04 | Timestamp | ⚠️ conflita com RNF-11 — ver abaixo |
-| 3 | `presencas_lab.checklistLimpeza` | Caso de uso *Registrar presença* | a definir | ⚠️ itens do checklist não especificados |
+| 2 | `presencas_lab` com horários precisos | RF-04 | Timestamp | ✅ escrita dupla implementada — ver abaixo |
+| 3 | `presencas_lab.checklistLimpeza` + `configuracoes/checklist` | Caso de uso *Registrar presença* | array de `{item, feito}` | ✅ implementado, com lista provisória — ver abaixo |
 | 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
 | 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
 | 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
@@ -417,12 +417,27 @@ Atende RF-04 e RNF-11 ao mesmo tempo, e rende um achado concreto para o capítul
 comparativo: *a portabilidade sem migração obriga a conviver com o schema legado
 em vez de corrigi-lo*.
 
-### 3. `presencas_lab.checklistLimpeza` — falta especificação
+### 3. `presencas_lab.checklistLimpeza` — itens definidos pelo Coordenador
 
 O caso de uso torna o checklist **obrigatório** no check-out ("Checklist
 incompleto: o sistema exibe aviso e não permite o check-out"), mas não lista
-quais itens o compõem. É conteúdo que depende do laboratório, não decisão
-técnica — precisa vir da coordenadora.
+quais itens o compõem. A solução foi deixar os itens configuráveis:
+
+| Onde | Conteúdo |
+| ---- | -------- |
+| `configuracoes/checklist` | `itens: string[]`, `atualizadoEm` (Timestamp), `atualizadoPorId` — editado pelo Coordenador em Configurações |
+| `presencas_lab.checklistLimpeza` | `[{ item, feito }]` — o que foi confirmado naquele check-out |
+
+Enquanto o documento não existe, vale uma lista provisória
+(`CHECKLIST_PADRAO`, em `src/models/checklist.ts`), a ser substituída pela da
+coordenação. O check-out confere o enviado contra a lista em vigor no momento,
+então um item acrescentado com a janela aberta impede a saída até ser marcado.
+Check-outs feitos pelo Android não têm o campo.
+
+**Fuso das strings legadas.** A web grava `dataEntrada`, `horaEntrada`,
+`dataSaida` e `horaSaida` no horário de Brasília (`America/Sao_Paulo`), mesmo
+que o computador esteja em outro fuso, e os Timestamps com o horário do
+servidor. As coordenadas do raio de 50 m são as do app Android.
 
 ### 4. `produtos` — estoque mínimo
 

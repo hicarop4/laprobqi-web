@@ -91,6 +91,13 @@ service cloud.firestore {
       allow delete: if isCoordinator();
     }
     
+    // Checklist de limpeza do check-out — NOVO na versão web. Todos leem (o
+    // check-out confere a lista); só o Coordenador define os itens.
+    match /configuracoes/checklist {
+      allow read: if request.auth != null;
+      allow write: if isCoordinator();
+    }
+
     match /configuracoes/documentos {
       allow read: if request.auth != null;
       allow write: if request.auth != null;

@@ -10,8 +10,14 @@ Para publicar, basta colar o conteúdo inteiro de `firestore.rules` no console.
 Os itens abaixo explicam cada diferença, para a decisão ser consciente.
 
 **Projeto de teste (`laprobqi-web`).** Publique lá antes, para testar a web
-com as regras que ela espera. Pelo terminal, depois de entrar uma vez com
-`npx firebase-tools@15 login`:
+com as regras que ela espera. Pelo terminal, entre uma vez com a conta Google
+dona do projeto (abre o navegador):
+
+```bash
+npm run firebase:login
+```
+
+Depois, sempre que as regras mudarem:
 
 ```bash
 npm run regras:publicar-teste

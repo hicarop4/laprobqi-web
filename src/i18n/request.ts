@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
 
-import { FUSO_LABORATORIO } from "@/models/presenca";
+import { FUSO_LABORATORIO } from "@/models/fuso-laboratorio";
 import { COOKIE_IDIOMA, IDIOMA_PADRAO, ehIdioma } from "./idiomas";
 
 /**

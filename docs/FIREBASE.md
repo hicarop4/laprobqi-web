@@ -377,7 +377,7 @@ novas. Esta seção é a diferença entre os dois.
 | - | ------- | ------ | ---- | -------- |
 | 1 | `equipamentos.linkPop` | RF-10 | string (URL) | ✅ implementado no modelo e no seed |
 | 2 | `presencas_lab` com horários precisos | RF-04 | — | ❌ fora do escopo da web: o registro de presença fica no Android — ver abaixo |
-| 3 | Checklist de limpeza (`configuracoes/checklist`) | Caso de uso *Registrar presença* | `itens: string[]` | ⚠️ itens configuráveis implementados; desvinculado do check-out — forma de registro a definir |
+| 3 | Checklist de limpeza: `configuracoes/checklist` e coleção `checklists_limpeza` | Caso de uso *Registrar presença* | ver abaixo | ✅ tela própria com registro, desvinculada do check-out |
 | 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
 | 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
 | 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
@@ -406,6 +406,22 @@ itens ficam em `configuracoes/checklist` (`itens: string[]`, `atualizadoEm`,
 `atualizadoPorId`), editados pelo Coordenador em Configurações; enquanto o
 documento não existe, vale a lista provisória `CHECKLIST_PADRAO`, em
 `src/models/checklist.ts`.
+
+Cada envio vai para a coleção **nova** `checklists_limpeza`, que o Android não
+conhece:
+
+| Campo          | Tipo Firestore | Observação |
+| -------------- | -------------- | ---------- |
+| `id`           | string         | repete o ID do documento |
+| `usuarioId`    | string         | quem enviou; as regras exigem que seja o próprio autor |
+| `usuarioNome`  | string         | desnormalizado, como nas outras coleções |
+| `usuarioEmail` | string         | |
+| `itens`        | array          | `[{ item: string, feito: boolean }]` — a lista em vigor no envio, toda marcada |
+| `enviadoEm`    | Timestamp      | horário do servidor; as regras recusam outro valor |
+
+O envio é imutável. O membro lê os próprios envios (consulta por `usuarioId`);
+o Coordenador consulta por intervalo de `enviadoEm`. As duas consultas usam um
+único campo e dispensam índice composto.
 
 A web **lê** `presencas_lab` para o relatório de presenças do Coordenador
 (RF-14). As strings do Android (`yyyy-MM-dd` + `HH:mm`) são interpretadas no

@@ -28,6 +28,7 @@ propósito.
 | 3 | `usuarios` | Coordenador altera perfis; ninguém altera o próprio `status` | 1 / 7 | não dá para suspender ou reativar acesso |
 | 4 | `projetos` | coleção nova: todos leem, Coordenador escreve | 7 | o módulo Projetos não funciona |
 | 5 | `configuracoes/checklist` | documento novo: todos leem, Coordenador escreve | 2 | o checklist não carrega e o Coordenador não consegue editá-lo |
+| 6 | `checklists_limpeza` | coleção nova: membro cria e lê os próprios, Coordenador lê todos | 2 | o envio do checklist dá "sem permissão" |
 
 ## 1. `usuarios` — o Coordenador lê todos os perfis
 
@@ -110,3 +111,28 @@ Guarda os itens do checklist de limpeza, definidos pelo Coordenador. Sem uma
 regra própria, o documento cai na negação padrão do Firestore: ninguém lê nem
 grava. Enquanto isso, a web mostra a lista provisória e a edição falha. O
 Android não usa esse documento.
+
+## 6. `checklists_limpeza` — coleção nova
+
+```diff
++ match /checklists_limpeza/{envioId} {
++   allow read: if request.auth != null &&
++                  (resource.data.usuarioId == request.auth.uid || isCoordinator());
++   allow create: if request.auth != null &&
++                    request.resource.data.usuarioId == request.auth.uid &&
++                    request.resource.data.enviadoEm == request.time &&
++                    request.resource.data.itens is list &&
++                    request.resource.data.itens.size() > 0 &&
++                    request.resource.data.itens.size() <= 20;
++   allow update: if false;
++   allow delete: if isCoordinator();
++ }
+```
+
+Guarda cada checklist de limpeza enviado: quem preencheu, quando e quais itens
+confirmou. Cada membro lê só os próprios envios; o Coordenador lê todos, para
+acompanhar por período. O envio não pode ser alterado depois (é a declaração
+do membro), e `enviadoEm == request.time` obriga a gravar o horário do
+servidor — sem isso, alguém poderia registrar um checklist com data passada.
+O limite de 20 itens acompanha o máximo do editor.
+

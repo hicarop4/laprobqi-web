@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { ChecklistInvalidoError, ChecklistService } from "./checklist.service";
+import {
+  ChecklistIncompletoError,
+  ChecklistInvalidoError,
+  ChecklistService,
+  PeriodoInvalidoError,
+} from "./checklist.service";
 import { CHECKLIST_PADRAO, MAXIMO_CARACTERES_ITEM, MAXIMO_ITENS_CHECKLIST } from "@/models/checklist";
+import { NivelAcesso, type Usuario } from "@/models/usuario";
 import type { ConfiguracaoRepository } from "@/repositories/configuracao.repository";
+import type {
+  EnvioChecklistRepository,
+  NovoEnvioChecklist,
+} from "@/repositories/envio-checklist.repository";
+
+const ana: Usuario = { id: "u1", nome: "Ana", email: "ana@ufv.br", nivelAcesso: NivelAcesso.ALUNO };
 
 function montar(gravado: string[] | null) {
   const salvos: string[][] = [];
@@ -16,7 +28,19 @@ function montar(gravado: string[] | null) {
       salvos.push(itens);
     },
   };
-  return { servico: new ChecklistService(repo), salvos };
+  const registrados: NovoEnvioChecklist[] = [];
+  const periodos: { de: Date; ate: Date }[] = [];
+  const envios: EnvioChecklistRepository = {
+    registrar: async (envio) => {
+      registrados.push(envio);
+    },
+    escutarDoUsuario: () => () => {},
+    escutarPorPeriodo: (de, ate) => {
+      periodos.push({ de, ate });
+      return () => {};
+    },
+  };
+  return { servico: new ChecklistService(repo, envios), salvos, registrados, periodos };
 }
 
 describe("ChecklistService.obter", () => {
@@ -64,5 +88,83 @@ describe("ChecklistService.salvar", () => {
       motivo,
     });
     expect(salvos).toHaveLength(0);
+  });
+});
+
+describe("ChecklistService.enviar", () => {
+  it("registra quem enviou e a lista em vigor, toda marcada", async () => {
+    const { servico, registrados } = montar(["Bancada", "Vidraria"]);
+    await servico.enviar(ana, [
+      { item: "Bancada", feito: true },
+      { item: "Vidraria", feito: true },
+    ]);
+    expect(registrados).toEqual([
+      {
+        usuarioId: "u1",
+        usuarioNome: "Ana",
+        usuarioEmail: "ana@ufv.br",
+        itens: [
+          { item: "Bancada", feito: true },
+          { item: "Vidraria", feito: true },
+        ],
+      },
+    ]);
+  });
+
+  it("recusa item desmarcado sem gravar", async () => {
+    const { servico, registrados } = montar(["Bancada", "Vidraria"]);
+    await expect(
+      servico.enviar(ana, [
+        { item: "Bancada", feito: true },
+        { item: "Vidraria", feito: false },
+      ]),
+    ).rejects.toBeInstanceOf(ChecklistIncompletoError);
+    expect(registrados).toHaveLength(0);
+  });
+
+  it("recusa quando o Coordenador acrescentou um item que a pessoa não viu", async () => {
+    const { servico, registrados } = montar(["Bancada", "Vidraria", "Capela desligada"]);
+    await expect(
+      servico.enviar(ana, [
+        { item: "Bancada", feito: true },
+        { item: "Vidraria", feito: true },
+      ]),
+    ).rejects.toBeInstanceOf(ChecklistIncompletoError);
+    expect(registrados).toHaveLength(0);
+  });
+
+  it("ignora itens que não estão na lista em vigor", async () => {
+    const { servico, registrados } = montar(["Bancada"]);
+    await servico.enviar(ana, [
+      { item: "Bancada", feito: true },
+      { item: "Item inventado", feito: true },
+    ]);
+    expect(registrados[0]?.itens).toEqual([{ item: "Bancada", feito: true }]);
+  });
+
+  it("confere contra a lista provisória quando não há lista do laboratório", async () => {
+    const { servico, registrados } = montar(null);
+    await servico.enviar(
+      ana,
+      CHECKLIST_PADRAO.map((item) => ({ item, feito: true })),
+    );
+    expect(registrados).toHaveLength(1);
+  });
+});
+
+describe("ChecklistService.escutarEnviosDoPeriodo", () => {
+  it("consulta os dias inteiros no horário de Brasília", () => {
+    const { servico, periodos } = montar(null);
+    servico.escutarEnviosDoPeriodo("2026-10-01", "2026-10-07", () => {}, () => {});
+    expect(periodos[0]?.de.toISOString()).toBe("2026-10-01T03:00:00.000Z");
+    expect(periodos[0]?.ate.toISOString()).toBe("2026-10-08T03:00:00.000Z");
+  });
+
+  it("recusa período inválido sem consultar o banco", () => {
+    const { servico, periodos } = montar(null);
+    expect(() =>
+      servico.escutarEnviosDoPeriodo("2026-10-07", "2026-10-01", () => {}, () => {}),
+    ).toThrow(PeriodoInvalidoError);
+    expect(periodos).toHaveLength(0);
   });
 });

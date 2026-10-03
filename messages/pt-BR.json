@@ -78,6 +78,11 @@
     "buscarPlaceholder": "Buscar equipamentos, reagentes…"
   },
   "modulos": {
+    "checklist": {
+      "titulo": "Checklist de limpeza",
+      "nav": "Checklist",
+      "descricao": "Confirme a limpeza ao sair do laboratório"
+    },
     "estoque": {
       "titulo": "Estoque de Reagentes",
       "nav": "Estoque",
@@ -232,5 +237,40 @@
     },
     "sucesso": "Conta criada. {email} vai receber o e-mail para definir a senha.",
     "sucessoSemEmail": "Conta criada, mas o e-mail não foi enviado. Use “Reenviar acesso”."
+  },
+  "checklist": {
+    "titulo": "Checklist de limpeza",
+    "descricao": "Ao terminar de usar o laboratório, confirme que deixou tudo em ordem.",
+    "abas": {
+      "rotulo": "Visões do checklist",
+      "preencher": "Preencher",
+      "envios": "Envios do laboratório"
+    },
+    "formulario": {
+      "titulo": "Antes de sair",
+      "instrucao": "Marque cada item depois de fazê-lo. O envio só é liberado com todos marcados.",
+      "progresso": "{feitos} de {total} itens",
+      "enviar": "Enviar checklist",
+      "enviado": "Checklist enviado. Obrigado!"
+    },
+    "meus": {
+      "titulo": "Seus envios",
+      "periodo": "Últimos 30 dias",
+      "vazio": "Você não enviou nenhum checklist nos últimos 30 dias."
+    },
+    "laboratorio": {
+      "de": "De",
+      "ate": "Até",
+      "total": "{n, plural, =0 {Nenhum envio} one {# envio} other {# envios}} no período",
+      "vazio": "Nenhum checklist enviado no período.",
+      "itens": "{n, plural, one {# item confirmado} other {# itens confirmados}}"
+    },
+    "erros": {
+      "incompleto": "Marque todos os itens para enviar. Se a lista acabou de mudar, confira os itens novos.",
+      "carregar": "Não foi possível carregar o checklist.",
+      "enviar": "Não foi possível enviar o checklist. Tente novamente.",
+      "carregarEnvios": "Não foi possível carregar os envios.",
+      "periodoInvalido": "Escolha um período válido, de até {maximo} dias."
+    }
   }
 }

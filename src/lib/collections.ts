@@ -20,4 +20,6 @@ export const COLECOES = {
    * no projeto de produção ainda; será criada no primeiro documento gravado.
    */
   PROJETOS: "projetos",
+  /** Coleção NOVA da versão web: checklists de limpeza enviados pelos membros. */
+  CHECKLISTS_LIMPEZA: "checklists_limpeza",
 } as const;

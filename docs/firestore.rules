@@ -98,6 +98,22 @@ service cloud.firestore {
       allow write: if isCoordinator();
     }
 
+    // Checklists de limpeza enviados — NOVA na versão web. Cada membro lê os
+    // próprios e o Coordenador lê todos. O envio é imutável e precisa levar o
+    // horário do servidor, para ninguém registrar uma data inventada.
+    match /checklists_limpeza/{envioId} {
+      allow read: if request.auth != null &&
+                     (resource.data.usuarioId == request.auth.uid || isCoordinator());
+      allow create: if request.auth != null &&
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.enviadoEm == request.time &&
+                       request.resource.data.itens is list &&
+                       request.resource.data.itens.size() > 0 &&
+                       request.resource.data.itens.size() <= 20;
+      allow update: if false;
+      allow delete: if isCoordinator();
+    }
+
     match /configuracoes/documentos {
       allow read: if request.auth != null;
       allow write: if request.auth != null;

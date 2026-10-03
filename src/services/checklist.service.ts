@@ -2,10 +2,17 @@ import { repositorios } from "@/repositories";
 import {
   CHECKLIST_PADRAO,
   MAXIMO_CARACTERES_ITEM,
+  MAXIMO_DIAS_CONSULTA,
   MAXIMO_ITENS_CHECKLIST,
+  checklistCompleto,
   normalizarItensChecklist,
+  type EnvioChecklist,
+  type ItemChecklist,
 } from "@/models/checklist";
+import { limitesDoPeriodo } from "@/models/fuso-laboratorio";
+import type { Usuario } from "@/models/usuario";
 import type { ConfiguracaoRepository } from "@/repositories/configuracao.repository";
+import type { EnvioChecklistRepository } from "@/repositories/envio-checklist.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /** Checklist em vigor e se ele ainda é a lista provisória. */
@@ -24,6 +31,22 @@ export class ChecklistInvalidoError extends Error {
   }
 }
 
+/** Envio com algum item da lista em vigor desmarcado. */
+export class ChecklistIncompletoError extends Error {
+  constructor() {
+    super("Checklist de limpeza incompleto.");
+    this.name = "ChecklistIncompletoError";
+  }
+}
+
+/** Período de consulta inválido: datas malformadas, fim antes do início ou longo demais. */
+export class PeriodoInvalidoError extends Error {
+  constructor() {
+    super(`Período inválido (máximo de ${MAXIMO_DIAS_CONSULTA} dias).`);
+    this.name = "PeriodoInvalidoError";
+  }
+}
+
 function vigente(itens: string[] | null): ChecklistVigente {
   return itens && itens.length > 0
     ? { itens, provisorio: false }
@@ -32,10 +55,15 @@ function vigente(itens: string[] | null): ChecklistVigente {
 
 /**
  * CAMADA DE LÓGICA DE NEGÓCIO do checklist de limpeza. O Coordenador define
- * os itens; até lá vale a lista provisória.
+ * os itens (até lá vale a lista provisória); cada membro preenche e envia o
+ * checklist ao terminar de usar o laboratório, e o Coordenador acompanha os
+ * envios por período.
  */
 export class ChecklistService {
-  constructor(private readonly repo: ConfiguracaoRepository = repositorios.configuracoes) {}
+  constructor(
+    private readonly repo: ConfiguracaoRepository = repositorios.configuracoes,
+    private readonly envios: EnvioChecklistRepository = repositorios.enviosChecklist,
+  ) {}
 
   /** Checklist em vigor, a cada alteração (RNF-06). */
   escutar = (aoReceber: AoReceber<ChecklistVigente>, aoFalhar: AoFalhar): CancelarEscuta =>
@@ -61,6 +89,55 @@ export class ChecklistService {
     }
     await this.repo.salvarChecklist(lista, coordenadorId);
     return lista;
+  }
+
+  /**
+   * Registra o checklist preenchido. O que a tela enviou é conferido contra a
+   * lista em vigor: todos os itens dela precisam estar marcados, e itens que
+   * não estão nela são ignorados. Se o Coordenador mudou a lista com a tela
+   * aberta, o envio é recusado e a pessoa vê a lista nova.
+   *
+   * @throws {ChecklistIncompletoError}
+   */
+  async enviar(usuario: Usuario, marcados: ItemChecklist[]): Promise<ItemChecklist[]> {
+    const { itens } = await this.obter();
+    const feitos = new Set(marcados.filter((m) => m.feito).map((m) => m.item));
+    const confirmado = itens.map((item) => ({ item, feito: feitos.has(item) }));
+    if (!checklistCompleto(confirmado)) throw new ChecklistIncompletoError();
+
+    await this.envios.registrar({
+      usuarioId: usuario.id,
+      usuarioNome: usuario.nome,
+      usuarioEmail: usuario.email,
+      itens: confirmado,
+    });
+    return confirmado;
+  }
+
+  /** Envios do próprio membro, mais recentes primeiro (RNF-06). */
+  escutarMeusEnvios(
+    usuarioId: string,
+    aoReceber: AoReceber<EnvioChecklist[]>,
+    aoFalhar: AoFalhar,
+  ): CancelarEscuta {
+    return this.envios.escutarDoUsuario(usuarioId, aoReceber, aoFalhar);
+  }
+
+  /**
+   * Envios de todos entre os dias `inicio` e `fim` (`yyyy-MM-dd`, inclusive),
+   * no horário do laboratório. Exclusivo do Coordenador.
+   *
+   * @throws {PeriodoInvalidoError}
+   */
+  escutarEnviosDoPeriodo(
+    inicio: string,
+    fim: string,
+    aoReceber: AoReceber<EnvioChecklist[]>,
+    aoFalhar: AoFalhar,
+  ): CancelarEscuta {
+    const limites = limitesDoPeriodo(inicio, fim, MAXIMO_DIAS_CONSULTA);
+    if (!limites) throw new PeriodoInvalidoError();
+    return this.envios.escutarPorPeriodo(limites.de, limites.ate, aoReceber, aoFalhar);
   }
 }
 

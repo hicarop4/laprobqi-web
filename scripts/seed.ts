@@ -26,7 +26,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { COLECOES } from "../src/lib/collections";
 import { StatusEquipamento } from "../src/models/equipamento";
 import { NivelAcesso } from "../src/models/usuario";
-import { dataLegada, horaLegada } from "../src/models/presenca";
+import { dataNoLaboratorio, horaNoLaboratorio } from "../src/models/fuso-laboratorio";
 
 /** Carrega o .env.local antes de qualquer import que leia process.env. */
 function carregarEnvLocal(): void {
@@ -280,10 +280,10 @@ async function main(): Promise<void> {
         usuarioEmail: email,
         // Exatamente o que o app Android grava: strings no horário de
         // Brasília. A web não registra presença, só lê (relatório, RF-14).
-        dataEntrada: dataLegada(entrada),
-        horaEntrada: horaLegada(entrada),
-        dataSaida: saida ? dataLegada(saida) : "",
-        horaSaida: saida ? horaLegada(saida) : "",
+        dataEntrada: dataNoLaboratorio(entrada),
+        horaEntrada: horaNoLaboratorio(entrada),
+        dataSaida: saida ? dataNoLaboratorio(saida) : "",
+        horaSaida: saida ? horaNoLaboratorio(saida) : "",
         status: saida ? "SAIU" : "PRESENTE",
       });
     }

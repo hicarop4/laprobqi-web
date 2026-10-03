@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   StatusPresenca,
-  dataLegada,
-  horaLegada,
   momentoEntrada,
   momentoSaida,
   ordenarPorEntradaDesc,
@@ -20,21 +18,6 @@ const base: PresencaLab = {
   horaSaida: "12:00",
   status: StatusPresenca.SAIU,
 };
-
-describe("strings legadas no fuso do laboratório", () => {
-  it("formata a data e a hora de Brasília, não a do UTC", () => {
-    // 01:30 UTC do dia 11 ainda é 22:30 do dia 10 em Brasília.
-    const instante = new Date("2026-10-11T01:30:00Z");
-    expect(dataLegada(instante)).toBe("2026-10-10");
-    expect(horaLegada(instante)).toBe("22:30");
-  });
-
-  it("usa 24 h e completa com zero", () => {
-    const instante = new Date("2026-03-05T12:07:00Z"); // 09:07 em Brasília
-    expect(dataLegada(instante)).toBe("2026-03-05");
-    expect(horaLegada(instante)).toBe("09:07");
-  });
-});
 
 describe("momentoEntrada e momentoSaida", () => {
   it("leem as strings do Android como horário de Brasília, em qualquer fuso do computador", () => {

@@ -1,6 +1,7 @@
 import { repositorios } from "@/repositories";
 import {
   CHECKLIST_PADRAO,
+  DIAS_MEUS_ENVIOS,
   MAXIMO_CARACTERES_ITEM,
   MAXIMO_DIAS_CONSULTA,
   MAXIMO_ITENS_CHECKLIST,
@@ -114,13 +115,15 @@ export class ChecklistService {
     return confirmado;
   }
 
-  /** Envios do próprio membro, mais recentes primeiro (RNF-06). */
+  /** Envios do próprio membro nos últimos 30 dias, mais recentes primeiro (RNF-06). */
   escutarMeusEnvios(
     usuarioId: string,
     aoReceber: AoReceber<EnvioChecklist[]>,
     aoFalhar: AoFalhar,
+    agora: Date = new Date(),
   ): CancelarEscuta {
-    return this.envios.escutarDoUsuario(usuarioId, aoReceber, aoFalhar);
+    const desde = new Date(agora.getTime() - DIAS_MEUS_ENVIOS * 24 * 60 * 60 * 1000);
+    return this.envios.escutarDoUsuario(usuarioId, desde, aoReceber, aoFalhar);
   }
 
   /**

@@ -12,9 +12,10 @@ import { Alerta } from "@/components/ui/alerta";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
 
-const DIAS_HISTORICO = 30;
-
-/** Checklists que o próprio membro enviou nos últimos 30 dias (RNF-06). */
+/**
+ * Checklists que o próprio membro enviou nos últimos 30 dias (RNF-06). O
+ * recorte é feito na consulta ao banco, não aqui.
+ */
 export function MeusEnvios({ usuarioId }: { usuarioId: string }) {
   const t = useTranslations("checklist");
   const formatar = useFormatter();
@@ -23,8 +24,7 @@ export function MeusEnvios({ usuarioId }: { usuarioId: string }) {
     [usuarioId],
   );
 
-  const limite = Date.now() - DIAS_HISTORICO * 24 * 60 * 60 * 1000;
-  const recentes = (dados ?? []).filter((e) => (e.enviadoEm?.getTime() ?? 0) >= limite);
+  const recentes = dados ?? [];
 
   return (
     <Cartao como="section">

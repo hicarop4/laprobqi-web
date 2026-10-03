@@ -28,8 +28,9 @@ import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
  * {@link EnvioChecklistRepository}. Coleção NOVA da versão web; o Android não
  * a conhece.
  *
- * As consultas usam um filtro só (igualdade em `usuarioId`, ou intervalo em
- * `enviadoEm`), que o Firestore atende sem índice composto.
+ * A consulta por período usa um campo só e dispensa índice. A dos envios do
+ * próprio membro combina `usuarioId` com o intervalo de `enviadoEm` e usa o
+ * índice composto declarado em `docs/firestore.indexes.json`.
  */
 export class EnvioChecklistRepositoryFirestore implements EnvioChecklistRepository {
   private readonly colecaoEnvios;
@@ -82,11 +83,17 @@ export class EnvioChecklistRepositoryFirestore implements EnvioChecklistReposito
 
   escutarDoUsuario(
     usuarioId: string,
+    desde: Date,
     aoReceber: AoReceber<EnvioChecklist[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
     return onSnapshot(
-      query(this.colecao, where("usuarioId", "==", usuarioId)),
+      query(
+        this.colecao,
+        where("usuarioId", "==", usuarioId),
+        where("enviadoEm", ">=", Timestamp.fromDate(desde)),
+        orderBy("enviadoEm", "desc"),
+      ),
       (snap) => aoReceber(this.lista(snap)),
       aoFalhar,
     );

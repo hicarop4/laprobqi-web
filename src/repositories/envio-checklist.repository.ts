@@ -12,9 +12,13 @@ export type NovoEnvioChecklist = Omit<EnvioChecklist, "id" | "enviadoEm">;
 export interface EnvioChecklistRepository {
   registrar(envio: NovoEnvioChecklist): Promise<void>;
 
-  /** Envios do próprio membro, mais recentes primeiro (RNF-06). */
+  /**
+   * Envios do próprio membro a partir de `desde`, mais recentes primeiro
+   * (RNF-06). O corte é feito no banco, para a leitura não crescer com o tempo.
+   */
   escutarDoUsuario(
     usuarioId: string,
+    desde: Date,
     aoReceber: AoReceber<EnvioChecklist[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta;

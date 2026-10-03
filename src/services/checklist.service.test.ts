@@ -30,17 +30,21 @@ function montar(gravado: string[] | null) {
   };
   const registrados: NovoEnvioChecklist[] = [];
   const periodos: { de: Date; ate: Date }[] = [];
+  const cortes: { usuarioId: string; desde: Date }[] = [];
   const envios: EnvioChecklistRepository = {
     registrar: async (envio) => {
       registrados.push(envio);
     },
-    escutarDoUsuario: () => () => {},
+    escutarDoUsuario: (usuarioId, desde) => {
+      cortes.push({ usuarioId, desde });
+      return () => {};
+    },
     escutarPorPeriodo: (de, ate) => {
       periodos.push({ de, ate });
       return () => {};
     },
   };
-  return { servico: new ChecklistService(repo, envios), salvos, registrados, periodos };
+  return { servico: new ChecklistService(repo, envios), salvos, registrados, periodos, cortes };
 }
 
 describe("ChecklistService.obter", () => {
@@ -166,5 +170,14 @@ describe("ChecklistService.escutarEnviosDoPeriodo", () => {
       servico.escutarEnviosDoPeriodo("2026-10-07", "2026-10-01", () => {}, () => {}),
     ).toThrow(PeriodoInvalidoError);
     expect(periodos).toHaveLength(0);
+  });
+});
+
+describe("ChecklistService.escutarMeusEnvios", () => {
+  it("pede ao banco só os últimos 30 dias, em vez de filtrar na tela", () => {
+    const { servico, cortes } = montar(null);
+    const agora = new Date("2026-10-31T12:00:00Z");
+    servico.escutarMeusEnvios("u1", () => {}, () => {}, agora);
+    expect(cortes).toEqual([{ usuarioId: "u1", desde: new Date("2026-10-01T12:00:00Z") }]);
   });
 });

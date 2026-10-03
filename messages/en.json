@@ -263,7 +263,8 @@
       "ate": "To",
       "total": "{n, plural, =0 {No submissions} one {# submission} other {# submissions}} in the period",
       "vazio": "No checklist sent in the period.",
-      "itens": "{n, plural, one {# item confirmed} other {# items confirmed}}"
+      "itens": "{n, plural, one {# item confirmed} other {# items confirmed}}",
+      "parcial": "{feitos} of {total} items ticked"
     },
     "erros": {
       "incompleto": "Tick every item to send. If the list has just changed, check the new items.",

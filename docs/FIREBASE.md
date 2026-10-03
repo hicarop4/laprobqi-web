@@ -335,13 +335,19 @@ para consultas que filtram por um campo e ordenam por outro.
 | Consulta                                              | Índice necessário            | Onde |
 | ----------------------------------------------------- | ---------------------------- | ---- |
 | equipamentos disponíveis, ordenados por nome           | `equipamentos`: `status` ASC + `nome` ASC | [`equipamento.firestore.ts`](../src/repositories/firestore/equipamento.firestore.ts) `obterEquipamentosDisponiveis` |
+| envios de checklist do próprio membro, últimos 30 dias | `checklists_limpeza`: `usuarioId` ASC + `enviadoEm` DESC | [`envio-checklist.firestore.ts`](../src/repositories/firestore/envio-checklist.firestore.ts) `escutarDoUsuario` |
 
 Esse índice **provavelmente não existe** — a consulta é nova, o app Android não
 faz nada equivalente. A chamada vai falhar com *"The query requires an index"*, e
 a mensagem de erro traz um **link direto** que cria o índice com um clique. Mais
 simples esperar o erro do que criar à mão.
 
-Cada módulo novo pode exigir índices próprios; o mesmo procedimento vale.
+Cada módulo novo pode exigir índices próprios; o mesmo procedimento vale. Os
+índices que a web usa ficam declarados em
+[`firestore.indexes.json`](firestore.indexes.json); no projeto de teste,
+`npm run indices:publicar-teste` cria todos de uma vez. Não use esse comando
+na produção: ele oferece apagar os índices que não estão no arquivo, como os
+do app Android.
 
 ---
 
@@ -419,9 +425,11 @@ conhece:
 | `itens`        | array          | `[{ item: string, feito: boolean }]` — a lista em vigor no envio, toda marcada |
 | `enviadoEm`    | Timestamp      | horário do servidor; as regras recusam outro valor |
 
-O envio é imutável. O membro lê os próprios envios (consulta por `usuarioId`);
-o Coordenador consulta por intervalo de `enviadoEm`. As duas consultas usam um
-único campo e dispensam índice composto.
+O envio é imutável. O membro lê os próprios envios dos últimos 30 dias
+(`usuarioId` + intervalo de `enviadoEm`, com índice composto — seção 7); o
+Coordenador consulta por intervalo de `enviadoEm`, sem índice. Nome e e-mail
+gravados no envio são conferidos pelas regras, e a tela do Coordenador exibe o
+nome do perfil.
 
 A web **lê** `presencas_lab` para o relatório de presenças do Coordenador
 (RF-14). As strings do Android (`yyyy-MM-dd` + `HH:mm`) são interpretadas no

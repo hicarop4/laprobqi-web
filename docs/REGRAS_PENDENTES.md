@@ -120,6 +120,9 @@ Android não usa esse documento.
 +                  (resource.data.usuarioId == request.auth.uid || isCoordinator());
 +   allow create: if request.auth != null &&
 +                    request.resource.data.usuarioId == request.auth.uid &&
++                    request.resource.data.usuarioEmail == request.auth.token.email &&
++                    request.resource.data.usuarioNome ==
++                      get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.nome &&
 +                    request.resource.data.enviadoEm == request.time &&
 +                    request.resource.data.itens is list &&
 +                    request.resource.data.itens.size() > 0 &&
@@ -134,5 +137,15 @@ confirmou. Cada membro lê só os próprios envios; o Coordenador lê todos, par
 acompanhar por período. O envio não pode ser alterado depois (é a declaração
 do membro), e `enviadoEm == request.time` obriga a gravar o horário do
 servidor — sem isso, alguém poderia registrar um checklist com data passada.
-O limite de 20 itens acompanha o máximo do editor.
+Nome e e-mail precisam ser os do perfil e do token de quem envia, para ninguém
+assinar um checklist com o nome de outra pessoa; a tela do Coordenador, por
+garantia, ainda busca o nome pelo `usuarioId`. O limite de 20 itens acompanha o
+máximo do editor.
+
+Esta coleção também precisa de um **índice composto** (`usuarioId` ASC +
+`enviadoEm` DESC) para a lista "Seus envios", declarado em
+[`firestore.indexes.json`](firestore.indexes.json). No projeto de teste:
+`npm run indices:publicar-teste`. Na produção, crie o índice pelo link da
+mensagem de erro ou pelo console: publicar o arquivo de índices pela CLI
+oferece apagar os índices que não estão nele, inclusive os do app Android.
 

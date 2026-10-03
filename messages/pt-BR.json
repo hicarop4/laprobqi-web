@@ -263,7 +263,8 @@
       "ate": "Até",
       "total": "{n, plural, =0 {Nenhum envio} one {# envio} other {# envios}} no período",
       "vazio": "Nenhum checklist enviado no período.",
-      "itens": "{n, plural, one {# item confirmado} other {# itens confirmados}}"
+      "itens": "{n, plural, one {# item confirmado} other {# itens confirmados}}",
+      "parcial": "{feitos} de {total} itens marcados"
     },
     "erros": {
       "incompleto": "Marque todos os itens para enviar. Se a lista acabou de mudar, confira os itens novos.",

@@ -30,6 +30,9 @@ export interface EnvioChecklist {
   enviadoEm?: Date;
 }
 
+/** Quantos dias de envios o membro vê na própria lista. */
+export const DIAS_MEUS_ENVIOS = 30;
+
 /** Maior período que o Coordenador consulta de uma vez (cerca de três meses). */
 export const MAXIMO_DIAS_CONSULTA = 92;
 

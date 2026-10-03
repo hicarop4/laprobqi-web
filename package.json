@@ -12,7 +12,8 @@
     "seed": "tsx scripts/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "regras:publicar-teste": "npx --yes firebase-tools@15 deploy --only firestore:rules --project laprobqi-web"
+    "regras:publicar-teste": "npx --yes firebase-tools@15 deploy --only firestore:rules --project laprobqi-web",
+    "indices:publicar-teste": "npx --yes firebase-tools@15 deploy --only firestore:indexes --project laprobqi-web"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

@@ -78,11 +78,6 @@
     "buscarPlaceholder": "Buscar equipamentos, reagentes…"
   },
   "modulos": {
-    "presenca": {
-      "titulo": "Presença",
-      "nav": "Presença",
-      "descricao": "Check-in e check-out no laboratório"
-    },
     "estoque": {
       "titulo": "Estoque de Reagentes",
       "nav": "Estoque",
@@ -137,7 +132,7 @@
     "modulos": "Módulos",
     "estatisticas": {
       "presentes": "Presentes agora",
-      "aguardaPresenca": "aguarda o módulo de presença",
+      "aguardaPresenca": "dados do app Android, em breve",
       "equipEmUso": "Equip. em uso",
       "reservados": "{n, plural, =0 {nenhum reservado} one {# reservado} other {# reservados}}",
       "falhaCarregar": "falha ao carregar",
@@ -237,51 +232,5 @@
     },
     "sucesso": "Conta criada. {email} vai receber o e-mail para definir a senha.",
     "sucessoSemEmail": "Conta criada, mas o e-mail não foi enviado. Use “Reenviar acesso”."
-  },
-  "presenca": {
-    "titulo": "Presença",
-    "descricao": "Registre sua entrada e saída do laboratório. O check-in exige estar a até 50 m do laboratório.",
-    "statusPresente": "Você está no laboratório",
-    "statusAusente": "Você não está no laboratório",
-    "desde": "Check-in às {hora}",
-    "desdeOutroDia": "Check-in em {data}, às {hora}",
-    "esqueceuCheckout": "Esse check-in é de outro dia. Faça o check-out para poder registrar uma nova entrada.",
-    "checkIn": "Fazer check-in",
-    "checkOut": "Fazer check-out",
-    "localizando": "Obtendo localização…",
-    "registrando": "Registrando…",
-    "checkInFeito": "Check-in registrado às {hora}.",
-    "checkOutFeito": "Check-out registrado. Até a próxima!",
-    "erros": {
-      "foraDoRaio": "Você precisa estar no laboratório para fazer o check-in. Distância: {distancia} m (máximo: {maximo} m).",
-      "precisaoBaixa": "A localização deste dispositivo tem margem de erro de {precisao} m. Se você está no laboratório, tente pelo celular ou ative o GPS.",
-      "jaAtivo": "Você já possui um check-in ativo.",
-      "nenhumAtivo": "Nenhum check-in ativo encontrado.",
-      "checklistIncompleto": "Marque todos os itens do checklist para fazer o check-out.",
-      "localizacaoNegada": "Permita o acesso à localização no navegador para registrar presença.",
-      "localizacaoIndisponivel": "Não foi possível obter sua localização. Tente novamente.",
-      "localizacaoTempo": "A localização demorou demais para responder. Tente novamente perto de uma janela ou com o GPS ativo.",
-      "semSuporte": "Este navegador não oferece localização. Use um navegador atualizado ou o celular.",
-      "carregar": "Não foi possível carregar suas presenças.",
-      "inesperado": "Não foi possível registrar a presença. Tente novamente."
-    },
-    "checklist": {
-      "titulo": "Checklist de limpeza",
-      "descricao": "Confirme cada item antes de sair. O check-out só é liberado com todos marcados.",
-      "progresso": "{feitos} de {total} itens",
-      "confirmar": "Confirmar check-out",
-      "cancelar": "Cancelar",
-      "carregando": "Carregando checklist…"
-    },
-    "historico": {
-      "titulo": "Seu histórico",
-      "periodo": "Últimos 30 dias",
-      "vazio": "Nenhuma presença registrada nos últimos 30 dias.",
-      "emAndamento": "Em andamento",
-      "semSaida": "sem check-out",
-      "duracao": "{horas, plural, =0 {} other {# h }}{minutos} min",
-      "entrada": "Entrada",
-      "saida": "Saída"
-    }
   }
 }

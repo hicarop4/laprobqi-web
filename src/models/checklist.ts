@@ -1,13 +1,15 @@
 /**
- * CAMADA DE DOMÍNIO — checklist de limpeza do check-out (caso de uso
- * Registrar presença). Documento NOVO da versão web: `configuracoes/checklist`.
+ * CAMADA DE DOMÍNIO — checklist de limpeza do laboratório: as tarefas que
+ * quem usou o espaço confirma antes de sair. É uma autodeclaração, então não
+ * depende de localização e continua na web mesmo sem o check-in, que ficou só
+ * no app Android. Documento NOVO da versão web: `configuracoes/checklist`.
  *
  * Os itens são definidos pelo Coordenador. Até ele salvar a primeira versão,
  * vale {@link CHECKLIST_PADRAO}, uma lista provisória — os itens reais ainda
  * não foram levantados com a coordenação do laboratório.
  */
 
-/** Item como fica gravado no check-out. */
+/** Item com a marcação de quem preencheu o checklist. */
 export interface ItemChecklist {
   item: string;
   feito: boolean;
@@ -22,11 +24,11 @@ export const CHECKLIST_PADRAO: readonly string[] = [
   "Resíduos descartados nos recipientes corretos",
 ];
 
-/** Limites de edição: evitam um checklist impraticável de cumprir no check-out. */
+/** Limites de edição: evitam um checklist impraticável de preencher. */
 export const MAXIMO_ITENS_CHECKLIST = 20;
 export const MAXIMO_CARACTERES_ITEM = 120;
 
-/** Verdadeiro se há itens e todos foram marcados — condição para o check-out. */
+/** Verdadeiro se há itens e todos foram marcados. */
 export function checklistCompleto(itens: ItemChecklist[]): boolean {
   return itens.length > 0 && itens.every((i) => i.feito);
 }

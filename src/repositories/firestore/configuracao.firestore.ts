@@ -20,8 +20,8 @@ const DOC_CHECKLIST = "checklist";
 /**
  * Leitura recusada pelas regras conta como "documento inexistente". Enquanto a
  * regra de `configuracoes/checklist` não estiver publicada (ver
- * `docs/REGRAS_PENDENTES.md`), o check-out segue com a lista provisória em vez
- * de ficar impossível. A lista não é sigilosa, então não há o que proteger.
+ * `docs/REGRAS_PENDENTES.md`), a web mostra a lista provisória em vez de um
+ * erro. A lista não é sigilosa, então não há o que proteger.
  */
 function semPermissao(e: unknown): boolean {
   return e instanceof FirebaseError && e.code === "permission-denied";

@@ -11,6 +11,8 @@
  * horário do celular. Ver `docs/FIREBASE.md`, seção 5.
  */
 
+import { instanteNoLaboratorio } from "@/models/fuso-laboratorio";
+
 /** Situação de um registro de presença. */
 export enum StatusPresenca {
   PRESENTE = "PRESENTE",
@@ -34,71 +36,16 @@ export interface PresencaLab {
 }
 
 /**
- * Fuso do laboratório. As strings do Android não guardam fuso: são o horário
- * do celular, que no laboratório é o de Brasília. Também é o fuso em que a web
- * exibe datas e horas, para um registro das 8h aparecer como 8h para todos.
+ * Momento da entrada, lendo as strings do Android no horário de Brasília; ou
+ * `undefined` se a data estiver ausente ou malformada.
  */
-export const FUSO_LABORATORIO = "America/Sao_Paulo";
-
-/** Partes de um instante no fuso do laboratório. */
-function partesNoFuso(instante: Date): Record<"ano" | "mes" | "dia" | "hora" | "minuto", string> {
-  const partes = new Intl.DateTimeFormat("en-CA", {
-    timeZone: FUSO_LABORATORIO,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(instante);
-  const valor = (tipo: Intl.DateTimeFormatPartTypes) =>
-    partes.find((p) => p.type === tipo)?.value ?? "";
-  return {
-    ano: valor("year"),
-    mes: valor("month"),
-    dia: valor("day"),
-    hora: valor("hour"),
-    minuto: valor("minute"),
-  };
-}
-
-/**
- * `yyyy-MM-dd` no fuso do laboratório. É o formato de `dataEntrada`, então
- * serve para montar o filtro de período do relatório (RF-14) e para o seed
- * gravar dados como o Android grava.
- */
-export function dataLegada(instante: Date): string {
-  const { ano, mes, dia } = partesNoFuso(instante);
-  return `${ano}-${mes}-${dia}`;
-}
-
-/** `HH:mm` no fuso do laboratório — formato de `horaEntrada`/`horaSaida`. */
-export function horaLegada(instante: Date): string {
-  const { hora, minuto } = partesNoFuso(instante);
-  return `${hora}:${minuto}`;
-}
-
-/**
- * Lê as strings do Android como um instante no fuso do laboratório. Brasília
- * não tem horário de verão desde 2019, então o deslocamento é fixo em −03:00;
- * registros anteriores a isso seriam lidos com uma hora de diferença no verão,
- * o que só afeta a exibição.
- */
-function instanteLegado(data: string, hora: string): Date | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return undefined;
-  const horario = /^\d{2}:\d{2}$/.test(hora) ? hora : "00:00";
-  const d = new Date(`${data}T${horario}:00-03:00`);
-  return Number.isNaN(d.getTime()) ? undefined : d;
-}
-
-/** Momento da entrada, ou `undefined` se a data estiver ausente ou malformada. */
 export function momentoEntrada(presenca: PresencaLab): Date | undefined {
-  return instanteLegado(presenca.dataEntrada, presenca.horaEntrada);
+  return instanteNoLaboratorio(presenca.dataEntrada, presenca.horaEntrada);
 }
 
 /** Momento da saída, ou `undefined` enquanto não houver check-out. */
 export function momentoSaida(presenca: PresencaLab): Date | undefined {
-  return instanteLegado(presenca.dataSaida, presenca.horaSaida);
+  return instanteNoLaboratorio(presenca.dataSaida, presenca.horaSaida);
 }
 
 /** Presenças mais recentes primeiro (sem data vão para o fim). */

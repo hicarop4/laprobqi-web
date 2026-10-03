@@ -1,6 +1,7 @@
 import {
   BarChart3,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   FileText,
   FlaskConical,
@@ -38,6 +39,7 @@ export interface Modulo {
 }
 
 export type ChaveModulo =
+  | "checklist"
   | "estoque"
   | "reserva"
   | "registros"
@@ -49,6 +51,14 @@ export type ChaveModulo =
   | "relatorio";
 
 export const MODULOS: Modulo[] = [
+  {
+    // Ocupa o lugar da Presença: o check-in ficou só no Android, mas o
+    // checklist de limpeza é uma autodeclaração e continua na web.
+    chave: "checklist",
+    href: "/checklist",
+    icone: ClipboardCheck,
+    disponivel: true,
+  },
   {
     chave: "estoque",
     href: "/estoque",

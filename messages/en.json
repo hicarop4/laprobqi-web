@@ -78,6 +78,11 @@
     "buscarPlaceholder": "Search equipment, reagents…"
   },
   "modulos": {
+    "checklist": {
+      "titulo": "Cleaning Checklist",
+      "nav": "Checklist",
+      "descricao": "Confirm the cleaning when leaving the laboratory"
+    },
     "estoque": {
       "titulo": "Reagent Inventory",
       "nav": "Inventory",
@@ -232,5 +237,40 @@
     },
     "sucesso": "Account created. {email} will receive the email to set the password.",
     "sucessoSemEmail": "Account created, but the email was not sent. Use “Resend access”."
+  },
+  "checklist": {
+    "titulo": "Cleaning checklist",
+    "descricao": "When you finish using the laboratory, confirm that you left everything in order.",
+    "abas": {
+      "rotulo": "Checklist views",
+      "preencher": "Fill in",
+      "envios": "Laboratory submissions"
+    },
+    "formulario": {
+      "titulo": "Before leaving",
+      "instrucao": "Tick each item after doing it. Sending is enabled only when all are ticked.",
+      "progresso": "{feitos} of {total} items",
+      "enviar": "Send checklist",
+      "enviado": "Checklist sent. Thank you!"
+    },
+    "meus": {
+      "titulo": "Your submissions",
+      "periodo": "Last 30 days",
+      "vazio": "You have not sent any checklist in the last 30 days."
+    },
+    "laboratorio": {
+      "de": "From",
+      "ate": "To",
+      "total": "{n, plural, =0 {No submissions} one {# submission} other {# submissions}} in the period",
+      "vazio": "No checklist sent in the period.",
+      "itens": "{n, plural, one {# item confirmed} other {# items confirmed}}"
+    },
+    "erros": {
+      "incompleto": "Tick every item to send. If the list has just changed, check the new items.",
+      "carregar": "The checklist could not be loaded.",
+      "enviar": "The checklist could not be sent. Please try again.",
+      "carregarEnvios": "The submissions could not be loaded.",
+      "periodoInvalido": "Choose a valid period of up to {maximo} days."
+    }
   }
 }

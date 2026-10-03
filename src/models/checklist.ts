@@ -15,6 +15,24 @@ export interface ItemChecklist {
   feito: boolean;
 }
 
+/**
+ * Checklist preenchido e enviado por um membro (coleção NOVA da versão web:
+ * `checklists_limpeza`). Fica guardado quem preencheu, quando, e quais itens
+ * confirmou — a lista em vigor naquele momento.
+ */
+export interface EnvioChecklist {
+  id?: string;
+  usuarioId: string;
+  usuarioNome: string;
+  usuarioEmail: string;
+  itens: ItemChecklist[];
+  /** Horário do servidor no envio. */
+  enviadoEm?: Date;
+}
+
+/** Maior período que o Coordenador consulta de uma vez (cerca de três meses). */
+export const MAXIMO_DIAS_CONSULTA = 92;
+
 /** Lista provisória, usada enquanto o Coordenador não define a do laboratório. */
 export const CHECKLIST_PADRAO: readonly string[] = [
   "Bancada limpa e desinfetada",

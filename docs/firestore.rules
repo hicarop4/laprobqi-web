@@ -46,8 +46,38 @@ service cloud.firestore {
       // Todos autenticados podem ler
       allow read: if request.auth != null;
       
-      // Apenas coordenadores podem criar/editar/deletar
-      allow create, update, delete: if isCoordinator();
+      // Apenas coordenadores podem criar e excluir
+      allow create, delete: if isCoordinator();
+
+      // Além do Coordenador, o dono de um uso muda o status — e só ele (RF-09).
+      // A web inicia e encerra o uso numa escrita única (batch) com o registro
+      // de uso; as funções abaixo conferem esse registro.
+      allow update: if isCoordinator() || iniciaUsoProprio() || encerraUsoProprio();
+
+      function soStatusEUso() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'usoAtualId']);
+      }
+
+      // Iniciar: o equipamento passa a EM_USO apontando para um registro aberto
+      // deste usuário e deste equipamento, criado na mesma escrita (getAfter).
+      function iniciaUsoProprio() {
+        let uso = getAfter(/databases/$(database)/documents/registros_uso/$(request.resource.data.usoAtualId)).data;
+        return request.auth != null && soStatusEUso() &&
+               request.resource.data.status == 'EM_USO' &&
+               uso.usuarioId == request.auth.uid &&
+               uso.equipamentoId == equipamentoId &&
+               uso.status == 'EM_ANDAMENTO';
+      }
+
+      // Encerrar: volta a DISPONIVEL, sem uso atual, e quem encerra é o dono do
+      // uso que estava gravado no equipamento.
+      function encerraUsoProprio() {
+        return request.auth != null && soStatusEUso() &&
+               request.resource.data.status == 'DISPONIVEL' &&
+               !('usoAtualId' in request.resource.data) &&
+               get(/databases/$(database)/documents/registros_uso/$(resource.data.usoAtualId)).data.usuarioId == request.auth.uid;
+      }
     }
     
     // Coleção produtos
@@ -61,13 +91,36 @@ service cloud.firestore {
       // Todos podem ler (para verificar disponibilidade)
       allow read: if request.auth != null;
       
-      // Usuário pode criar reservas com seu próprio usuarioId
+      // Usuário cria reservas ativas, em seu nome, com fim depois do início.
+      // Não se exige início no futuro aqui: o Android permite horários de
+      // hoje já passados, e recusar quebraria o app (a web valida antes).
       allow create: if request.auth != null && 
-                       request.resource.data.usuarioId == request.auth.uid;
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.status == 'ATIVA' &&
+                       request.resource.data.horaFim > request.resource.data.horaInicio;
       
-      // Usuário pode editar apenas suas reservas OU coordenador pode editar qualquer uma
-      allow update: if request.auth != null && 
-                       (resource.data.usuarioId == request.auth.uid || isCoordinator());
+      // Coordenador altera qualquer reserva. O dono, só a própria, sem trocar
+      // dono nem equipamento, e em dois casos:
+      // - RF-08: alterar horário ou cancelar até 2 h antes do início;
+      // - RF-09: finalizar a reserva depois que ela começou.
+      allow update: if isCoordinator() || (
+                       request.auth != null &&
+                       resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.usuarioId == resource.data.usuarioId &&
+                       request.resource.data.equipamentoId == resource.data.equipamentoId &&
+                       resource.data.status == 'ATIVA' &&
+                       (
+                         (resource.data.horaInicio > request.time + duration.value(2, 'h') &&
+                          request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly(['horaInicio', 'horaFim', 'dataReserva', 'dataFim', 'status']) &&
+                          request.resource.data.status in ['ATIVA', 'CANCELADA'] &&
+                          request.resource.data.horaFim > request.resource.data.horaInicio)
+                         ||
+                         (resource.data.horaInicio <= request.time &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+                          request.resource.data.status == 'FINALIZADA')
+                       )
+                     );
       
       // Apenas coordenadores podem deletar
       allow delete: if isCoordinator();
@@ -79,9 +132,10 @@ service cloud.firestore {
       allow read: if request.auth != null && 
                      (resource.data.usuarioId == request.auth.uid || isCoordinator());
       
-      // Usuário pode criar registros com seu próprio usuarioId
+      // Usuário cria registros em seu nome, ligados a uma reserva sua (RF-09)
       allow create: if request.auth != null && 
-                       request.resource.data.usuarioId == request.auth.uid;
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       get(/databases/$(database)/documents/reservas/$(request.resource.data.reservaId)).data.usuarioId == request.auth.uid;
       
       // Usuário pode atualizar apenas seus registros (finalizar uso)
       allow update: if request.auth != null && 

@@ -2,24 +2,22 @@ import {
   Timestamp,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
-  getDocs,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
-  where,
   type Firestore,
   type DocumentData,
-  type QueryDocumentSnapshot,
 } from "firebase/firestore";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
-import { StatusEquipamento, type Equipamento } from "@/models/equipamento";
+import { StatusEquipamento, type DadosEquipamento, type Equipamento } from "@/models/equipamento";
 import type { EquipamentoRepository } from "@/repositories/equipamento.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
@@ -47,8 +45,7 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
   }
 
   /** Converte um documento do Firestore na entidade de domínio. */
-  private mapear(snap: QueryDocumentSnapshot<DocumentData>): Equipamento {
-    const dados = snap.data();
+  private mapear(id: string, dados: DocumentData): Equipamento {
     // dataCriacao pode ser Timestamp (Android) ou string (web legado)
     let dataCriacao: string | undefined;
     const dc = dados["dataCriacao"];
@@ -57,73 +54,65 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
     } else if (typeof dc === "string") {
       dataCriacao = dc;
     }
+    const status = Object.values(StatusEquipamento).includes(dados["status"])
+      ? (dados["status"] as StatusEquipamento)
+      : StatusEquipamento.DISPONIVEL;
     return {
-      id: snap.id,
+      id,
       nome: dados["nome"] ?? "",
       descricao: dados["descricao"] ?? "",
-      status: (dados["status"] as StatusEquipamento) ?? StatusEquipamento.DISPONIVEL,
+      status,
       emManutencao: Boolean(dados["emManutencao"]),
-      linkPop: dados["linkPop"] ?? undefined,
+      ...(typeof dados["linkPop"] === "string" && dados["linkPop"] && { linkPop: dados["linkPop"] }),
+      ...(typeof dados["usoAtualId"] === "string" && { usoAtualId: dados["usoAtualId"] }),
       dataCriacao,
     };
   }
 
-  async salvarEquipamento(equipamento: Equipamento): Promise<Equipamento> {
-    const ref = equipamento.id ? doc(this.colecao, equipamento.id) : doc(this.colecao);
-    const id = ref.id;
-    await setDoc(
-      ref,
-      {
-        id,
-        nome: equipamento.nome,
-        descricao: equipamento.descricao,
-        status: equipamento.status,
-        emManutencao: equipamento.emManutencao,
-        ...(equipamento.linkPop !== undefined && { linkPop: equipamento.linkPop }),
-        // Preserva dataCriacao existente; usa serverTimestamp para novos documentos
-        dataCriacao: equipamento.dataCriacao ?? serverTimestamp(),
-      },
-      { merge: true },
-    );
-    return { ...equipamento, id, dataCriacao: equipamento.dataCriacao ?? String(Date.now()) };
+  async criarEquipamento(dados: DadosEquipamento): Promise<Equipamento> {
+    const ref = doc(this.colecao);
+    const equipamento: Equipamento = {
+      id: ref.id,
+      nome: dados.nome,
+      descricao: dados.descricao,
+      status: StatusEquipamento.DISPONIVEL,
+      emManutencao: false,
+      ...(dados.linkPop && { linkPop: dados.linkPop }),
+    };
+    await setDoc(ref, {
+      id: ref.id,
+      nome: equipamento.nome,
+      descricao: equipamento.descricao,
+      status: equipamento.status,
+      emManutencao: false,
+      ...(dados.linkPop && { linkPop: dados.linkPop }),
+      // Timestamp, como o Android grava (docs/FIREBASE.md, seção 5).
+      dataCriacao: serverTimestamp(),
+    });
+    return equipamento;
   }
 
   async obterEquipamento(id: string): Promise<Equipamento | null> {
     const snap = await getDoc(doc(this.colecao, id));
-    return snap.exists() ? this.mapear(snap as QueryDocumentSnapshot<DocumentData>) : null;
+    return snap.exists() ? this.mapear(snap.id, snap.data()) : null;
   }
 
-  async obterTodosEquipamentos(): Promise<Equipamento[]> {
-    const snap = await getDocs(query(this.colecao, orderBy("nome")));
-    return snap.docs.map((d) => this.mapear(d));
-  }
-
-  async atualizarEquipamento(equipamento: Equipamento): Promise<void> {
-    if (!equipamento.id) throw new Error("Equipamento sem id não pode ser atualizado.");
-    const { id, dataCriacao, ...campos } = equipamento;
-    await updateDoc(doc(this.colecao, id), campos);
+  async atualizarDados(id: string, dados: DadosEquipamento): Promise<void> {
+    // Só os campos editáveis: regravar `dataCriacao` ou `status` aqui trocaria
+    // o tipo gravado pelo Android ou desfaria um uso em andamento.
+    await updateDoc(doc(this.colecao, id), {
+      nome: dados.nome,
+      descricao: dados.descricao,
+      linkPop: dados.linkPop ? dados.linkPop : deleteField(),
+    });
   }
 
   async excluirEquipamento(id: string): Promise<void> {
     await deleteDoc(doc(this.colecao, id));
   }
 
-  async obterEquipamentosDisponiveis(): Promise<Equipamento[]> {
-    const q = query(
-      this.colecao,
-      where("status", "==", StatusEquipamento.DISPONIVEL),
-      orderBy("nome"),
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => this.mapear(d)).filter((e) => !e.emManutencao);
-  }
-
-  async buscarEquipamentosPorNome(nome: string): Promise<Equipamento[]> {
-    // Firestore não suporta busca textual parcial; filtra em memória sobre
-    // todos os equipamentos — escala adequada para o volume do laboratório.
-    const termo = nome.trim().toLowerCase();
-    const todos = await this.obterTodosEquipamentos();
-    return todos.filter((e) => e.nome.toLowerCase().includes(termo));
+  async bloquearParaManutencao(id: string, bloquear: boolean): Promise<void> {
+    await updateDoc(doc(this.colecao, id), { emManutencao: bloquear });
   }
 
   escutarTodosEquipamentos(
@@ -132,16 +121,20 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
   ): CancelarEscuta {
     return onSnapshot(
       query(this.colecao, orderBy("nome")),
-      (snap) => aoReceber(snap.docs.map((d) => this.mapear(d))),
+      (snap) => aoReceber(snap.docs.map((d) => this.mapear(d.id, d.data()))),
       aoFalhar,
     );
   }
 
-  async atualizarStatusEquipamento(id: string, novoStatus: StatusEquipamento): Promise<void> {
-    await updateDoc(doc(this.colecao, id), { status: novoStatus });
-  }
-
-  async bloquearParaManutencao(id: string, bloquear: boolean): Promise<void> {
-    await updateDoc(doc(this.colecao, id), { emManutencao: bloquear });
+  escutarEquipamento(
+    id: string,
+    aoReceber: AoReceber<Equipamento | null>,
+    aoFalhar: AoFalhar,
+  ): CancelarEscuta {
+    return onSnapshot(
+      doc(this.colecao, id),
+      (snap) => aoReceber(snap.exists() ? this.mapear(snap.id, snap.data()) : null),
+      aoFalhar,
+    );
   }
 }

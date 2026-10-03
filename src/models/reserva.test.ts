@@ -6,6 +6,9 @@ import {
   haConflito,
   paraData,
   podeAlterar,
+  reservasConflitantes,
+  situacaoNoMomento,
+  validarPeriodo,
   type Reserva,
 } from "./reserva";
 
@@ -79,5 +82,47 @@ describe("paraData", () => {
   it("devolve undefined para ausente", () => {
     expect(paraData(null)).toBeUndefined();
     expect(paraData(undefined)).toBeUndefined();
+  });
+});
+
+describe("validarPeriodo (RF-07)", () => {
+  const agora = h(8);
+
+  it("aceita período futuro com fim depois do início, inclusive em vários dias", () => {
+    expect(validarPeriodo({ inicio: h(9), fim: h(10) }, agora)).toBeNull();
+    expect(validarPeriodo({ inicio: h(9), fim: new Date(2026, 9, 12, 9) }, agora)).toBeNull();
+  });
+
+  it("recusa fim igual ou anterior ao início", () => {
+    expect(validarPeriodo({ inicio: h(10), fim: h(10) }, agora)).toBe("fim-antes-do-inicio");
+    expect(validarPeriodo({ inicio: h(10), fim: h(9) }, agora)).toBe("fim-antes-do-inicio");
+  });
+
+  it("recusa início no passado ou agora", () => {
+    expect(validarPeriodo({ inicio: h(8), fim: h(9) }, agora)).toBe("inicio-no-passado");
+    expect(validarPeriodo({ inicio: h(7), fim: h(9) }, agora)).toBe("inicio-no-passado");
+  });
+});
+
+describe("reservasConflitantes (RF-07)", () => {
+  const ativa = { ...reserva(h(10)), id: "a" };
+  const cancelada = { ...reserva(h(10), StatusReserva.CANCELADA), id: "c" };
+
+  it("só considera reservas ativas", () => {
+    expect(reservasConflitantes({ inicio: h(10), fim: h(11) }, [ativa, cancelada])).toEqual([ativa]);
+  });
+
+  it("ignora a própria reserva ao alterar", () => {
+    expect(reservasConflitantes({ inicio: h(10), fim: h(11) }, [ativa], "a")).toEqual([]);
+  });
+});
+
+describe("situacaoNoMomento", () => {
+  const r = reserva(h(10)); // 10h às 11h
+
+  it("distingue futura, em andamento e encerrada", () => {
+    expect(situacaoNoMomento(r, h(9))).toBe("futura");
+    expect(situacaoNoMomento(r, h(10))).toBe("em-andamento");
+    expect(situacaoNoMomento(r, h(11))).toBe("encerrada");
   });
 });

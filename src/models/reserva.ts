@@ -23,7 +23,7 @@ export interface Reserva {
   usuarioId: string;
   /** Desnormalizado, como no Android. */
   usuarioNome: string;
-  /** Data de início, com a hora zerada. */
+  /** Data de início, à meia-noite de Brasília (como o Android grava). */
   dataReserva: Date;
   /**
    * Data de término (RF-07 — reservas podem abranger dias diferentes). Campo
@@ -43,18 +43,11 @@ export interface Reserva {
   dataCriacao?: Date;
 }
 
-/** Dados informados pelo usuário ao criar uma reserva (RF-07). */
-export type NovaReserva = Pick<
-  Reserva,
-  "equipamentoId" | "equipamentoNome" | "horaInicio" | "horaFim"
->;
-
-/** Rótulos legíveis para exibição na interface. */
-export const ROTULOS_STATUS_RESERVA: Record<StatusReserva, string> = {
-  [StatusReserva.ATIVA]: "Ativa",
-  [StatusReserva.CANCELADA]: "Cancelada",
-  [StatusReserva.FINALIZADA]: "Finalizada",
-};
+/** Período escolhido pelo usuário ao reservar ou alterar (RF-07, RF-08). */
+export interface Periodo {
+  inicio: Date;
+  fim: Date;
+}
 
 /**
  * Antecedência mínima para alterar ou cancelar uma reserva (RF-08), em
@@ -80,6 +73,48 @@ export function haConflito(
   fimB: Date,
 ): boolean {
   return inicioA.getTime() < fimB.getTime() && inicioB.getTime() < fimA.getTime();
+}
+
+export type MotivoPeriodoInvalido = "fim-antes-do-inicio" | "inicio-no-passado";
+
+/**
+ * Valida o período de uma reserva nova ou alterada (RF-07). Devolve o motivo
+ * da recusa, ou `null` se o período é aceitável. Não há duração máxima: a
+ * especificação permite reservas de vários dias.
+ */
+export function validarPeriodo(
+  periodo: Periodo,
+  agora: Date = new Date(),
+): MotivoPeriodoInvalido | null {
+  if (periodo.fim.getTime() <= periodo.inicio.getTime()) return "fim-antes-do-inicio";
+  if (periodo.inicio.getTime() <= agora.getTime()) return "inicio-no-passado";
+  return null;
+}
+
+/**
+ * Reservas ativas que conflitam com o período (RF-07). `ignorarId` exclui a
+ * própria reserva ao alterar o horário dela.
+ */
+export function reservasConflitantes(
+  periodo: Periodo,
+  reservas: Reserva[],
+  ignorarId?: string,
+): Reserva[] {
+  return reservas.filter(
+    (r) =>
+      r.status === StatusReserva.ATIVA &&
+      r.id !== ignorarId &&
+      haConflito(periodo.inicio, periodo.fim, r.horaInicio, r.horaFim),
+  );
+}
+
+export type SituacaoReserva = "futura" | "em-andamento" | "encerrada";
+
+/** Onde a reserva está no tempo, independentemente do status gravado. */
+export function situacaoNoMomento(reserva: Reserva, agora: Date = new Date()): SituacaoReserva {
+  if (agora.getTime() < reserva.horaInicio.getTime()) return "futura";
+  if (agora.getTime() < reserva.horaFim.getTime()) return "em-andamento";
+  return "encerrada";
 }
 
 /** Converte um Timestamp do Firestore (ou string legada) em Date. */

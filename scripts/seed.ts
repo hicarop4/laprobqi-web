@@ -26,6 +26,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { COLECOES } from "../src/lib/collections";
 import { StatusEquipamento } from "../src/models/equipamento";
 import { NivelAcesso } from "../src/models/usuario";
+import { LOCAL_LABORATORIO, dataLegada, horaLegada } from "../src/models/presenca";
 
 /** Carrega o .env.local antes de qualquer import que leia process.env. */
 function carregarEnvLocal(): void {
@@ -61,10 +62,7 @@ function emDias(dias: number, hora = 9, minuto = 0): Date {
 /** Timestamp do Firestore — convenção de equipamentos, reservas, registros_uso, logs_reservas. */
 const ts = (data: Date) => Timestamp.fromDate(data);
 
-/** `yyyy-MM-dd` — convenção de presencas_lab. */
-const dataIso = (d: Date) => d.toISOString().slice(0, 10);
-
-/** `HH:mm` — convenção de presencas_lab. */
+/** `HH:mm`, usado em configuracoes/documentos. */
 const horaCurta = (d: Date) =>
   `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
@@ -264,9 +262,6 @@ async function main(): Promise<void> {
 
     // presencas_lab usa STRINGS (yyyy-MM-dd + HH:mm), não Timestamps.
     console.log("Gravando presenças...");
-    // Coordenadas aproximadas do campus da UFV em Viçosa/MG. Substituir pelas
-    // do laboratório quando forem levantadas — é o centro do raio de 50 m.
-    const LOCAL_LABORATORIO = { latitude: -20.7546, longitude: -42.8825 };
     const presencas = [
       { dias: -7, entrada: [8, 30], saida: [12, 0] },
       { dias: -5, entrada: [13, 15], saida: [18, 45] },
@@ -285,10 +280,11 @@ async function main(): Promise<void> {
         usuarioEmail: email,
         // Campos legados em string, mantidos para o app Android continuar
         // lendo o histórico de presenças (RNF-11).
-        dataEntrada: dataIso(entrada),
-        horaEntrada: horaCurta(entrada),
-        dataSaida: saida ? dataIso(saida) : "",
-        horaSaida: saida ? horaCurta(saida) : "",
+        // No fuso do laboratório, como a web grava (ver models/presenca.ts).
+        dataEntrada: dataLegada(entrada),
+        horaEntrada: horaLegada(entrada),
+        dataSaida: saida ? dataLegada(saida) : "",
+        horaSaida: saida ? horaLegada(saida) : "",
         // Campos NOVOS da web: o RF-04 exige "timestamps precisos", que as
         // strings acima (precisão de minuto, sem fuso) não oferecem.
         dataHoraEntrada: ts(entrada),

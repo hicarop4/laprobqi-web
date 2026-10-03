@@ -55,7 +55,7 @@ export const MODULOS: Modulo[] = [
     chave: "presenca",
     href: "/presenca",
     icone: Clock,
-    disponivel: false,
+    disponivel: true,
   },
   {
     chave: "estoque",

@@ -27,6 +27,7 @@ propósito.
 | 2 | `usuarios` | `create` só para Coordenador | 1 | o cadastro pela web dá "sem permissão", e o autocadastro pelo Android continua aberto |
 | 3 | `usuarios` | Coordenador altera perfis; ninguém altera o próprio `status` | 1 / 7 | não dá para suspender ou reativar acesso |
 | 4 | `projetos` | coleção nova: todos leem, Coordenador escreve | 7 | o módulo Projetos não funciona |
+| 5 | `configuracoes/checklist` | documento novo: todos leem, Coordenador escreve | 2 | o check-out não carrega o checklist e o Coordenador não consegue editá-lo |
 
 ## 1. `usuarios` — o Coordenador lê todos os perfis
 
@@ -95,3 +96,17 @@ acesso nem o `status`, para ninguém se autopromover ou se autoaprovar.
 ```
 
 Coleção que só a web usa (caso de uso Gerenciar projetos). O Android a ignora.
+
+## 5. `configuracoes/checklist` — documento novo
+
+```diff
++ match /configuracoes/checklist {
++   allow read: if request.auth != null;
++   allow write: if isCoordinator();
++ }
+```
+
+Guarda os itens do checklist de limpeza que o check-out exige (caso de uso
+Registrar presença). Sem uma regra própria, o documento cai na negação padrão
+do Firestore: ninguém lê nem grava, e o check-out pela web fica impossível. O
+Android não usa esse documento.

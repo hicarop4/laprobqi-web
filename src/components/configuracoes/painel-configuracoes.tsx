@@ -11,6 +11,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { isCoordenador } from "@/models/usuario";
 import { IDIOMAS, ehIdioma, gravarCookieIdioma, type Idioma } from "@/i18n/idiomas";
 import { Avatar, SeloPerfil } from "@/components/layout/selo-perfil";
+import { EditorChecklist } from "@/components/configuracoes/editor-checklist";
 import { Botao } from "@/components/ui/botao";
 import { Cartao, TituloCartao } from "@/components/ui/cartao";
 import { Alerta } from "@/components/ui/alerta";
@@ -166,6 +167,9 @@ export function PainelConfiguracoes() {
           </Alerta>
         )}
       </Cartao>
+
+      {/* Configuração do laboratório, não da conta: só o Coordenador vê. */}
+      {isCoordenador(usuario) && <EditorChecklist />}
 
       {erro && <Alerta>{erro}</Alerta>}
 

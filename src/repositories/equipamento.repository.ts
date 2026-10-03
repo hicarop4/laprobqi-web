@@ -1,4 +1,4 @@
-import type { Equipamento, StatusEquipamento } from "@/models/equipamento";
+import type { DadosEquipamento, Equipamento } from "@/models/equipamento";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
@@ -7,28 +7,27 @@ import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
  * Isso desacopla a lógica de negócio do banco e permite trocar a implementação
  * (hoje Firestore) sem afetar as camadas superiores.
  *
- * Espelha a interface `EquipamentoRepository` do app Android; os
- * callbacks/listeners do Java foram convertidos em Promises (async/await).
+ * Parte da interface `EquipamentoRepository` do app Android, com os callbacks
+ * do Java convertidos em Promises e escutas em tempo real. O status do
+ * equipamento não é alterado por aqui: ao iniciar e encerrar um uso ele muda
+ * junto com o registro de uso, numa só escrita (`UsoEquipamentoRepository`).
  */
 export interface EquipamentoRepository {
-  // CRUD básico
-  salvarEquipamento(equipamento: Equipamento): Promise<Equipamento>;
+  /** Cadastra um equipamento novo, disponível e fora de manutenção (RF-10). */
+  criarEquipamento(dados: DadosEquipamento): Promise<Equipamento>;
   obterEquipamento(id: string): Promise<Equipamento | null>;
-  obterTodosEquipamentos(): Promise<Equipamento[]>;
-  atualizarEquipamento(equipamento: Equipamento): Promise<void>;
+  /** Altera só nome, descrição e POP — nunca status nem data de criação. */
+  atualizarDados(id: string, dados: DadosEquipamento): Promise<void>;
   excluirEquipamento(id: string): Promise<void>;
+  bloquearParaManutencao(id: string, bloquear: boolean): Promise<void>;
 
-  // Consultas específicas (RF-06)
-  obterEquipamentosDisponiveis(): Promise<Equipamento[]>;
-  buscarEquipamentosPorNome(nome: string): Promise<Equipamento[]>;
-
-  /**
-   * Lista completa, ordenada por nome, reenviada a cada alteração no banco
-   * (RNF-06). Sem equivalente no Android, que relia a lista ao voltar à tela.
-   */
+  /** Lista completa, ordenada por nome, a cada alteração no banco (RNF-06). */
   escutarTodosEquipamentos(aoReceber: AoReceber<Equipamento[]>, aoFalhar: AoFalhar): CancelarEscuta;
 
-  // Mudança de estado (RF-09, RF-10)
-  atualizarStatusEquipamento(id: string, novoStatus: StatusEquipamento): Promise<void>;
-  bloquearParaManutencao(id: string, bloquear: boolean): Promise<void>;
+  /** Um equipamento, a cada alteração; `null` se ele não existe (mais). */
+  escutarEquipamento(
+    id: string,
+    aoReceber: AoReceber<Equipamento | null>,
+    aoFalhar: AoFalhar,
+  ): CancelarEscuta;
 }

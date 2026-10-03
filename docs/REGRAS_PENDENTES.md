@@ -35,6 +35,9 @@ propósito.
 | 4 | `projetos` | coleção nova: todos leem, Coordenador escreve | 7 | o módulo Projetos não funciona |
 | 5 | `configuracoes/checklist` | documento novo: todos leem, Coordenador escreve | 2 | o checklist não carrega e o Coordenador não consegue editá-lo |
 | 6 | `checklists_limpeza` | coleção nova: membro cria e lê os próprios, Coordenador lê todos | 2 | o envio do checklist dá "sem permissão" |
+| 7 | `equipamentos` | o dono de um uso muda só `status`/`usoAtualId`, conferido pelo registro de uso | 3 | iniciar e finalizar uso pela web dá "sem permissão" |
+| 8 | `reservas` | criação validada; dono altera/cancela só com 2 h de antecedência e finaliza depois do início | 3 | a regra de 2 h fica só na tela, e dá para burlá-la pelo SDK |
+| 9 | `registros_uso` | criação exige reserva do próprio usuário | 3 | qualquer um poderia criar registro apontando para reserva alheia |
 
 ## 1. `usuarios` — o Coordenador lê todos os perfis
 
@@ -154,4 +157,66 @@ Esta coleção também precisa de um **índice composto** (`usuarioId` ASC +
 `npm run indices:publicar-teste`. Na produção, crie o índice pelo link da
 mensagem de erro ou pelo console: publicar o arquivo de índices pela CLI
 oferece apagar os índices que não estão nele, inclusive os do app Android.
+
+## 7. `equipamentos` — o dono de um uso muda o status
+
+```diff
+- allow create, update, delete: if isCoordinator();
++ allow create, delete: if isCoordinator();
++ allow update: if isCoordinator() || iniciaUsoProprio() || encerraUsoProprio();
+```
+
+As duas funções estão em [`firestore.rules`](firestore.rules). Ao começar o
+horário de uma reserva, a web cria o registro de uso e marca o equipamento como
+`EM_USO` com `usoAtualId` apontando para ele, numa escrita única (batch). A
+regra deixa um aluno mudar **só** `status` e `usoAtualId`, e só quando:
+
+- para iniciar: o registro apontado (lido com `getAfter`, já com o batch
+  aplicado) é dele, deste equipamento e está `EM_ANDAMENTO`;
+- para encerrar: o equipamento volta a `DISPONIVEL` sem `usoAtualId`, e o
+  registro que estava gravado era dele.
+
+Assim ninguém libera ou ocupa um equipamento em nome de outra pessoa.
+
+**Android.** Os botões "Iniciar uso" e "Finalizar uso" do app só alternam o
+status, e já falham para alunos com as regras de produção (só o Coordenador
+altera equipamentos). Nada muda para eles.
+
+## 8. `reservas` — criação validada e prazo de 2 h no servidor
+
+A regra de produção deixa o dono editar a própria reserva sem restrição. A
+nova:
+
+- na criação, exige status `ATIVA` e fim depois do início;
+- deixa o dono **alterar horário ou cancelar só até 2 h antes do início**
+  (RF-08), sem trocar dono nem equipamento;
+- deixa o dono **finalizar** a reserva (status `FINALIZADA`) depois que ela
+  começou — é o encerramento do uso (RF-09);
+- o Coordenador continua alterando qualquer reserva.
+
+Não se exige início no futuro: o Android permite reservar horários de hoje que
+já passaram, e recusar quebraria o app.
+
+**Efeitos no Android.** Cancelar uma reserva com menos de 2 h para o início
+passa a falhar no app (é exatamente o que o RF-08 pede). O método
+`atualizarReserva` do app regrava o documento inteiro e seria recusado, mas
+nenhuma tela o usa hoje.
+
+**Índices.** As listas de reservas da web precisam de dois índices compostos
+(`status` + `horaFim` e `usuarioId` + `horaFim`), declarados em
+[`firestore.indexes.json`](firestore.indexes.json). No projeto de teste,
+`npm run indices:publicar-teste`; na produção, crie pelo link da mensagem de
+erro (ver o item 6).
+
+## 9. `registros_uso` — registro ligado a uma reserva própria
+
+```diff
+  allow create: if request.auth != null &&
+-                  request.resource.data.usuarioId == request.auth.uid;
++                  request.resource.data.usuarioId == request.auth.uid &&
++                  get(/databases/$(database)/documents/reservas/$(request.resource.data.reservaId)).data.usuarioId == request.auth.uid;
+```
+
+O registro de uso precisa apontar para uma reserva do próprio usuário. O
+Android não cria registros de uso, então não é afetado.
 

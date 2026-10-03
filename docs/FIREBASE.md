@@ -334,13 +334,15 @@ para consultas que filtram por um campo e ordenam por outro.
 
 | Consulta                                              | Índice necessário            | Onde |
 | ----------------------------------------------------- | ---------------------------- | ---- |
-| equipamentos disponíveis, ordenados por nome           | `equipamentos`: `status` ASC + `nome` ASC | [`equipamento.firestore.ts`](../src/repositories/firestore/equipamento.firestore.ts) `obterEquipamentosDisponiveis` |
+| reservas ativas que ainda não terminaram               | `reservas`: `status` ASC + `horaFim` ASC | [`reserva.firestore.ts`](../src/repositories/firestore/reserva.firestore.ts) `escutarAtivasAPartirDe` |
+| reservas do usuário dos últimos 30 dias em diante      | `reservas`: `usuarioId` ASC + `horaFim` ASC | [`reserva.firestore.ts`](../src/repositories/firestore/reserva.firestore.ts) `escutarDoUsuarioAPartirDe` |
 | envios de checklist do próprio membro, últimos 30 dias | `checklists_limpeza`: `usuarioId` ASC + `enviadoEm` DESC | [`envio-checklist.firestore.ts`](../src/repositories/firestore/envio-checklist.firestore.ts) `escutarDoUsuario` |
 
-Esse índice **provavelmente não existe** — a consulta é nova, o app Android não
-faz nada equivalente. A chamada vai falhar com *"The query requires an index"*, e
-a mensagem de erro traz um **link direto** que cria o índice com um clique. Mais
-simples esperar o erro do que criar à mão.
+Os índices de `reservas` **provavelmente não existem na produção** — as
+consultas são novas. Sem eles a chamada falha com *"The query requires an
+index"*, e a mensagem de erro traz um **link direto** que cria o índice com um
+clique. As demais consultas da web usam só igualdades ou um único campo e não
+precisam de índice composto.
 
 Cada módulo novo pode exigir índices próprios; o mesmo procedimento vale. Os
 índices que a web usa ficam declarados em
@@ -389,6 +391,8 @@ novas. Esta seção é a diferença entre os dois.
 | 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
 | 7 | `usuarios.idioma` | RF-17, RNF-10 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
 | 8 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
+| 9 | `equipamentos.usoAtualId` | RF-09 | string | ✅ registro de uso que colocou o equipamento EM_USO; conferido pelas regras |
+| 10 | `reservas.dataFim` e `registros_uso` gravados pela web | RF-07, RF-09 | Timestamp | ✅ ver abaixo |
 
 ### 1. `equipamentos.linkPop` — campo novo, seguro
 
@@ -467,6 +471,28 @@ o usuário em outro navegador. Quem decide o idioma de cada requisição é o
 cookie `NEXT_LOCALE`; o campo só serve para restaurar o cookie depois do login.
 As regras atuais já permitem que o próprio usuário altere o campo, porque a
 alteração não mexe em `nivelAcesso` nem em `status`. O Android ignora o campo.
+
+### 9 e 10. Reservas e uso de equipamentos
+
+A web grava `reservas` no formato do Android: `dataReserva` à meia-noite de
+Brasília (o Android procura conflitos por igualdade nesse campo),
+`horaInicio`/`horaFim` como instantes completos e `dataCriacao` em Timestamp.
+O campo novo `dataFim` (meia-noite do dia final) permite reservas de vários
+dias; o Android não o lê e mostra só o dia inicial.
+
+**O status gravado do equipamento não muda ao reservar.** O Android só deixa
+reservar equipamentos `DISPONIVEL`; se a web gravasse `RESERVADO`, outros
+horários do mesmo equipamento ficariam bloqueados no app. Na web, "Reservado"
+e "Em uso" são calculados a partir das reservas (`statusExibido`, em
+`src/models/equipamento.ts`).
+
+O Android nunca criou `registros_uso`. A web cria quando o horário da reserva
+começa e encerra ao fim dele ou quando o usuário finaliza, sempre numa escrita
+única com a reserva e o equipamento (`status` + `usoAtualId`). Sem servidor
+próprio, quem faz isso é o navegador do dono da reserva enquanto ele está com
+o sistema aberto; se ele não abrir no período, o registro é gravado já
+encerrado na próxima vez. Logs de `logs_reservas` são gravados a cada criação,
+alteração, cancelamento e encerramento.
 
 ### Lacunas no próprio texto do TCC
 

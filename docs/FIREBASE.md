@@ -376,8 +376,8 @@ novas. Esta seção é a diferença entre os dois.
 | # | Mudança | Origem | Tipo | Situação |
 | - | ------- | ------ | ---- | -------- |
 | 1 | `equipamentos.linkPop` | RF-10 | string (URL) | ✅ implementado no modelo e no seed |
-| 2 | `presencas_lab` com horários precisos | RF-04 | Timestamp | ✅ escrita dupla implementada — ver abaixo |
-| 3 | `presencas_lab.checklistLimpeza` + `configuracoes/checklist` | Caso de uso *Registrar presença* | array de `{item, feito}` | ✅ implementado, com lista provisória — ver abaixo |
+| 2 | `presencas_lab` com horários precisos | RF-04 | — | ❌ fora do escopo da web: o registro de presença fica no Android — ver abaixo |
+| 3 | Checklist de limpeza (`configuracoes/checklist`) | Caso de uso *Registrar presença* | `itens: string[]` | ⚠️ itens configuráveis implementados; desvinculado do check-out — forma de registro a definir |
 | 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
 | 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
 | 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
@@ -390,54 +390,27 @@ RF-10 exige que o Coordenador cadastre "o link para o POP específico de cada
 equipamento". Não existe no Android. Como é aditivo, o app Android continua
 funcionando: ele simplesmente não lê esse campo.
 
-### 2. `presencas_lab` — o único conflito real
+### 2 e 3. `presencas_lab` — o registro de presença fica no Android
 
-RF-04 pede "armazenamento de **timestamps precisos**"; o caso de uso repete
-"horários **precisos** de entrada e saída". Mas em produção esses campos são
-strings de precisão de minuto, sem fuso:
+A web **não registra presença**. Check-in e check-out continuam só no app
+Android, que confirma a proximidade pelo GPS do celular. Num navegador, a
+posição de um computador vem da rede, com centenas de metros de erro, e não
+comprova que a pessoa esteve no laboratório; um registro que não comprova
+presença não tem valor para o laboratório. Com isso saem também os campos
+novos que a web gravaria (`dataHoraEntrada`, `dataHoraSaida`,
+`localizacaoEntrada`, `checklistLimpeza`).
 
-```
-dataEntrada: "2026-08-25"   horaEntrada: "08:45"
-```
+O **checklist de limpeza permanece**, desvinculado do check-out: é uma
+autodeclaração de quem usou o laboratório e não depende de localização. Os
+itens ficam em `configuracoes/checklist` (`itens: string[]`, `atualizadoEm`,
+`atualizadoPorId`), editados pelo Coordenador em Configurações; enquanto o
+documento não existe, vale a lista provisória `CHECKLIST_PADRAO`, em
+`src/models/checklist.ts`.
 
-Gravar Timestamp nesses mesmos campos faz o `getString("dataEntrada")` do
-Android devolver `null` — o histórico de presenças quebra no app em produção.
-
-**Solução recomendada — escrita dupla, aditiva:**
-
-| Campo | Tipo | Para quem |
-| ----- | ---- | --------- |
-| `dataEntrada`, `horaEntrada`, `dataSaida`, `horaSaida` | string (mantidos) | compatibilidade com o Android |
-| `dataHoraEntrada`, `dataHoraSaida` | **Timestamp** (novos) | precisão exigida pelo RF-04 |
-
-A web grava os dois e lê o Timestamp quando existe, caindo para as strings em
-documentos legados — o mesmo padrão defensivo já usado em
-[`equipamento.firestore.ts`](../src/repositories/firestore/equipamento.firestore.ts).
-Atende RF-04 e RNF-11 ao mesmo tempo, e rende um achado concreto para o capítulo
-comparativo: *a portabilidade sem migração obriga a conviver com o schema legado
-em vez de corrigi-lo*.
-
-### 3. `presencas_lab.checklistLimpeza` — itens definidos pelo Coordenador
-
-O caso de uso torna o checklist **obrigatório** no check-out ("Checklist
-incompleto: o sistema exibe aviso e não permite o check-out"), mas não lista
-quais itens o compõem. A solução foi deixar os itens configuráveis:
-
-| Onde | Conteúdo |
-| ---- | -------- |
-| `configuracoes/checklist` | `itens: string[]`, `atualizadoEm` (Timestamp), `atualizadoPorId` — editado pelo Coordenador em Configurações |
-| `presencas_lab.checklistLimpeza` | `[{ item, feito }]` — o que foi confirmado naquele check-out |
-
-Enquanto o documento não existe, vale uma lista provisória
-(`CHECKLIST_PADRAO`, em `src/models/checklist.ts`), a ser substituída pela da
-coordenação. O check-out confere o enviado contra a lista em vigor no momento,
-então um item acrescentado com a janela aberta impede a saída até ser marcado.
-Check-outs feitos pelo Android não têm o campo.
-
-**Fuso das strings legadas.** A web grava `dataEntrada`, `horaEntrada`,
-`dataSaida` e `horaSaida` no horário de Brasília (`America/Sao_Paulo`), mesmo
-que o computador esteja em outro fuso, e os Timestamps com o horário do
-servidor. As coordenadas do raio de 50 m são as do app Android.
+A web **lê** `presencas_lab` para o relatório de presenças do Coordenador
+(RF-14). As strings do Android (`yyyy-MM-dd` + `HH:mm`) são interpretadas no
+horário de Brasília (`America/Sao_Paulo`), e as datas são exibidas nesse fuso,
+qualquer que seja o do computador — ver `src/models/presenca.ts`.
 
 ### 4. `produtos` — estoque mínimo
 

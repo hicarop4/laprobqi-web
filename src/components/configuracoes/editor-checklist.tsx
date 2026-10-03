@@ -16,8 +16,8 @@ import { Esqueleto } from "@/components/ui/esqueleto";
 import { notificar } from "@/components/ui/toast";
 
 /**
- * Edição dos itens do checklist de limpeza, exclusiva do Coordenador (caso de
- * uso Registrar presença). Os itens valem para todos no próximo check-out.
+ * Edição dos itens do checklist de limpeza, exclusiva do Coordenador. Os
+ * itens passam a valer para todos assim que salvos.
  */
 export function EditorChecklist() {
   const t = useTranslations("configuracoes.checklist");

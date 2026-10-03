@@ -26,7 +26,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { COLECOES } from "../src/lib/collections";
 import { StatusEquipamento } from "../src/models/equipamento";
 import { NivelAcesso } from "../src/models/usuario";
-import { LOCAL_LABORATORIO, dataLegada, horaLegada } from "../src/models/presenca";
+import { dataLegada, horaLegada } from "../src/models/presenca";
 
 /** Carrega o .env.local antes de qualquer import que leia process.env. */
 function carregarEnvLocal(): void {
@@ -267,7 +267,7 @@ async function main(): Promise<void> {
       { dias: -5, entrada: [13, 15], saida: [18, 45] },
       { dias: -3, entrada: [9, 0], saida: [17, 30] },
       { dias: -1, entrada: [8, 0], saida: [11, 20] },
-      { dias: 0, entrada: [8, 45], saida: null }, // ainda no laboratório (RF-05)
+      { dias: 0, entrada: [8, 45], saida: null }, // ainda no laboratório
     ];
     for (const [i, pr] of presencas.entries()) {
       const id = `seed-presenca-${String(i + 1).padStart(2, "0")}`;
@@ -278,24 +278,12 @@ async function main(): Promise<void> {
         usuarioId: uid,
         usuarioNome: nomeUsuario,
         usuarioEmail: email,
-        // Campos legados em string, mantidos para o app Android continuar
-        // lendo o histórico de presenças (RNF-11).
-        // No fuso do laboratório, como a web grava (ver models/presenca.ts).
+        // Exatamente o que o app Android grava: strings no horário de
+        // Brasília. A web não registra presença, só lê (relatório, RF-14).
         dataEntrada: dataLegada(entrada),
         horaEntrada: horaLegada(entrada),
         dataSaida: saida ? dataLegada(saida) : "",
         horaSaida: saida ? horaLegada(saida) : "",
-        // Campos NOVOS da web: o RF-04 exige "timestamps precisos", que as
-        // strings acima (precisão de minuto, sem fuso) não oferecem.
-        dataHoraEntrada: ts(entrada),
-        ...(saida ? { dataHoraSaida: ts(saida) } : {}),
-        // O Android valida a proximidade mas não registra onde o usuário
-        // estava, o que impede auditar a validação depois.
-        localizacaoEntrada: {
-          latitude: LOCAL_LABORATORIO.latitude,
-          longitude: LOCAL_LABORATORIO.longitude,
-          precisao: 12,
-        },
         status: saida ? "SAIU" : "PRESENTE",
       });
     }

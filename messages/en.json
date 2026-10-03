@@ -78,11 +78,6 @@
     "buscarPlaceholder": "Search equipment, reagents…"
   },
   "modulos": {
-    "presenca": {
-      "titulo": "Attendance",
-      "nav": "Attendance",
-      "descricao": "Laboratory check-in and check-out"
-    },
     "estoque": {
       "titulo": "Reagent Inventory",
       "nav": "Inventory",
@@ -137,7 +132,7 @@
     "modulos": "Modules",
     "estatisticas": {
       "presentes": "Present now",
-      "aguardaPresenca": "awaits the attendance module",
+      "aguardaPresenca": "from the Android app, coming soon",
       "equipEmUso": "Equipment in use",
       "reservados": "{n, plural, =0 {none booked} one {# booked} other {# booked}}",
       "falhaCarregar": "failed to load",
@@ -237,51 +232,5 @@
     },
     "sucesso": "Account created. {email} will receive the email to set the password.",
     "sucessoSemEmail": "Account created, but the email was not sent. Use “Resend access”."
-  },
-  "presenca": {
-    "titulo": "Attendance",
-    "descricao": "Record when you enter and leave the laboratory. Check-in requires being within 50 m of the laboratory.",
-    "statusPresente": "You are in the laboratory",
-    "statusAusente": "You are not in the laboratory",
-    "desde": "Checked in at {hora}",
-    "desdeOutroDia": "Checked in on {data}, at {hora}",
-    "esqueceuCheckout": "This check-in is from another day. Check out to be able to record a new entry.",
-    "checkIn": "Check in",
-    "checkOut": "Check out",
-    "localizando": "Getting location…",
-    "registrando": "Saving…",
-    "checkInFeito": "Checked in at {hora}.",
-    "checkOutFeito": "Checked out. See you next time!",
-    "erros": {
-      "foraDoRaio": "You need to be in the laboratory to check in. Distance: {distancia} m (maximum: {maximo} m).",
-      "precisaoBaixa": "This device's location has a margin of error of {precisao} m. If you are in the laboratory, try your phone or turn on GPS.",
-      "jaAtivo": "You already have an active check-in.",
-      "nenhumAtivo": "No active check-in found.",
-      "checklistIncompleto": "Tick every checklist item to check out.",
-      "localizacaoNegada": "Allow location access in your browser to record attendance.",
-      "localizacaoIndisponivel": "Your location could not be obtained. Please try again.",
-      "localizacaoTempo": "The location took too long to respond. Try again near a window or with GPS on.",
-      "semSuporte": "This browser does not provide location. Use an up-to-date browser or your phone.",
-      "carregar": "Your attendance records could not be loaded.",
-      "inesperado": "Attendance could not be recorded. Please try again."
-    },
-    "checklist": {
-      "titulo": "Cleaning checklist",
-      "descricao": "Confirm each item before leaving. Check-out is only enabled once all are ticked.",
-      "progresso": "{feitos} of {total} items",
-      "confirmar": "Confirm check-out",
-      "cancelar": "Cancel",
-      "carregando": "Loading checklist…"
-    },
-    "historico": {
-      "titulo": "Your history",
-      "periodo": "Last 30 days",
-      "vazio": "No attendance recorded in the last 30 days.",
-      "emAndamento": "In progress",
-      "semSaida": "no check-out",
-      "duracao": "{horas, plural, =0 {} other {# h }}{minutos} min",
-      "entrada": "In",
-      "saida": "Out"
-    }
   }
 }

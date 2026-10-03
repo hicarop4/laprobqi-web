@@ -2,7 +2,6 @@ import {
   BarChart3,
   CalendarDays,
   ClipboardList,
-  Clock,
   FileText,
   FlaskConical,
   FolderOpen,
@@ -39,7 +38,6 @@ export interface Modulo {
 }
 
 export type ChaveModulo =
-  | "presenca"
   | "estoque"
   | "reserva"
   | "registros"
@@ -51,12 +49,6 @@ export type ChaveModulo =
   | "relatorio";
 
 export const MODULOS: Modulo[] = [
-  {
-    chave: "presenca",
-    href: "/presenca",
-    icone: Clock,
-    disponivel: true,
-  },
   {
     chave: "estoque",
     href: "/estoque",

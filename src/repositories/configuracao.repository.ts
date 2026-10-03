@@ -12,7 +12,7 @@ export interface ConfiguracaoRepository {
    */
   escutarChecklist(aoReceber: AoReceber<string[] | null>, aoFalhar: AoFalhar): CancelarEscuta;
 
-  /** Leitura avulsa, usada no check-out para validar contra a lista atual. */
+  /** Leitura avulsa, para validar um checklist preenchido contra a lista atual. */
   obterChecklist(): Promise<string[] | null>;
 
   /** Substitui a lista inteira. Escrita exclusiva do Coordenador. */

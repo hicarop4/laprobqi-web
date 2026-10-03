@@ -31,8 +31,8 @@ function vigente(itens: string[] | null): ChecklistVigente {
 }
 
 /**
- * CAMADA DE LÓGICA DE NEGÓCIO do checklist de limpeza (caso de uso Registrar
- * presença). O Coordenador define os itens; até lá vale a lista provisória.
+ * CAMADA DE LÓGICA DE NEGÓCIO do checklist de limpeza. O Coordenador define
+ * os itens; até lá vale a lista provisória.
  */
 export class ChecklistService {
   constructor(private readonly repo: ConfiguracaoRepository = repositorios.configuracoes) {}
@@ -48,7 +48,7 @@ export class ChecklistService {
 
   /**
    * Salva a lista do laboratório. Recusa em vez de cortar: um item truncado
-   * em silêncio mudaria o que os alunos confirmam no check-out.
+   * em silêncio mudaria o que os alunos confirmam.
    *
    * @throws {ChecklistInvalidoError}
    */

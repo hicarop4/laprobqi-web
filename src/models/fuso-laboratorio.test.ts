@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  deCampoDataHora,
   dataNoLaboratorio,
   horaNoLaboratorio,
   instanteNoLaboratorio,
   limitesDoPeriodo,
+  paraCampoDataHora,
   somarDias,
 } from "./fuso-laboratorio";
 
@@ -68,5 +70,19 @@ describe("limitesDoPeriodo", () => {
     expect(limitesDoPeriodo("ontem", "2026-10-09", 92)).toBeNull();
     expect(limitesDoPeriodo("2026-01-01", "2026-12-31", 92)).toBeNull();
     expect(limitesDoPeriodo("2026-10-01", "2026-12-31", 92)).not.toBeNull();
+  });
+});
+
+describe("paraCampoDataHora e deCampoDataHora", () => {
+  it("convertem ida e volta no horário do laboratório", () => {
+    const instante = new Date("2026-10-10T17:30:00Z"); // 14:30 em Brasília
+    expect(paraCampoDataHora(instante)).toBe("2026-10-10T14:30");
+    expect(deCampoDataHora("2026-10-10T14:30")?.toISOString()).toBe(instante.toISOString());
+  });
+
+  it("aceita segundos no campo e recusa valor incompleto", () => {
+    expect(deCampoDataHora("2026-10-10T14:30:59")?.toISOString()).toBe("2026-10-10T17:30:00.000Z");
+    expect(deCampoDataHora("2026-10-10")).toBeUndefined();
+    expect(deCampoDataHora("")).toBeUndefined();
   });
 });

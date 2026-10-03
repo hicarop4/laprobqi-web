@@ -89,3 +89,19 @@ export function limitesDoPeriodo(
   if (ate.getTime() - de.getTime() > maximoDias * DIA_MS) return null;
   return { de, ate };
 }
+
+/**
+ * Valor para um `<input type="datetime-local">` (`yyyy-MM-ddTHH:mm`), no
+ * horário do laboratório. O campo não guarda fuso; sem esta conversão, um
+ * computador em outro fuso mostraria e gravaria horários deslocados.
+ */
+export function paraCampoDataHora(instante: Date): string {
+  return `${dataNoLaboratorio(instante)}T${horaNoLaboratorio(instante)}`;
+}
+
+/** Lê o valor de um `datetime-local` como horário do laboratório. */
+export function deCampoDataHora(valor: string): Date | undefined {
+  const [data, hora] = valor.split("T");
+  if (!data || !hora) return undefined;
+  return instanteNoLaboratorio(data, hora.slice(0, 5));
+}

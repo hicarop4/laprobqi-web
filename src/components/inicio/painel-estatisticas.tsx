@@ -4,8 +4,9 @@ import { useTranslations } from "next-intl";
 import { BarChart3, CalendarDays, Clock, FlaskConical, type LucideIcon } from "lucide-react";
 
 import { equipamentoService } from "@/services/equipamento.service";
+import { reservaService } from "@/services/reserva.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
-import { StatusEquipamento } from "@/models/equipamento";
+import { statusExibido } from "@/models/equipamento";
 import { cn } from "@/lib/utils";
 
 interface Estatistica {
@@ -32,10 +33,13 @@ interface Estatistica {
 export function PainelEstatisticas() {
   const t = useTranslations("inicio.estatisticas");
   const { dados: equipamentos, erro } = useTempoReal(equipamentoService.escutar, []);
+  const { dados: reservas } = useTempoReal(reservaService.escutarAtivas, []);
 
-  const emUso = equipamentos?.filter((e) => e.status === StatusEquipamento.EM_USO).length ?? null;
-  const reservados =
-    equipamentos?.filter((e) => e.status === StatusEquipamento.RESERVADO).length ?? 0;
+  // Mesmo cálculo da tela de equipamentos: o status gravado não muda a cada
+  // reserva (ver `statusExibido`).
+  const status = equipamentos?.map((e) => statusExibido(e, reservas ?? []));
+  const emUso = status?.filter((s) => s === "EM_USO").length ?? null;
+  const reservados = status?.filter((s) => s === "RESERVADO").length ?? 0;
 
   const estatisticas: Estatistica[] = [
     {

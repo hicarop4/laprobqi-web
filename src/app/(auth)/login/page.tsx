@@ -7,8 +7,8 @@
  *
  * - a partir de `lg`: painel de marca vinho à esquerda, formulário à direita,
  *   com botão principal em vinho;
- * - abaixo de `lg`: fundo claro, logo e marca centralizados no topo, e botão
- *   principal no gradiente dourado.
+ * - abaixo de `lg`: fundo branco, logo e marca centralizados no topo, e botão
+ *   principal em dourado.
  *
  * Não há autocadastro: as contas são criadas pelo Coordenador. No lugar do
  * "Cadastre-se" do protótipo fica a orientação de procurar a coordenação.
@@ -196,7 +196,7 @@ function TelaLogin() {
       </div>
 
       {/* Coluna do formulário */}
-      <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-areia-superficie px-7 py-12 lg:min-h-0 lg:bg-white lg:p-10">
+      <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-white px-7 py-12 lg:min-h-0 lg:p-10">
         <div className="w-full max-w-[380px]">
           {/* Marca — apenas no mobile */}
           <div className="flex flex-col items-center text-center lg:hidden">
@@ -268,7 +268,7 @@ function TelaLogin() {
               variante="ouro"
               tamanho="lg"
               carregando={isSubmitting || sessao === "verificando"}
-              className="mt-6 h-[54px] rounded-[15px] text-[15.5px] uppercase tracking-[0.06em] lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:bg-none lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
+              className="mt-6 h-[54px] rounded-[15px] text-[15.5px] uppercase tracking-[0.06em] lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
             >
               {isSubmitting || sessao === "verificando" ? t("entrando") : t("titulo")}
             </Botao>

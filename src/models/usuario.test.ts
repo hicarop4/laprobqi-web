@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { NivelAcesso, StatusCadastro, estaAprovado, isCoordenador, type Usuario } from "./usuario";
+import {
+  NivelAcesso,
+  StatusCadastro,
+  aguardaPrimeiroAcesso,
+  estaAprovado,
+  isCoordenador,
+  type Usuario,
+} from "./usuario";
 
 const aluno: Usuario = {
   id: "u1",
@@ -30,5 +37,21 @@ describe("isCoordenador (RF-03)", () => {
     expect(isCoordenador(aluno)).toBe(false);
     expect(isCoordenador({ ...aluno, nivelAcesso: NivelAcesso.COORDENADOR })).toBe(true);
     expect(isCoordenador(null)).toBe(false);
+  });
+});
+
+describe("aguardaPrimeiroAcesso", () => {
+  it("vale para quem foi cadastrado pela web e ainda não entrou", () => {
+    expect(aguardaPrimeiroAcesso({ ...aluno, criadoPorId: "coord-1" })).toBe(true);
+  });
+
+  it("deixa de valer depois do primeiro acesso", () => {
+    expect(
+      aguardaPrimeiroAcesso({ ...aluno, criadoPorId: "coord-1", primeiroAcessoEm: new Date() }),
+    ).toBe(false);
+  });
+
+  it("nunca vale para perfis do Android, que não têm criadoPorId", () => {
+    expect(aguardaPrimeiroAcesso(aluno)).toBe(false);
   });
 });

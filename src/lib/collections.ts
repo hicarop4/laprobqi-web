@@ -22,4 +22,9 @@ export const COLECOES = {
   PROJETOS: "projetos",
   /** Coleção NOVA da versão web: checklists de limpeza enviados pelos membros. */
   CHECKLISTS_LIMPEZA: "checklists_limpeza",
+  /**
+   * Coleção NOVA da versão web: contas de convites cancelados, indexadas pelo
+   * e-mail, para o Coordenador poder cadastrar a mesma pessoa de novo.
+   */
+  CONVITES_CANCELADOS: "convites_cancelados",
 } as const;

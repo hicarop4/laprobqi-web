@@ -9,8 +9,17 @@ function montar({
   perfilFalha = false,
   emailFalha = false,
   emailEmUso = false,
-}: { perfilFalha?: boolean; emailFalha?: boolean; emailEmUso?: boolean } = {}) {
+  convitesCancelados = {},
+}: {
+  perfilFalha?: boolean;
+  emailFalha?: boolean;
+  emailEmUso?: boolean;
+  /** E-mail → UID da conta de um convite cancelado. */
+  convitesCancelados?: Record<string, string>;
+} = {}) {
   const perfis: Usuario[] = [];
+  const cancelados: Usuario[] = [];
+  const reativados: Usuario[] = [];
   const desfazer = vi.fn(async () => {});
   const liberar = vi.fn(async () => {});
 
@@ -22,6 +31,14 @@ function montar({
     },
     escutarUsuarios: () => () => {},
     atualizarIdioma: async () => {},
+    registrarPrimeiroAcesso: async () => {},
+    cancelarConvite: async (u) => {
+      cancelados.push(u);
+    },
+    obterContaDeConviteCancelado: async (email) => convitesCancelados[email] ?? null,
+    reativarConvite: async (u) => {
+      reativados.push(u);
+    },
   };
   const contas: ContaRepository = {
     criarConta: async () => {
@@ -33,7 +50,15 @@ function montar({
     }),
   };
 
-  return { servico: new UsuarioService(usuarios, contas), perfis, contas, desfazer, liberar };
+  return {
+    servico: new UsuarioService(usuarios, contas),
+    perfis,
+    cancelados,
+    reativados,
+    contas,
+    desfazer,
+    liberar,
+  };
 }
 
 const membro = { nome: "  Ana Souza ", email: " Ana@UFV.br ", nivelAcesso: NivelAcesso.ALUNO };
@@ -85,5 +110,46 @@ describe("UsuarioService.cadastrarMembro (RF-01, RF-02)", () => {
     await expect(servico.cadastrarMembro({ ...membro, nome: "  " }, "c")).rejects.toThrow();
     await expect(servico.cadastrarMembro({ ...membro, email: "ana" }, "c")).rejects.toThrow();
     expect(perfis).toHaveLength(0);
+  });
+});
+
+describe("UsuarioService — cancelar cadastro não aceito", () => {
+  const convidado: Usuario = {
+    id: "uid-convidado",
+    nome: "Ana Souza",
+    email: "ana@ufv.br",
+    nivelAcesso: NivelAcesso.ALUNO,
+    status: StatusCadastro.APROVADO,
+    criadoPorId: "coord-1",
+  };
+
+  it("cancela quem foi cadastrado pela web e ainda não entrou", async () => {
+    const { servico, cancelados } = montar();
+    await servico.cancelarConvite(convidado, "coord-1");
+    expect(cancelados).toEqual([convidado]);
+  });
+
+  it("recusa cancelar quem já entrou ou veio do Android", async () => {
+    const { servico, cancelados } = montar();
+    await expect(
+      servico.cancelarConvite({ ...convidado, primeiroAcessoEm: new Date() }, "coord-1"),
+    ).rejects.toThrow();
+    const { criadoPorId: _, ...doAndroid } = convidado;
+    await expect(servico.cancelarConvite(doAndroid, "coord-1")).rejects.toThrow();
+    expect(cancelados).toHaveLength(0);
+  });
+
+  it("recadastra um e-mail cancelado sobre a conta que já existe", async () => {
+    const { servico, perfis, reativados, contas } = montar({
+      emailEmUso: true,
+      convitesCancelados: { "ana@ufv.br": "uid-convidado" },
+    });
+    const { usuario, emailEnviado } = await servico.cadastrarMembro(membro, "coord-2");
+
+    expect(usuario).toMatchObject({ id: "uid-convidado", email: "ana@ufv.br" });
+    expect(reativados).toEqual([usuario]);
+    expect(perfis).toHaveLength(0);
+    expect(contas.enviarDefinicaoSenha).toHaveBeenCalledWith("ana@ufv.br");
+    expect(emailEnviado).toBe(true);
   });
 });

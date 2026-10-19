@@ -2,12 +2,18 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { MailCheck, Search, UserPlus, Users } from "lucide-react";
+import { FirebaseError } from "firebase/app";
+import { MailCheck, Search, UserPlus, UserX, Users } from "lucide-react";
 
 import { usuarioService } from "@/services/usuario.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { useAuthStore } from "@/stores/auth.store";
-import { NivelAcesso, StatusCadastro, type Usuario } from "@/models/usuario";
+import {
+  NivelAcesso,
+  StatusCadastro,
+  aguardaPrimeiroAcesso,
+  type Usuario,
+} from "@/models/usuario";
 import { Avatar } from "@/components/layout/selo-perfil";
 import { FormularioMembro } from "@/components/membros/formulario-membro";
 import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
@@ -18,6 +24,7 @@ import { Selo } from "@/components/ui/selo";
 import { Alerta } from "@/components/ui/alerta";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
+import { DialogoConfirmacao } from "@/components/ui/dialogo-confirmacao";
 import { notificar } from "@/components/ui/toast";
 
 function normalizar(texto: string): string {
@@ -98,6 +105,7 @@ export function ListaMembros() {
               key={membro.id}
               membro={membro}
               ehVoce={membro.id === usuarioAtual?.id}
+              coordenadorId={usuarioAtual?.id ?? ""}
             />
           ))}
         </ul>
@@ -108,10 +116,19 @@ export function ListaMembros() {
   );
 }
 
-function LinhaMembro({ membro, ehVoce }: { membro: Usuario; ehVoce: boolean }) {
+function LinhaMembro({
+  membro,
+  ehVoce,
+  coordenadorId,
+}: {
+  membro: Usuario;
+  ehVoce: boolean;
+  coordenadorId: string;
+}) {
   const t = useTranslations("membros");
   const tPerfil = useTranslations("perfil");
   const [enviando, setEnviando] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
 
   async function reenviar() {
     setEnviando(true);
@@ -125,7 +142,20 @@ function LinhaMembro({ membro, ehVoce }: { membro: Usuario; ehVoce: boolean }) {
     }
   }
 
+  async function cancelarCadastro(): Promise<string | void> {
+    try {
+      await usuarioService.cancelarConvite(membro, coordenadorId);
+      notificar(t("cadastroCancelado", { nome: membro.nome || membro.email }));
+    } catch (e) {
+      if (e instanceof FirebaseError && e.code === "permission-denied") {
+        return t("erroCancelarPermissao");
+      }
+      return t("erroCancelar");
+    }
+  }
+
   const coordenador = membro.nivelAcesso === NivelAcesso.COORDENADOR;
+  const convitePendente = !ehVoce && aguardaPrimeiroAcesso(membro);
   const statusRestrito =
     membro.status === StatusCadastro.PENDENTE || membro.status === StatusCadastro.REJEITADO
       ? membro.status
@@ -158,7 +188,31 @@ function LinhaMembro({ membro, ehVoce }: { membro: Usuario; ehVoce: boolean }) {
             {t("reenviar")}
           </Botao>
         )}
+        {convitePendente && (
+          <Botao
+            variante="fantasma"
+            tamanho="sm"
+            onClick={() => setCancelando(true)}
+            className="hover:bg-negativo/10 hover:text-negativo"
+          >
+            <UserX aria-hidden className="h-4 w-4" />
+            {t("cancelarCadastro")}
+          </Botao>
+        )}
       </div>
+
+      {convitePendente && (
+        <DialogoConfirmacao
+          aberto={cancelando}
+          aoFechar={() => setCancelando(false)}
+          titulo={t("cancelarTitulo", { nome: membro.nome || membro.email })}
+          descricao={t("cancelarTexto", { email: membro.email })}
+          rotuloConfirmar={t("cancelarCadastro")}
+          rotuloCancelar={t("manter")}
+          perigo
+          aoConfirmar={cancelarCadastro}
+        />
+      )}
     </Cartao>
   );
 }

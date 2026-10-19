@@ -15,7 +15,7 @@ const variantesBotao = cva(
     variants: {
       variante: {
         primario: "bg-vinho text-white hover:bg-vinho-escuro",
-        ouro: "bg-gradient-to-b from-ouro to-ouro-escuro text-white hover:opacity-95",
+        ouro: "bg-ouro text-white hover:bg-ouro-escuro",
         contorno:
           "border-[1.5px] border-contorno-forte bg-white text-vinho-escuro hover:bg-areia-superficie",
         fantasma: "text-tinta-suave hover:bg-vinho-tint hover:text-vinho",

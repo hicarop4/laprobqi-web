@@ -1,7 +1,16 @@
 import { repositorios } from "@/repositories";
 import type { Idioma } from "@/i18n/idiomas";
-import { StatusCadastro, type NovoMembro, type Usuario } from "@/models/usuario";
-import type { ContaRepository } from "@/repositories/conta.repository";
+import {
+  StatusCadastro,
+  aguardaPrimeiroAcesso,
+  type NovoMembro,
+  type Usuario,
+} from "@/models/usuario";
+import {
+  EmailJaCadastradoError,
+  type ContaCriada,
+  type ContaRepository,
+} from "@/repositories/conta.repository";
 import type { UsuarioRepository } from "@/repositories/usuario.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
@@ -41,7 +50,10 @@ export class UsuarioService {
    * isso, o e-mail ficaria preso a uma conta sem perfil, que não entra no
    * sistema e não pode ser cadastrada de novo.
    *
-   * @throws {EmailJaCadastradoError} se o e-mail já tiver conta.
+   * Se o e-mail for de um convite cancelado, a conta antiga é reaproveitada:
+   * o perfil é recriado sobre ela e o e-mail de senha sai de novo.
+   *
+   * @throws {EmailJaCadastradoError} se o e-mail já tiver conta em uso.
    */
   async cadastrarMembro(dados: NovoMembro, coordenadorId: string): Promise<ResultadoCadastro> {
     const nome = dados.nome.trim();
@@ -49,14 +61,27 @@ export class UsuarioService {
     if (!nome) throw new Error("O nome é obrigatório.");
     if (!FORMATO_EMAIL.test(email)) throw new Error("E-mail inválido.");
 
-    const conta = await this.contas.criarConta(email);
-    const usuario: Usuario = {
-      id: conta.uid,
+    const novo = (id: string): Usuario => ({
+      id,
       nome,
       email,
       nivelAcesso: dados.nivelAcesso,
       status: StatusCadastro.APROVADO,
-    };
+    });
+
+    let conta: ContaCriada;
+    try {
+      conta = await this.contas.criarConta(email);
+    } catch (erro) {
+      if (!(erro instanceof EmailJaCadastradoError)) throw erro;
+      const uid = await this.usuarios.obterContaDeConviteCancelado(email);
+      if (!uid) throw erro;
+      const usuario = novo(uid);
+      await this.usuarios.reativarConvite(usuario, coordenadorId);
+      return { usuario, emailEnviado: await this.enviarDefinicaoSenha(email) };
+    }
+
+    const usuario = novo(conta.uid);
 
     try {
       await this.usuarios.criarPerfil(usuario, coordenadorId);
@@ -69,12 +94,27 @@ export class UsuarioService {
       await conta.liberar().catch(() => {});
     }
 
-    const emailEnviado = await this.contas
+    return { usuario, emailEnviado: await this.enviarDefinicaoSenha(email) };
+  }
+
+  /** Envia o e-mail de senha; `false` se falhou, para a tela avisar. */
+  private enviarDefinicaoSenha(email: string): Promise<boolean> {
+    return this.contas
       .enviarDefinicaoSenha(email)
       .then(() => true)
       .catch(() => false);
+  }
 
-    return { usuario, emailEnviado };
+  /**
+   * Cancela o cadastro de quem ainda não entrou no sistema. O membro some da
+   * lista e o link que recebeu deixa de dar acesso. Quem já entrou não pode
+   * ser cancelado por aqui.
+   */
+  async cancelarConvite(membro: Usuario, coordenadorId: string): Promise<void> {
+    if (!aguardaPrimeiroAcesso(membro)) {
+      throw new Error("Só é possível cancelar o cadastro de quem ainda não entrou.");
+    }
+    await this.usuarios.cancelarConvite(membro, coordenadorId);
   }
 
   /** Reenvia o e-mail para o membro definir a senha (perdeu o anterior, ou expirou). */

@@ -1,4 +1,5 @@
 import {
+  Timestamp,
   collection,
   doc,
   getDoc,
@@ -6,6 +7,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  writeBatch,
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
@@ -23,14 +25,25 @@ import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
  */
 export class UsuarioRepositoryFirestore implements UsuarioRepository {
   private readonly colecaoUsuarios;
+  private readonly colecaoConvitesCancelados;
 
-  constructor(firestore: Firestore = db) {
+  constructor(private readonly firestore: Firestore = db) {
     this.colecaoUsuarios = collection(firestore, COLECOES.USUARIOS);
+    this.colecaoConvitesCancelados = collection(firestore, COLECOES.CONVITES_CANCELADOS);
   }
 
   private get colecao() {
     if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
     return this.colecaoUsuarios;
+  }
+
+  /**
+   * Registro de um convite cancelado. O id é o e-mail codificado, porque o
+   * Firestore não aceita "/" em ids e o recadastro procura pelo e-mail.
+   */
+  private docConviteCancelado(email: string) {
+    if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
+    return doc(this.colecaoConvitesCancelados, encodeURIComponent(email.trim().toLowerCase()));
   }
 
   /**
@@ -54,6 +67,23 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
         motivoRejeicao: dados["motivoRejeicao"],
       }),
       ...(ehIdioma(idioma) && { idioma }),
+      ...(typeof dados["criadoPorId"] === "string" && { criadoPorId: dados["criadoPorId"] }),
+      ...(dados["primeiroAcessoEm"] instanceof Timestamp && {
+        primeiroAcessoEm: dados["primeiroAcessoEm"].toDate(),
+      }),
+    };
+  }
+
+  /** Campos do perfil novo: os que o Android lê mais os aditivos da web. */
+  private dadosPerfil(usuario: Usuario, criadoPorId: string) {
+    return {
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email,
+      nivelAcesso: usuario.nivelAcesso,
+      ...(usuario.status && { status: usuario.status }),
+      dataCriacao: serverTimestamp(),
+      criadoPorId,
     };
   }
 
@@ -65,15 +95,7 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
   async criarPerfil(usuario: Usuario, criadoPorId: string): Promise<void> {
     // `id`, `nome`, `email` e `nivelAcesso` são os campos que o Android lê;
     // `status`, `dataCriacao` e `criadoPorId` são aditivos da versão web.
-    await setDoc(doc(this.colecao, usuario.id), {
-      id: usuario.id,
-      nome: usuario.nome,
-      email: usuario.email,
-      nivelAcesso: usuario.nivelAcesso,
-      ...(usuario.status && { status: usuario.status }),
-      dataCriacao: serverTimestamp(),
-      criadoPorId,
-    });
+    await setDoc(doc(this.colecao, usuario.id), this.dadosPerfil(usuario, criadoPorId));
   }
 
   escutarUsuarios(aoReceber: AoReceber<Usuario[]>, aoFalhar: AoFalhar): CancelarEscuta {
@@ -96,5 +118,36 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
     // Campo aditivo: o Android ignora `idioma` (RNF-11). As regras deixam o
     // próprio usuário alterá-lo, pois não mexe em `nivelAcesso` nem `status`.
     await updateDoc(doc(this.colecao, id), { idioma });
+  }
+
+  async registrarPrimeiroAcesso(id: string): Promise<void> {
+    // As regras deixam o próprio usuário gravar este campo; o Android o ignora.
+    await updateDoc(doc(this.colecao, id), { primeiroAcessoEm: serverTimestamp() });
+  }
+
+  async cancelarConvite(usuario: Usuario, canceladoPorId: string): Promise<void> {
+    // Em lote: o perfil não some sem que o UID da conta fique guardado.
+    const lote = writeBatch(this.firestore);
+    lote.set(this.docConviteCancelado(usuario.email), {
+      uid: usuario.id,
+      email: usuario.email,
+      canceladoEm: serverTimestamp(),
+      canceladoPorId,
+    });
+    lote.delete(doc(this.colecao, usuario.id));
+    await lote.commit();
+  }
+
+  async obterContaDeConviteCancelado(email: string): Promise<string | null> {
+    const snap = await getDoc(this.docConviteCancelado(email));
+    const uid = snap.exists() ? snap.data()["uid"] : null;
+    return typeof uid === "string" ? uid : null;
+  }
+
+  async reativarConvite(usuario: Usuario, criadoPorId: string): Promise<void> {
+    const lote = writeBatch(this.firestore);
+    lote.set(doc(this.colecao, usuario.id), this.dadosPerfil(usuario, criadoPorId));
+    lote.delete(this.docConviteCancelado(usuario.email));
+    await lote.commit();
   }
 }

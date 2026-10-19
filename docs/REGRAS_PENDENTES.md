@@ -38,6 +38,7 @@ propósito.
 | 7 | `equipamentos` | o dono de um uso muda só `status`/`usoAtualId`, conferido pelo registro de uso | 3 | iniciar e finalizar uso pela web dá "sem permissão" |
 | 8 | `reservas` | criação validada; dono altera/cancela só com 2 h de antecedência e finaliza depois do início | 3 | a regra de 2 h fica só na tela, e dá para burlá-la pelo SDK |
 | 9 | `registros_uso` | criação exige reserva do próprio usuário | 3 | qualquer um poderia criar registro apontando para reserva alheia |
+| 10 | `usuarios` e `convites_cancelados` | Coordenador apaga o perfil de quem ainda não entrou; coleção nova guarda a conta do convite cancelado | 1 | cancelar o cadastro na tela Membros dá "sem permissão" |
 
 ## 1. `usuarios` — o Coordenador lê todos os perfis
 
@@ -220,3 +221,28 @@ erro (ver o item 6).
 O registro de uso precisa apontar para uma reserva do próprio usuário. O
 Android não cria registros de uso, então não é afetado.
 
+## 10. `usuarios` e `convites_cancelados` — cancelar um cadastro não aceito
+
+```diff
+- allow delete: if false;
++ allow delete: if isCoordinator() &&
++                  request.auth.uid != userId &&
++                  resource.data.get('criadoPorId', null) != null &&
++                  resource.data.get('primeiroAcessoEm', null) == null;
+```
+
+Na tela Membros, o Coordenador cancela o cadastro de quem foi convidado pela web
+e ainda não entrou. O perfil é apagado; quem já entrou (tem
+`primeiroAcessoEm`, gravado pelo próprio membro na primeira sessão web) ou veio
+do Android (não tem `criadoPorId`) continua protegido.
+
+A conta do Firebase Auth não pode ser apagada pelo cliente, e sem tratamento o
+e-mail ficaria preso. Por isso a coleção nova `convites_cancelados/{e-mail}`
+guarda o UID da conta, gravada no mesmo lote da remoção do perfil. Ao cadastrar
+o mesmo e-mail de novo, a web recria o perfil sobre essa conta e apaga o
+registro. Só o Coordenador lê e escreve a coleção.
+
+**Efeitos no Android.** Sem perfil, o login do app falha com "Dados do usuário
+não encontrados", então o cancelamento vale nas duas plataformas. A limitação:
+o primeiro acesso só é registrado pela web, e quem foi convidado mas entrou só
+pelo app continua com o botão de cancelar disponível.

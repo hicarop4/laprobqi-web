@@ -292,7 +292,7 @@ publicadas** no projeto de produção. No cenário B, copie o arquivo inteiro pa
 *Firestore Database* → *Regras*.
 
 > A web precisa de regras além das de produção — perfis criados só pelo
-> Coordenador, leitura de todos os perfis por ele, coleção `projetos`. A versão
+> Coordenador, leitura de todos os perfis por ele, checklist de limpeza. A versão
 > esperada está em [`firestore.rules`](firestore.rules), e cada diferença,
 > com o motivo e o efeito no Android, em
 > [`REGRAS_PENDENTES.md`](REGRAS_PENDENTES.md). No cenário B, publique
@@ -387,12 +387,11 @@ novas. Esta seção é a diferença entre os dois.
 | 2 | `presencas_lab` com horários precisos | RF-04 | — | ❌ fora do escopo da web: o registro de presença fica no Android — ver abaixo |
 | 3 | Checklist de limpeza: `configuracoes/checklist` e coleção `checklists_limpeza` | Caso de uso *Registrar presença* | ver abaixo | ✅ tela própria com registro, desvinculada do check-out |
 | 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
-| 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
-| 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
-| 7 | `usuarios.idioma` | RF-17, RNF-10 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
-| 8 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
-| 9 | `equipamentos.usoAtualId` | RF-09 | string | ✅ registro de uso que colocou o equipamento EM_USO; conferido pelas regras |
-| 10 | `reservas.dataFim` e `registros_uso` gravados pela web | RF-07, RF-09 | Timestamp | ✅ ver abaixo |
+| 5 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
+| 6 | `usuarios.idioma` | RF-17, RNF-10 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
+| 7 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
+| 8 | `equipamentos.usoAtualId` | RF-09 | string | ✅ registro de uso que colocou o equipamento EM_USO; conferido pelas regras |
+| 9 | `reservas.dataFim` e `registros_uso` gravados pela web | RF-07, RF-09 | Timestamp | ✅ ver abaixo |
 
 ### 1. `equipamentos.linkPop` — campo novo, seguro
 
@@ -446,14 +445,7 @@ RF-12 fala em "produtos com estoque **abaixo do mínimo**". O `Produto` do Andro
 não tem esse campo; hoje o alerta é só por validade. Campo novo, numérico,
 por produto.
 
-### 5. Coleção `projetos` — sem RF
-
-O caso de uso *Gerenciar projetos* prevê criar, editar, excluir projetos de
-pesquisa e associar alunos a eles. No Android era um botão desabilitado. Campos
-sugeridos: `nome`, `descricao`, `alunos` (array de UIDs). Coleção nova, sem
-impacto no Android.
-
-### 6. Reservas de múltiplos dias — já representável
+### 5. Reservas de múltiplos dias — já representável
 
 RF-07 permite reservas que "abrangem dias diferentes". Isso **não exige campo
 novo**: `horaInicio` e `horaFim` já são Timestamps completos (data + hora), então
@@ -464,7 +456,7 @@ repositório Android **nunca o grava nem o lê**. Ao exibir uma reserva de vári
 dias criada pela web, o app Android mostrará apenas o dia inicial — degradação
 graciosa, não quebra. Vale citar no comparativo.
 
-### 7. `usuarios.idioma` — campo novo, seguro
+### 6. `usuarios.idioma` — campo novo, seguro
 
 A tela de Configurações guarda aqui o idioma escolhido, para que ele acompanhe
 o usuário em outro navegador. Quem decide o idioma de cada requisição é o
@@ -472,7 +464,7 @@ cookie `NEXT_LOCALE`; o campo só serve para restaurar o cookie depois do login.
 As regras atuais já permitem que o próprio usuário altere o campo, porque a
 alteração não mexe em `nivelAcesso` nem em `status`. O Android ignora o campo.
 
-### 9 e 10. Reservas e uso de equipamentos
+### 8 e 9. Reservas e uso de equipamentos
 
 A web grava `reservas` no formato do Android: `dataReserva` à meia-noite de
 Brasília (o Android procura conflitos por igualdade nesse campo),
@@ -499,5 +491,3 @@ alteração, cancelamento e encerramento.
 Encontradas ao conferir o `.tex`, para correção na monografia:
 
 - **RNF-02 não existe** — a numeração salta de RNF-01 para RNF-03.
-- **"Gerenciar projetos" e o "checklist de limpeza"** aparecem nos casos de uso
-  mas **não têm RF correspondente** nas tabelas de requisitos.

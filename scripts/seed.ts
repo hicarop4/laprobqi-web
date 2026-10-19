@@ -399,33 +399,6 @@ async function main(): Promise<void> {
     }
     console.log(`  ${solicitacoes.length} solicitações (1 PENDENTE).`);
 
-    // projetos: coleção NOVA da versão web (caso de uso "Gerenciar projetos").
-    // No Android o botão existe mas está desabilitado.
-    console.log("Gravando projetos...");
-    const projetos = [
-      {
-        nome: "Produção de bioetanol a partir de bagaço de cana",
-        descricao: "Hidrólise enzimática e fermentação de resíduos lignocelulósicos.",
-      },
-      {
-        nome: "Caracterização de proteases fúngicas",
-        descricao: "Isolamento e caracterização bioquímica de proteases de fungos filamentosos.",
-      },
-    ];
-    for (const [i, pj] of projetos.entries()) {
-      const id = `seed-projeto-${String(i + 1).padStart(2, "0")}`;
-      await setDoc(doc(db, COLECOES.PROJETOS, id), {
-        id,
-        nome: pj.nome,
-        descricao: pj.descricao,
-        // Só há um usuário no banco de teste; um projeto fica sem alunos para
-        // exercitar o caso vazio.
-        alunos: i === 0 ? [uid] : [],
-        dataCriacao: ts(emDias(-60)),
-      });
-    }
-    console.log(`  ${projetos.length} projetos.`);
-
     // configuracoes/documentos: documento único, datas em dd/MM/yyyy HH:mm.
     console.log("Gravando configuração de documentos...");
     await setDoc(doc(db, COLECOES.CONFIGURACOES, "documentos"), {

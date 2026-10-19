@@ -32,13 +32,12 @@ propósito.
 | 1 | `usuarios` | Coordenador lê todos os perfis | 1 | a tela Membros dá "sem permissão" |
 | 2 | `usuarios` | `create` só para Coordenador | 1 | o cadastro pela web dá "sem permissão", e o autocadastro pelo Android continua aberto |
 | 3 | `usuarios` | Coordenador altera perfis; ninguém altera o próprio `status` | 1 / 7 | não dá para suspender ou reativar acesso |
-| 4 | `projetos` | coleção nova: todos leem, Coordenador escreve | 7 | o módulo Projetos não funciona |
-| 5 | `configuracoes/checklist` | documento novo: todos leem, Coordenador escreve | 2 | o checklist não carrega e o Coordenador não consegue editá-lo |
-| 6 | `checklists_limpeza` | coleção nova: membro cria e lê os próprios, Coordenador lê todos | 2 | o envio do checklist dá "sem permissão" |
-| 7 | `equipamentos` | o dono de um uso muda só `status`/`usoAtualId`, conferido pelo registro de uso | 3 | iniciar e finalizar uso pela web dá "sem permissão" |
-| 8 | `reservas` | criação validada; dono altera/cancela só com 2 h de antecedência e finaliza depois do início | 3 | a regra de 2 h fica só na tela, e dá para burlá-la pelo SDK |
-| 9 | `registros_uso` | criação exige reserva do próprio usuário | 3 | qualquer um poderia criar registro apontando para reserva alheia |
-| 10 | `usuarios` e `convites_cancelados` | Coordenador apaga o perfil de quem ainda não entrou; coleção nova guarda a conta do convite cancelado | 1 | cancelar o cadastro na tela Membros dá "sem permissão" |
+| 4 | `configuracoes/checklist` | documento novo: todos leem, Coordenador escreve | 2 | o checklist não carrega e o Coordenador não consegue editá-lo |
+| 5 | `checklists_limpeza` | coleção nova: membro cria e lê os próprios, Coordenador lê todos | 2 | o envio do checklist dá "sem permissão" |
+| 6 | `equipamentos` | o dono de um uso muda só `status`/`usoAtualId`, conferido pelo registro de uso | 3 | iniciar e finalizar uso pela web dá "sem permissão" |
+| 7 | `reservas` | criação validada; dono altera/cancela só com 2 h de antecedência e finaliza depois do início | 3 | a regra de 2 h fica só na tela, e dá para burlá-la pelo SDK |
+| 8 | `registros_uso` | criação exige reserva do próprio usuário | 3 | qualquer um poderia criar registro apontando para reserva alheia |
+| 9 | `usuarios` e `convites_cancelados` | Coordenador apaga o perfil de quem ainda não entrou; coleção nova guarda a conta do convite cancelado | 1 | cancelar o cadastro na tela Membros dá "sem permissão" |
 
 ## 1. `usuarios` — o Coordenador lê todos os perfis
 
@@ -97,18 +96,7 @@ membros (suspender, reativar). O próprio usuário continua podendo editar o
 resto do perfil — como o campo `idioma` das Configurações —, mas não o nível de
 acesso nem o `status`, para ninguém se autopromover ou se autoaprovar.
 
-## 4. `projetos` — coleção nova
-
-```diff
-+ match /projetos/{projetoId} {
-+   allow read: if request.auth != null;
-+   allow create, update, delete: if isCoordinator();
-+ }
-```
-
-Coleção que só a web usa (caso de uso Gerenciar projetos). O Android a ignora.
-
-## 5. `configuracoes/checklist` — documento novo
+## 4. `configuracoes/checklist` — documento novo
 
 ```diff
 + match /configuracoes/checklist {
@@ -122,7 +110,7 @@ regra própria, o documento cai na negação padrão do Firestore: ninguém lê 
 grava. Enquanto isso, a web mostra a lista provisória e a edição falha. O
 Android não usa esse documento.
 
-## 6. `checklists_limpeza` — coleção nova
+## 5. `checklists_limpeza` — coleção nova
 
 ```diff
 + match /checklists_limpeza/{envioId} {
@@ -159,7 +147,7 @@ Esta coleção também precisa de um **índice composto** (`usuarioId` ASC +
 mensagem de erro ou pelo console: publicar o arquivo de índices pela CLI
 oferece apagar os índices que não estão nele, inclusive os do app Android.
 
-## 7. `equipamentos` — o dono de um uso muda o status
+## 6. `equipamentos` — o dono de um uso muda o status
 
 ```diff
 - allow create, update, delete: if isCoordinator();
@@ -183,7 +171,7 @@ Assim ninguém libera ou ocupa um equipamento em nome de outra pessoa.
 status, e já falham para alunos com as regras de produção (só o Coordenador
 altera equipamentos). Nada muda para eles.
 
-## 8. `reservas` — criação validada e prazo de 2 h no servidor
+## 7. `reservas` — criação validada e prazo de 2 h no servidor
 
 A regra de produção deixa o dono editar a própria reserva sem restrição. A
 nova:
@@ -207,9 +195,9 @@ nenhuma tela o usa hoje.
 (`status` + `horaFim` e `usuarioId` + `horaFim`), declarados em
 [`firestore.indexes.json`](firestore.indexes.json). No projeto de teste,
 `npm run indices:publicar-teste`; na produção, crie pelo link da mensagem de
-erro (ver o item 6).
+erro (ver o item 5).
 
-## 9. `registros_uso` — registro ligado a uma reserva própria
+## 8. `registros_uso` — registro ligado a uma reserva própria
 
 ```diff
   allow create: if request.auth != null &&
@@ -221,7 +209,7 @@ erro (ver o item 6).
 O registro de uso precisa apontar para uma reserva do próprio usuário. O
 Android não cria registros de uso, então não é afetado.
 
-## 10. `usuarios` e `convites_cancelados` — cancelar um cadastro não aceito
+## 9. `usuarios` e `convites_cancelados` — cancelar um cadastro não aceito
 
 ```diff
 - allow delete: if false;

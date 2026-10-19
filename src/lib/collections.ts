@@ -15,11 +15,6 @@ export const COLECOES = {
   SOLICITACOES_COORDENADOR: "solicitacoes_coordenador",
   LOGS_RESERVAS: "logs_reservas",
   CONFIGURACOES: "configuracoes",
-  /**
-   * Coleção NOVA da versão web (caso de uso "Gerenciar projetos"). Não existe
-   * no projeto de produção ainda; será criada no primeiro documento gravado.
-   */
-  PROJETOS: "projetos",
   /** Coleção NOVA da versão web: checklists de limpeza enviados pelos membros. */
   CHECKLISTS_LIMPEZA: "checklists_limpeza",
   /**

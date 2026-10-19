@@ -5,7 +5,6 @@ import {
   ClipboardList,
   FileText,
   FlaskConical,
-  FolderOpen,
   Home,
   Star,
   UserCheck,
@@ -45,7 +44,6 @@ export type ChaveModulo =
   | "registros"
   | "pops"
   | "pontos"
-  | "projetos"
   | "membros"
   | "aprovar"
   | "relatorio";
@@ -89,13 +87,6 @@ export const MODULOS: Modulo[] = [
     chave: "pontos",
     href: "/pontos",
     icone: Star,
-    disponivel: false,
-  },
-  {
-    chave: "projetos",
-    href: "/projetos",
-    icone: FolderOpen,
-    soCoordenador: true,
     disponivel: false,
   },
   {

@@ -108,11 +108,6 @@
       "nav": "Pontos",
       "descricao": "Sua pontuação e o desafio LaProBqi"
     },
-    "projetos": {
-      "titulo": "Gerenciar Projetos",
-      "nav": "Projetos",
-      "descricao": "Projetos de pesquisa e equipes"
-    },
     "membros": {
       "titulo": "Gerenciar Membros",
       "nav": "Membros",

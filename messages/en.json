@@ -108,11 +108,6 @@
       "nav": "Points",
       "descricao": "Your score and the LaProBqi challenge"
     },
-    "projetos": {
-      "titulo": "Manage Projects",
-      "nav": "Projects",
-      "descricao": "Research projects and teams"
-    },
     "membros": {
       "titulo": "Manage Members",
       "nav": "Members",

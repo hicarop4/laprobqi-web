@@ -10,7 +10,7 @@ import {
 import { obterAuth } from "@/lib/firebase";
 import { apagarCookieSessao, gravarCookieSessao, sessaoAceitaPeloServidor } from "@/lib/sessao";
 import { repositorios } from "@/repositories";
-import type { Usuario } from "@/models/usuario";
+import { aguardaPrimeiroAcesso, type Usuario } from "@/models/usuario";
 
 /**
  * A conta existe no Firebase Auth, mas não há perfil em `usuarios/{uid}`. Sem
@@ -118,6 +118,11 @@ export function escutarMudancaAuth(
         // Dispara este mesmo listener com `null`, que limpa a sessão.
         await signOut(auth);
         return;
+      }
+      if (aguardaPrimeiroAcesso(usuario)) {
+        // Primeira entrada de um membro convidado: o convite deixa de poder
+        // ser cancelado. Sem esperar — se falhar, tenta de novo na próxima carga.
+        repositorios.usuarios.registrarPrimeiroAcesso(firebaseUser.uid).catch(() => {});
       }
       await renovarSessao(firebaseUser);
       uidCarregado = firebaseUser.uid;

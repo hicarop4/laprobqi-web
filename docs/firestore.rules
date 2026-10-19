@@ -37,8 +37,27 @@ service cloud.firestore {
                           == resource.data.get('status', 'APROVADO'))
                      );
       
-      // Ninguém pode deletar usuários
-      allow delete: if false;
+      // Perfis não são apagados, exceto o convite que o Coordenador cancela:
+      // cadastrado pela web (`criadoPorId`) e ainda sem primeiro acesso. Quem
+      // já entrou, ou veio do Android, não pode ser apagado.
+      allow delete: if isCoordinator() &&
+                       request.auth.uid != userId &&
+                       resource.data.get('criadoPorId', null) != null &&
+                       resource.data.get('primeiroAcessoEm', null) == null;
+    }
+
+    // Convites cancelados — NOVA na versão web. Guarda o UID da conta do
+    // Firebase Auth de quem teve o convite cancelado, indexado pelo e-mail,
+    // porque o cliente não consegue apagar a conta; sem isso, o e-mail não
+    // poderia ser cadastrado de novo. O registro só nasce junto com a remoção
+    // do perfil, e some quando o Coordenador recadastra a pessoa.
+    match /convites_cancelados/{email} {
+      allow read, delete: if isCoordinator();
+      allow create: if isCoordinator() &&
+                       request.resource.data.uid is string &&
+                       request.resource.data.canceladoPorId == request.auth.uid &&
+                       !existsAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.uid));
+      allow update: if false;
     }
     
     // Coleção equipamentos

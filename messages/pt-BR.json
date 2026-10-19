@@ -271,6 +271,13 @@
     "reenviar": "Reenviar acesso",
     "reenviado": "E-mail de acesso enviado para {email}.",
     "falhaReenviar": "Não foi possível enviar o e-mail para {email}.",
+    "cancelarCadastro": "Cancelar cadastro",
+    "cancelarTitulo": "Cancelar o cadastro de {nome}?",
+    "cancelarTexto": "{email} ainda não entrou no sistema. O membro sai da lista e o link de acesso que recebeu deixa de funcionar. Você pode cadastrá-lo de novo quando quiser.",
+    "manter": "Manter cadastro",
+    "cadastroCancelado": "Cadastro de {nome} cancelado.",
+    "erroCancelar": "Não foi possível cancelar o cadastro.",
+    "erroCancelarPermissao": "O banco recusou o cancelamento. O membro pode ter acabado de entrar; se não, confirme que as regras do Firebase estão publicadas.",
     "status": {
       "PENDENTE": "Pendente",
       "REJEITADO": "Recusado"

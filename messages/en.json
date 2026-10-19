@@ -271,6 +271,13 @@
     "reenviar": "Resend access",
     "reenviado": "Access email sent to {email}.",
     "falhaReenviar": "The email to {email} could not be sent.",
+    "cancelarCadastro": "Cancel registration",
+    "cancelarTitulo": "Cancel {nome}'s registration?",
+    "cancelarTexto": "{email} has not signed in yet. The member leaves the list and the access link they received stops working. You can register them again at any time.",
+    "manter": "Keep registration",
+    "cadastroCancelado": "{nome}'s registration was cancelled.",
+    "erroCancelar": "Could not cancel the registration.",
+    "erroCancelarPermissao": "The database refused the cancellation. The member may have just signed in; if not, check that the Firebase rules are published.",
     "status": {
       "PENDENTE": "Pending",
       "REJEITADO": "Declined"

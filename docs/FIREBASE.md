@@ -194,7 +194,7 @@ todas as outras. Ver seção 5.
 | `cor`         | string           | derivado do código                        |
 | `hexColor`    | string           | derivado do código                        |
 | `quantidade`  | **number**       | `double` — aceita fração                  |
-| `unidade`     | string           |                                           |
+| `unidade`     | string           | texto livre no Android; a web grava só `mg`, `g`, `kg`, `mL`, `L` ou `un` (RF-11) |
 | `validade`    | **Timestamp** ou `null` | `null` quando não se aplica        |
 | `observacoes` | string           |                                           |
 

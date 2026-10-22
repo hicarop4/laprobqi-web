@@ -21,6 +21,56 @@ export const CATEGORIAS_PRODUTO = {
 
 export type CodigoCategoria = keyof typeof CATEGORIAS_PRODUTO;
 
+/**
+ * Unidades de medida aceitas pela web (RF-11). No Android a unidade é texto
+ * livre, e o retorno dos usuários apontou a dúvida de a saída ser "1 pote ou
+ * 1 g". A web só grava estes valores, e entradas e saídas são sempre na
+ * unidade do produto.
+ */
+export const UNIDADES_PRODUTO = ["mg", "g", "kg", "mL", "L", "un"] as const;
+
+export type UnidadeProduto = (typeof UNIDADES_PRODUTO)[number];
+
+/** Grafias livres que o Android pode ter gravado, já em minúsculas. */
+const SINONIMOS_UNIDADE: Record<string, UnidadeProduto> = {
+  mg: "mg",
+  miligrama: "mg",
+  miligramas: "mg",
+  g: "g",
+  gr: "g",
+  grama: "g",
+  gramas: "g",
+  kg: "kg",
+  kilo: "kg",
+  quilo: "kg",
+  quilos: "kg",
+  quilograma: "kg",
+  quilogramas: "kg",
+  ml: "mL",
+  mililitro: "mL",
+  mililitros: "mL",
+  l: "L",
+  lt: "L",
+  litro: "L",
+  litros: "L",
+  un: "un",
+  und: "un",
+  unid: "un",
+  unidade: "un",
+  unidades: "un",
+};
+
+/**
+ * Converte a unidade gravada na unidade padronizada. Devolve `null` quando o
+ * texto não é reconhecido (ex.: "pote", gravado pelo Android); a tela então
+ * mostra o texto original e pede ao Coordenador que escolha uma unidade.
+ */
+export function normalizarUnidade(texto: string | null | undefined): UnidadeProduto | null {
+  if (!texto) return null;
+  const chave = texto.trim().toLowerCase().replace(/\.$/, "");
+  return SINONIMOS_UNIDADE[chave] ?? null;
+}
+
 export interface Produto {
   id?: string;
   nome: string;
@@ -33,7 +83,11 @@ export interface Produto {
   hexColor: string;
   /** Aceita fração — no Android é `double`. */
   quantidade: number;
-  /** Unidade da quantidade: "g", "mL", "kg", "L", "unidade"... */
+  /**
+   * Unidade da quantidade, como está gravada. A web grava só valores de
+   * {@link UNIDADES_PRODUTO}; produtos do Android podem ter texto livre, lido
+   * com {@link normalizarUnidade}.
+   */
   unidade: string;
   /** `null` quando não se aplica. */
   validade: Date | null;

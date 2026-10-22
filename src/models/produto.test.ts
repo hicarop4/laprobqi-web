@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { abaixoDoMinimo, podeRegistrarSaida, validadeProxima, type Produto } from "./produto";
+import {
+  UNIDADES_PRODUTO,
+  abaixoDoMinimo,
+  normalizarUnidade,
+  podeRegistrarSaida,
+  validadeProxima,
+  type Produto,
+} from "./produto";
 
 function produto(campos: Partial<Produto> = {}): Produto {
   return {
@@ -56,5 +63,25 @@ describe("podeRegistrarSaida", () => {
   it("exige quantidade positiva", () => {
     expect(podeRegistrarSaida(produto({ quantidade: 0 }))).toBe(false);
     expect(podeRegistrarSaida(produto({ quantidade: 0.5 }))).toBe(true);
+  });
+});
+
+describe("normalizarUnidade (RF-11)", () => {
+  it("mantém as unidades padronizadas", () => {
+    for (const unidade of UNIDADES_PRODUTO) expect(normalizarUnidade(unidade)).toBe(unidade);
+  });
+
+  it("reconhece grafias livres gravadas pelo Android", () => {
+    expect(normalizarUnidade(" Kg ")).toBe("kg");
+    expect(normalizarUnidade("ml")).toBe("mL");
+    expect(normalizarUnidade("Litros")).toBe("L");
+    expect(normalizarUnidade("gramas")).toBe("g");
+    expect(normalizarUnidade("und.")).toBe("un");
+  });
+
+  it("devolve null para texto desconhecido ou vazio", () => {
+    expect(normalizarUnidade("pote")).toBeNull();
+    expect(normalizarUnidade("")).toBeNull();
+    expect(normalizarUnidade(null)).toBeNull();
   });
 });

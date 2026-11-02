@@ -132,14 +132,14 @@
     "modulos": "Módulos",
     "estatisticas": {
       "presentes": "Presentes agora",
-      "aguardaPresenca": "dados do app Android, em breve",
       "equipEmUso": "Equip. em uso",
       "reservados": "{n, plural, =0 {nenhum reservado} one {# reservado} other {# reservados}}",
       "falhaCarregar": "falha ao carregar",
       "estoqueBaixo": "Estoque baixo",
       "cadastrosPendentes": "Cadastros pend.",
-      "aguardaAprovacoes": "aguarda o módulo de aprovações",
-      "vencendo": "{n, plural, =0 {nenhum vencendo em 30 dias} one {# vencendo em 30 dias} other {# vencendo em 30 dias}}"
+      "vencendo": "{n, plural, =0 {nenhum vencendo em 30 dias} one {# vencendo em 30 dias} other {# vencendo em 30 dias}}",
+      "presentesHoje": "{n, plural, =0 {nenhuma entrada hoje} one {# entrada hoje} other {# entradas hoje}}",
+      "pendentes": "pedidos de perfil Coordenador"
     }
   },
   "configuracoes": {
@@ -382,6 +382,101 @@
         "Cor",
         "Estoque mínimo"
       ]
+    }
+  },
+  "relatorio": {
+    "titulo": "Relatório de presenças",
+    "descricao": "Check-ins e check-outs feitos pelo app Android, por período e por membro.",
+    "de": "De",
+    "ate": "Até",
+    "membro": "Membro",
+    "todos": "Todos os membros",
+    "exportar": "Exportar CSV",
+    "exportado": "Relatório exportado.",
+    "exportarVazio": "Não há presenças para exportar.",
+    "totalVisitas": "Total de visitas",
+    "membrosUnicos": "Membros únicos",
+    "vazio": "Nenhuma presença registrada no período.",
+    "erroCarregar": "Erro ao carregar as presenças.",
+    "periodoInvalido": "Escolha um período de até {maximo} dias, com o fim depois do início.",
+    "horario": "{entrada} – {saida}",
+    "presente": "No laboratório",
+    "duracao": "{horas} h {minutos} min",
+    "duracaoMinutos": "{minutos} min",
+    "csv": {
+      "arquivo": "relatorio_presencas",
+      "cabecalho": [
+        "Data de entrada",
+        "Hora de entrada",
+        "Data de saída",
+        "Hora de saída",
+        "Duração (min)",
+        "Nome",
+        "E-mail",
+        "Status"
+      ]
+    }
+  },
+  "aprovacoes": {
+    "titulo": "Aprovar solicitações",
+    "descricao": "Pedidos de perfil Coordenador feitos pelo app Android.",
+    "vazio": "Nenhuma solicitação pendente.",
+    "erroCarregar": "Erro ao carregar as solicitações.",
+    "erroDecidir": "Não foi possível registrar a decisão.",
+    "solicitadaEm": "Solicitada em {quando}",
+    "cancelar": "Cancelar",
+    "aprovar": {
+      "botao": "Aprovar",
+      "titulo": "Aprovar solicitação?",
+      "descricao": "{nome} passa a ter perfil Coordenador.",
+      "confirmar": "Aprovar",
+      "promovido": "{nome} agora é Coordenador.",
+      "jaCoordenador": "Solicitação aprovada. {nome} já era Coordenador.",
+      "semConta": "Solicitação aprovada. {nome} ainda não tem conta: cadastre-o em Membros como Coordenador."
+    },
+    "rejeitar": {
+      "botao": "Rejeitar",
+      "titulo": "Rejeitar solicitação?",
+      "descricao": "O perfil de {nome} não muda. O motivo fica registrado.",
+      "confirmar": "Rejeitar",
+      "motivo": "Motivo da rejeição",
+      "motivoPlaceholder": "Ex.: não faz parte da equipe do laboratório.",
+      "motivoObrigatorio": "Informe o motivo da rejeição.",
+      "rejeitada": "Solicitação rejeitada."
+    }
+  },
+  "documentos": {
+    "titulo": "POPs e guias",
+    "descricao": "Procedimentos operacionais e manuais do laboratório.",
+    "erroCarregar": "Não foi possível carregar os documentos.",
+    "pasta": {
+      "titulo": "Pasta de documentos",
+      "configurar": "Configurar pasta",
+      "vazia": "A pasta de documentos ainda não foi configurada.",
+      "vaziaCoordenador": "Use “Configurar pasta” para informar o link do Google Drive.",
+      "vaziaAluno": "Peça ao Coordenador para configurá-la.",
+      "abrir": "Abrir no Google Drive",
+      "atualizado": "Atualizado em {quando}",
+      "atualizadoPor": "Atualizado em {quando} por {quem}"
+    },
+    "pops": {
+      "titulo": "POPs dos equipamentos",
+      "vazio": "Nenhum equipamento tem POP cadastrado.",
+      "abreEmNovaAba": "(abre em nova aba)"
+    },
+    "form": {
+      "titulo": "Configurar pasta de documentos",
+      "descricao": "O link vale para todos os membros, na web e no app Android.",
+      "link": "Link da pasta no Google Drive",
+      "instrucoes": "Instruções (opcional)",
+      "instrucoesPlaceholder": "Ex.: peça acesso ao Coordenador se a pasta não abrir.",
+      "salvar": "Salvar",
+      "cancelar": "Cancelar",
+      "salvo": "Pasta de documentos salva.",
+      "erros": {
+        "linkInvalido": "O link precisa começar com http:// ou https://.",
+        "salvar": "Não foi possível salvar a pasta de documentos."
+      }
     }
   },
   "membros": {

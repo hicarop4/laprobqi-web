@@ -38,6 +38,7 @@ propósito.
 | 7 | `reservas` | criação validada; dono altera/cancela só com 2 h de antecedência e finaliza depois do início | 3 | a regra de 2 h fica só na tela, e dá para burlá-la pelo SDK |
 | 8 | `registros_uso` | criação exige reserva do próprio usuário | 3 | qualquer um poderia criar registro apontando para reserva alheia |
 | 9 | `usuarios` e `convites_cancelados` | Coordenador apaga o perfil de quem ainda não entrou; coleção nova guarda a conta do convite cancelado | 1 | cancelar o cadastro na tela Membros dá "sem permissão" |
+| 10 | `configuracoes/documentos` | só o Coordenador grava o link da pasta | 6 | qualquer membro troca o link da pasta pelo SDK ou pelo Android |
 
 ## 1. `usuarios` — o Coordenador lê todos os perfis
 
@@ -234,3 +235,22 @@ registro. Só o Coordenador lê e escreve a coleção.
 não encontrados", então o cancelamento vale nas duas plataformas. A limitação:
 o primeiro acesso só é registrado pela web, e quem foi convidado mas entrou só
 pelo app continua com o botão de cancelar disponível.
+
+## 10. `configuracoes/documentos` — só o Coordenador configura a pasta
+
+```diff
+  match /configuracoes/documentos {
+    allow read: if request.auth != null;
+-   allow write: if request.auth != null;
++   allow write: if isCoordinator();
+  }
+```
+
+RF-16 diz que o Coordenador configura o link da pasta de documentos. Na
+produção, qualquer membro autenticado grava esse documento, e o link vira
+`href` para todos — um Aluno poderia apontá-lo para qualquer site.
+
+**Efeitos no Android.** A tela `ConfigurarDocumentosActivity` aparece para
+qualquer membro logado. Com a regra nova, o Coordenador segue salvando
+normalmente, e o Aluno recebe "Erro ao salvar". Esconder o botão para o Aluno
+exige mudar o app.

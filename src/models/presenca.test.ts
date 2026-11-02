@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   StatusPresenca,
+  duracaoMinutos,
+  estatisticasPresencas,
+  linhasRelatorio,
+  membrosDasPresencas,
   momentoEntrada,
   momentoSaida,
   ordenarPorEntradaDesc,
@@ -48,6 +52,44 @@ describe("ordenarPorEntradaDesc", () => {
       "base",
       "antiga",
       "sem-data",
+    ]);
+  });
+});
+
+describe("estatisticasPresencas (RF-14)", () => {
+  it("conta visitas e membros únicos", () => {
+    const outra = { ...base, usuarioId: "u2" };
+    expect(estatisticasPresencas([base, base, outra])).toEqual({ totalVisitas: 3, membrosUnicos: 2 });
+    expect(estatisticasPresencas([])).toEqual({ totalVisitas: 0, membrosUnicos: 0 });
+  });
+});
+
+describe("duracaoMinutos", () => {
+  it("calcula a permanência, inclusive com saída em outro dia", () => {
+    expect(duracaoMinutos(base)).toBe(210);
+    expect(duracaoMinutos({ ...base, dataSaida: "2026-10-11", horaSaida: "08:30" })).toBe(1440);
+  });
+
+  it("fica indefinida sem check-out ou com saída antes da entrada", () => {
+    expect(duracaoMinutos({ ...base, dataSaida: "", horaSaida: "" })).toBeUndefined();
+    expect(duracaoMinutos({ ...base, horaSaida: "07:00" })).toBeUndefined();
+  });
+});
+
+describe("membrosDasPresencas", () => {
+  it("lista cada membro uma vez, em ordem de nome", () => {
+    const bruno = { ...base, usuarioId: "u2", usuarioNome: "Bruno" };
+    expect(membrosDasPresencas([bruno, base, bruno])).toEqual([
+      { usuarioId: "u1", nome: "Ana" },
+      { usuarioId: "u2", nome: "Bruno" },
+    ]);
+  });
+});
+
+describe("linhasRelatorio", () => {
+  it("segue as colunas do CSV do Android, com saída e duração", () => {
+    expect(linhasRelatorio([base])).toEqual([
+      ["2026-10-10", "08:30", "2026-10-10", "12:00", 210, "Ana", "ana@ufv.br", "SAIU"],
     ]);
   });
 });

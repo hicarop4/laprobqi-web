@@ -17,6 +17,13 @@ export interface UsuarioRepository {
    */
   criarPerfil(usuario: Usuario, criadoPorId: string): Promise<void>;
 
+  /**
+   * Perfil com este e-mail, ou `null`. Procura também a grafia em minúsculas,
+   * porque o Android grava o e-mail como foi digitado. Leitura exclusiva do
+   * Coordenador.
+   */
+  buscarPorEmail(email: string): Promise<Usuario | null>;
+
   /** Todos os membros, a cada alteração (RNF-06). Leitura exclusiva do Coordenador. */
   escutarUsuarios(aoReceber: AoReceber<Usuario[]>, aoFalhar: AoFalhar): CancelarEscuta;
 

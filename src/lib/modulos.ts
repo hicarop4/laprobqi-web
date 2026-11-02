@@ -79,7 +79,7 @@ export const MODULOS: Modulo[] = [
     chave: "pops",
     href: "/documentos",
     icone: FileText,
-    disponivel: false,
+    disponivel: true,
   },
   {
     // Placeholder também no Android, e sem RF no TCC: fica "Em breve" de
@@ -103,14 +103,14 @@ export const MODULOS: Modulo[] = [
     href: "/aprovacoes",
     icone: UserCheck,
     soCoordenador: true,
-    disponivel: false,
+    disponivel: true,
   },
   {
     chave: "relatorio",
     href: "/relatorio",
     icone: BarChart3,
     soCoordenador: true,
-    disponivel: false,
+    disponivel: true,
   },
 ];
 

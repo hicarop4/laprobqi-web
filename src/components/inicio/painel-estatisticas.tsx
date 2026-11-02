@@ -5,8 +5,10 @@ import { BarChart3, CalendarDays, Clock, FlaskConical, type LucideIcon } from "l
 
 import { equipamentoService } from "@/services/equipamento.service";
 import { reservaService } from "@/services/reserva.service";
+import { produtoService } from "@/services/produto.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { statusExibido } from "@/models/equipamento";
+import { abaixoDoMinimo, validadeProxima } from "@/models/produto";
 import { cn } from "@/lib/utils";
 
 interface Estatistica {
@@ -22,9 +24,9 @@ interface Estatistica {
 /**
  * Faixa de estatísticas do painel inicial, conforme o protótipo.
  *
- * Só o número de equipamentos é calculado a partir de dados reais — é o único
- * módulo implementado. Os demais aparecem como "—" e dizem qual módulo falta,
- * em vez de exibir valores fictícios: um painel que inventa números não serve
+ * Equipamentos e estoque são calculados a partir de dados reais. Os demais
+ * aparecem como "—" e dizem qual módulo falta, em vez de exibir valores
+ * fictícios: um painel que inventa números não serve
  * nem para o laboratório nem para a avaliação de usabilidade do TCC.
  *
  * O contador acompanha o banco em tempo real (RNF-06): quando alguém reserva
@@ -34,6 +36,7 @@ export function PainelEstatisticas() {
   const t = useTranslations("inicio.estatisticas");
   const { dados: equipamentos, erro } = useTempoReal(equipamentoService.escutar, []);
   const { dados: reservas } = useTempoReal(reservaService.escutarAtivas, []);
+  const { dados: produtos, erro: erroProdutos } = useTempoReal(produtoService.escutar, []);
 
   // Mesmo cálculo da tela de equipamentos: o status gravado não muda a cada
   // reserva (ver `statusExibido`).
@@ -58,9 +61,11 @@ export function PainelEstatisticas() {
     },
     {
       rotulo: t("estoqueBaixo"),
-      valor: null,
-      nota: t("aguardaEstoque"),
-      notaClasse: "text-tinta-fraca",
+      valor: erroProdutos ? null : (produtos?.filter(abaixoDoMinimo).length ?? null),
+      nota: erroProdutos
+        ? t("falhaCarregar")
+        : t("vencendo", { n: produtos?.filter((p) => validadeProxima(p)).length ?? 0 }),
+      notaClasse: erroProdutos ? "text-negativo" : "text-tinta-suave",
       icone: FlaskConical,
       destaque: true,
     },

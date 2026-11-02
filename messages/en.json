@@ -137,9 +137,9 @@
       "reservados": "{n, plural, =0 {none booked} one {# booked} other {# booked}}",
       "falhaCarregar": "failed to load",
       "estoqueBaixo": "Low stock",
-      "aguardaEstoque": "awaits the inventory module",
       "cadastrosPendentes": "Pending sign-ups",
-      "aguardaAprovacoes": "awaits the approvals module"
+      "aguardaAprovacoes": "awaits the approvals module",
+      "vencendo": "{n, plural, =0 {none expiring in 30 days} one {# expiring in 30 days} other {# expiring in 30 days}}"
     }
   },
   "configuracoes": {
@@ -250,6 +250,138 @@
       "manter": "Keep",
       "excluido": "Equipment deleted.",
       "erroAcao": "The action could not be completed. Please try again."
+    }
+  },
+  "estoque": {
+    "titulo": "Reagent inventory",
+    "descricao": "Browse the inventory, record entries and exits, and follow the alerts.",
+    "abas": {
+      "rotulo": "Inventory views",
+      "inventario": "Inventory",
+      "alertas": "Alerts"
+    },
+    "novo": "New product",
+    "exportar": "Export CSV",
+    "exportado": "Inventory exported.",
+    "exportarVazio": "There are no products to export.",
+    "buscar": "Search by name",
+    "buscarRotulo": "Search product by name",
+    "vazio": "No products yet.",
+    "vazioBusca": "No product found for “{termo}”.",
+    "vazioFiltro": "No products in this category.",
+    "erroCarregar": "Failed to load the inventory.",
+    "filtroCategoria": "Filter by category",
+    "todas": "All",
+    "categorias": {
+      "COM": "Controlled reagents",
+      "PAA": "Proteins and amino acids",
+      "RGF": "Fridge/freezer reagents",
+      "COR": "Dyes",
+      "SAIS": "Salts",
+      "ENZ": "Enzymes",
+      "MDC": "Culture media",
+      "ACU": "Sugars",
+      "FFT": "Phosphates",
+      "BASE": "Bases",
+      "IND": "Unclassified"
+    },
+    "unidades": {
+      "mg": "mg (milligram)",
+      "g": "g (gram)",
+      "kg": "kg (kilogram)",
+      "mL": "mL (millilitre)",
+      "L": "L (litre)",
+      "un": "un (unit)"
+    },
+    "unidadeForaPadrao": "Unit “{unidade}” is not in the standard list. Edit the product to pick one.",
+    "semValidade": "No expiry date",
+    "validade": "Expires: {data}",
+    "minimo": "Minimum: {quantidade}",
+    "selos": {
+      "abaixoMinimo": "Below minimum",
+      "vencido": "Expired",
+      "venceEm": "{dias, plural, =0 {Expires today} one {Expires tomorrow} other {Expires in # days}}"
+    },
+    "acoes": {
+      "entrada": "Entry",
+      "saida": "Exit",
+      "editar": "Edit",
+      "excluir": "Delete {nome}"
+    },
+    "alertas": {
+      "periodo": "Expiring in the next",
+      "dias": "{n} days",
+      "qualquer": "Any date",
+      "validadeTitulo": "Expiry",
+      "validadeVazio": "No product expires in this period.",
+      "minimoTitulo": "Below minimum stock",
+      "minimoVazio": "No product below its minimum."
+    },
+    "movimentacao": {
+      "tituloEntrada": "Record entry",
+      "tituloSaida": "Record exit",
+      "descricao": "{nome}. In stock: {quantidade}.",
+      "quantidade": "Quantity",
+      "placeholder": "E.g. 10.5",
+      "cancelar": "Cancel",
+      "sucesso": "New total for {nome}: {quantidade}.",
+      "erros": {
+        "invalida": "Enter a quantity greater than zero.",
+        "insuficiente": "The exit is larger than the stock: there is {quantidade}.",
+        "naoEncontrado": "This product was deleted.",
+        "salvar": "Could not record the movement."
+      }
+    },
+    "form": {
+      "tituloNovo": "New product",
+      "tituloEditar": "Edit product",
+      "descricaoDialogo": "The unit applies to every entry and exit. After registration, the quantity only changes through them.",
+      "nome": "Name",
+      "nomePlaceholder": "E.g. Bacteriological agar",
+      "categoria": "Category",
+      "quantidade": "Initial quantity",
+      "unidade": "Unit of measure",
+      "unidadeEscolha": "Choose…",
+      "validade": "Expiry date (optional)",
+      "minimo": "Minimum stock (optional)",
+      "minimoAjuda": "Below it, the product shows up in the alerts.",
+      "observacoes": "Notes",
+      "observacoesPlaceholder": "Storage, supplier, handling…",
+      "salvar": "Save",
+      "cancelar": "Cancel",
+      "salvo": "Product saved.",
+      "erros": {
+        "nomeVazio": "Enter the product name.",
+        "categoriaInvalida": "Choose the category.",
+        "unidadeInvalida": "Choose the unit of measure.",
+        "quantidadeInvalida": "Enter the initial quantity (zero or more).",
+        "minimoInvalido": "The minimum stock must be a number, zero or more.",
+        "validadeInvalida": "Invalid expiry date.",
+        "salvar": "Could not save the product."
+      }
+    },
+    "excluir": {
+      "titulo": "Delete product?",
+      "descricao": "“{nome}” will leave everyone's inventory. This cannot be undone.",
+      "confirmar": "Delete",
+      "cancelar": "Cancel",
+      "excluido": "Product deleted.",
+      "erro": "Could not delete the product."
+    },
+    "csv": {
+      "arquivo": "product_inventory",
+      "cabecalho": [
+        "Name",
+        "Category",
+        "Type",
+        "Quantity",
+        "Unit",
+        "Expiry",
+        "Notes",
+        "Code",
+        "Colour",
+        "Minimum stock"
+      ]
     }
   },
   "membros": {

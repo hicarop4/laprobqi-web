@@ -137,9 +137,9 @@
       "reservados": "{n, plural, =0 {nenhum reservado} one {# reservado} other {# reservados}}",
       "falhaCarregar": "falha ao carregar",
       "estoqueBaixo": "Estoque baixo",
-      "aguardaEstoque": "aguarda o módulo de estoque",
       "cadastrosPendentes": "Cadastros pend.",
-      "aguardaAprovacoes": "aguarda o módulo de aprovações"
+      "aguardaAprovacoes": "aguarda o módulo de aprovações",
+      "vencendo": "{n, plural, =0 {nenhum vencendo em 30 dias} one {# vencendo em 30 dias} other {# vencendo em 30 dias}}"
     }
   },
   "configuracoes": {
@@ -250,6 +250,138 @@
       "manter": "Manter",
       "excluido": "Equipamento excluído.",
       "erroAcao": "Não foi possível concluir a ação. Tente novamente."
+    }
+  },
+  "estoque": {
+    "titulo": "Estoque de reagentes",
+    "descricao": "Consulte o inventário, registre entradas e saídas e acompanhe os alertas.",
+    "abas": {
+      "rotulo": "Visões do estoque",
+      "inventario": "Inventário",
+      "alertas": "Alertas"
+    },
+    "novo": "Novo produto",
+    "exportar": "Exportar CSV",
+    "exportado": "Inventário exportado.",
+    "exportarVazio": "Não há produtos para exportar.",
+    "buscar": "Buscar por nome",
+    "buscarRotulo": "Buscar produto por nome",
+    "vazio": "Nenhum produto cadastrado.",
+    "vazioBusca": "Nenhum produto encontrado para “{termo}”.",
+    "vazioFiltro": "Nenhum produto nesta categoria.",
+    "erroCarregar": "Erro ao carregar o estoque.",
+    "filtroCategoria": "Filtrar por categoria",
+    "todas": "Todas",
+    "categorias": {
+      "COM": "Reagentes controlados",
+      "PAA": "Proteínas e aminoácidos",
+      "RGF": "Reagentes de geladeira/freezer",
+      "COR": "Corantes",
+      "SAIS": "Sais",
+      "ENZ": "Enzimas",
+      "MDC": "Meios de cultura",
+      "ACU": "Açúcares",
+      "FFT": "Fosfatos",
+      "BASE": "Bases",
+      "IND": "Não classificados"
+    },
+    "unidades": {
+      "mg": "mg (miligrama)",
+      "g": "g (grama)",
+      "kg": "kg (quilograma)",
+      "mL": "mL (mililitro)",
+      "L": "L (litro)",
+      "un": "un (unidade)"
+    },
+    "unidadeForaPadrao": "Unidade “{unidade}” fora da lista padronizada. Edite o produto para escolher uma.",
+    "semValidade": "Sem validade",
+    "validade": "Validade: {data}",
+    "minimo": "Mínimo: {quantidade}",
+    "selos": {
+      "abaixoMinimo": "Abaixo do mínimo",
+      "vencido": "Vencido",
+      "venceEm": "{dias, plural, =0 {Vence hoje} one {Vence amanhã} other {Vence em # dias}}"
+    },
+    "acoes": {
+      "entrada": "Entrada",
+      "saida": "Saída",
+      "editar": "Editar",
+      "excluir": "Excluir {nome}"
+    },
+    "alertas": {
+      "periodo": "Validade nos próximos",
+      "dias": "{n} dias",
+      "qualquer": "Qualquer data",
+      "validadeTitulo": "Validade",
+      "validadeVazio": "Nenhum produto vence no período.",
+      "minimoTitulo": "Estoque abaixo do mínimo",
+      "minimoVazio": "Nenhum produto abaixo do mínimo."
+    },
+    "movimentacao": {
+      "tituloEntrada": "Registrar entrada",
+      "tituloSaida": "Registrar saída",
+      "descricao": "{nome}. Em estoque: {quantidade}.",
+      "quantidade": "Quantidade",
+      "placeholder": "Ex.: 10,5",
+      "cancelar": "Cancelar",
+      "sucesso": "Novo total de {nome}: {quantidade}.",
+      "erros": {
+        "invalida": "Informe uma quantidade maior que zero.",
+        "insuficiente": "A saída é maior que o estoque: há {quantidade}.",
+        "naoEncontrado": "Este produto foi excluído.",
+        "salvar": "Não foi possível registrar a movimentação."
+      }
+    },
+    "form": {
+      "tituloNovo": "Novo produto",
+      "tituloEditar": "Editar produto",
+      "descricaoDialogo": "A unidade vale para todas as entradas e saídas. Depois do cadastro, a quantidade só muda por elas.",
+      "nome": "Nome",
+      "nomePlaceholder": "Ex.: Ágar bacteriológico",
+      "categoria": "Categoria",
+      "quantidade": "Quantidade inicial",
+      "unidade": "Unidade de medida",
+      "unidadeEscolha": "Escolha…",
+      "validade": "Validade (opcional)",
+      "minimo": "Estoque mínimo (opcional)",
+      "minimoAjuda": "Abaixo dele, o produto aparece nos alertas.",
+      "observacoes": "Observações",
+      "observacoesPlaceholder": "Armazenamento, fornecedor, cuidados…",
+      "salvar": "Salvar",
+      "cancelar": "Cancelar",
+      "salvo": "Produto salvo.",
+      "erros": {
+        "nomeVazio": "Informe o nome do produto.",
+        "categoriaInvalida": "Escolha a categoria.",
+        "unidadeInvalida": "Escolha a unidade de medida.",
+        "quantidadeInvalida": "Informe a quantidade inicial (zero ou mais).",
+        "minimoInvalido": "O estoque mínimo deve ser um número, zero ou mais.",
+        "validadeInvalida": "Data de validade inválida.",
+        "salvar": "Não foi possível salvar o produto."
+      }
+    },
+    "excluir": {
+      "titulo": "Excluir produto?",
+      "descricao": "“{nome}” sai do inventário de todos os membros. Isso não pode ser desfeito.",
+      "confirmar": "Excluir",
+      "cancelar": "Cancelar",
+      "excluido": "Produto excluído.",
+      "erro": "Não foi possível excluir o produto."
+    },
+    "csv": {
+      "arquivo": "inventario_produtos",
+      "cabecalho": [
+        "Nome",
+        "Categoria",
+        "Tipo",
+        "Quantidade",
+        "Unidade",
+        "Validade",
+        "Observações",
+        "Código",
+        "Cor",
+        "Estoque mínimo"
+      ]
     }
   },
   "membros": {

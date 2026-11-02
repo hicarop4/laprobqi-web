@@ -1,9 +1,10 @@
+import type { ConfiguracaoDocumentos } from "@/models/documentos";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
  * CAMADA DE ACESSO A DADOS — contrato das configurações do laboratório
- * (coleção `configuracoes`, um documento por assunto). Por ora cobre o
- * checklist de limpeza; a pasta de documentos (RF-16) entra na Fase 6.
+ * (coleção `configuracoes`, um documento por assunto): o checklist de
+ * limpeza e a pasta de documentos (RF-16).
  */
 export interface ConfiguracaoRepository {
   /**
@@ -17,4 +18,13 @@ export interface ConfiguracaoRepository {
 
   /** Substitui a lista inteira. Escrita exclusiva do Coordenador. */
   salvarChecklist(itens: string[], atualizadoPorId: string): Promise<void>;
+
+  /** Pasta de documentos, a cada alteração; `null` enquanto não foi configurada. */
+  escutarDocumentos(
+    aoReceber: AoReceber<ConfiguracaoDocumentos | null>,
+    aoFalhar: AoFalhar,
+  ): CancelarEscuta;
+
+  /** Substitui a configuração da pasta. Escrita exclusiva do Coordenador. */
+  salvarDocumentos(configuracao: ConfiguracaoDocumentos): Promise<void>;
 }

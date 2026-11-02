@@ -27,6 +27,8 @@ function montar(gravado: string[] | null) {
     salvarChecklist: async (itens) => {
       salvos.push(itens);
     },
+    escutarDocumentos: () => () => {},
+    salvarDocumentos: async () => {},
   };
   const registrados: NovoEnvioChecklist[] = [];
   const periodos: { de: Date; ate: Date }[] = [];

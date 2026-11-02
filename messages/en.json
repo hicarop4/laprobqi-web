@@ -132,14 +132,14 @@
     "modulos": "Modules",
     "estatisticas": {
       "presentes": "Present now",
-      "aguardaPresenca": "from the Android app, coming soon",
       "equipEmUso": "Equipment in use",
       "reservados": "{n, plural, =0 {none booked} one {# booked} other {# booked}}",
       "falhaCarregar": "failed to load",
       "estoqueBaixo": "Low stock",
       "cadastrosPendentes": "Pending sign-ups",
-      "aguardaAprovacoes": "awaits the approvals module",
-      "vencendo": "{n, plural, =0 {none expiring in 30 days} one {# expiring in 30 days} other {# expiring in 30 days}}"
+      "vencendo": "{n, plural, =0 {none expiring in 30 days} one {# expiring in 30 days} other {# expiring in 30 days}}",
+      "presentesHoje": "{n, plural, =0 {no entries today} one {# entry today} other {# entries today}}",
+      "pendentes": "Coordinator role requests"
     }
   },
   "configuracoes": {
@@ -382,6 +382,101 @@
         "Colour",
         "Minimum stock"
       ]
+    }
+  },
+  "relatorio": {
+    "titulo": "Attendance report",
+    "descricao": "Check-ins and check-outs made in the Android app, by period and by member.",
+    "de": "From",
+    "ate": "To",
+    "membro": "Member",
+    "todos": "All members",
+    "exportar": "Export CSV",
+    "exportado": "Report exported.",
+    "exportarVazio": "There is no attendance to export.",
+    "totalVisitas": "Total visits",
+    "membrosUnicos": "Unique members",
+    "vazio": "No attendance recorded in this period.",
+    "erroCarregar": "Failed to load attendance.",
+    "periodoInvalido": "Choose a period of up to {maximo} days, ending after it starts.",
+    "horario": "{entrada} – {saida}",
+    "presente": "In the lab",
+    "duracao": "{horas} h {minutos} min",
+    "duracaoMinutos": "{minutos} min",
+    "csv": {
+      "arquivo": "attendance_report",
+      "cabecalho": [
+        "Entry date",
+        "Entry time",
+        "Exit date",
+        "Exit time",
+        "Duration (min)",
+        "Name",
+        "E-mail",
+        "Status"
+      ]
+    }
+  },
+  "aprovacoes": {
+    "titulo": "Approve requests",
+    "descricao": "Coordinator role requests made in the Android app.",
+    "vazio": "No pending requests.",
+    "erroCarregar": "Failed to load the requests.",
+    "erroDecidir": "Could not record the decision.",
+    "solicitadaEm": "Requested on {quando}",
+    "cancelar": "Cancel",
+    "aprovar": {
+      "botao": "Approve",
+      "titulo": "Approve request?",
+      "descricao": "{nome} will have the Coordinator role.",
+      "confirmar": "Approve",
+      "promovido": "{nome} is now a Coordinator.",
+      "jaCoordenador": "Request approved. {nome} was already a Coordinator.",
+      "semConta": "Request approved. {nome} has no account yet: add them in Members as a Coordinator."
+    },
+    "rejeitar": {
+      "botao": "Reject",
+      "titulo": "Reject request?",
+      "descricao": "{nome}'s role does not change. The reason is recorded.",
+      "confirmar": "Reject",
+      "motivo": "Reason for rejection",
+      "motivoPlaceholder": "E.g. not part of the lab team.",
+      "motivoObrigatorio": "Enter the reason for rejection.",
+      "rejeitada": "Request rejected."
+    }
+  },
+  "documentos": {
+    "titulo": "SOPs and guides",
+    "descricao": "The lab's standard operating procedures and manuals.",
+    "erroCarregar": "Could not load the documents.",
+    "pasta": {
+      "titulo": "Documents folder",
+      "configurar": "Set up folder",
+      "vazia": "The documents folder has not been set up yet.",
+      "vaziaCoordenador": "Use “Set up folder” to enter the Google Drive link.",
+      "vaziaAluno": "Ask the Coordinator to set it up.",
+      "abrir": "Open in Google Drive",
+      "atualizado": "Updated on {quando}",
+      "atualizadoPor": "Updated on {quando} by {quem}"
+    },
+    "pops": {
+      "titulo": "Equipment SOPs",
+      "vazio": "No equipment has an SOP yet.",
+      "abreEmNovaAba": "(opens in a new tab)"
+    },
+    "form": {
+      "titulo": "Set up documents folder",
+      "descricao": "The link applies to every member, on the web and in the Android app.",
+      "link": "Google Drive folder link",
+      "instrucoes": "Instructions (optional)",
+      "instrucoesPlaceholder": "E.g. ask the Coordinator for access if the folder does not open.",
+      "salvar": "Save",
+      "cancelar": "Cancel",
+      "salvo": "Documents folder saved.",
+      "erros": {
+        "linkInvalido": "The link must start with http:// or https://.",
+        "salvar": "Could not save the documents folder."
+      }
     }
   },
   "membros": {

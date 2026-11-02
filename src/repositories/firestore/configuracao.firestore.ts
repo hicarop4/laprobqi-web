@@ -11,11 +11,13 @@ import { FirebaseError } from "firebase/app";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
+import type { ConfiguracaoDocumentos } from "@/models/documentos";
 import type { ConfiguracaoRepository } from "@/repositories/configuracao.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /** ID fixo do documento, no mesmo padrão de `configuracoes/documentos`. */
 const DOC_CHECKLIST = "checklist";
+const DOC_DOCUMENTOS = "documentos";
 
 /**
  * Leitura recusada pelas regras conta como "documento inexistente". Enquanto a
@@ -71,5 +73,39 @@ export class ConfiguracaoRepositoryFirestore implements ConfiguracaoRepository {
       atualizadoEm: serverTimestamp(),
       atualizadoPorId,
     });
+  }
+
+  private get refDocumentos() {
+    if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
+    return doc(this.firestore, COLECOES.CONFIGURACOES, DOC_DOCUMENTOS);
+  }
+
+  escutarDocumentos(
+    aoReceber: AoReceber<ConfiguracaoDocumentos | null>,
+    aoFalhar: AoFalhar,
+  ): CancelarEscuta {
+    const texto = (valor: unknown) => (typeof valor === "string" ? valor : "");
+    return onSnapshot(
+      this.refDocumentos,
+      (snap) => {
+        const dados = snap.data();
+        aoReceber(
+          dados
+            ? {
+                urlPastaGoogleDrive: texto(dados["urlPastaGoogleDrive"]),
+                instrucoes: texto(dados["instrucoes"]),
+                ultimaAtualizacao: texto(dados["ultimaAtualizacao"]),
+                atualizadoPor: texto(dados["atualizadoPor"]),
+              }
+            : null,
+        );
+      },
+      aoFalhar,
+    );
+  }
+
+  async salvarDocumentos(configuracao: ConfiguracaoDocumentos): Promise<void> {
+    // Strings, como o Android grava: ele lê `ultimaAtualizacao` para exibir.
+    await setDoc(this.refDocumentos, { ...configuracao });
   }
 }

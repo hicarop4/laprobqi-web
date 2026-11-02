@@ -3,10 +3,14 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
+  limit,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
   type DocumentData,
   type Firestore,
@@ -96,6 +100,13 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
     // `id`, `nome`, `email` e `nivelAcesso` são os campos que o Android lê;
     // `status`, `dataCriacao` e `criadoPorId` são aditivos da versão web.
     await setDoc(doc(this.colecao, usuario.id), this.dadosPerfil(usuario, criadoPorId));
+  }
+
+  async buscarPorEmail(email: string): Promise<Usuario | null> {
+    const grafias = [...new Set([email.trim(), email.trim().toLowerCase()])];
+    const snap = await getDocs(query(this.colecao, where("email", "in", grafias), limit(1)));
+    const achado = snap.docs[0];
+    return achado ? this.mapear(achado.id, achado.data()) : null;
   }
 
   escutarUsuarios(aoReceber: AoReceber<Usuario[]>, aoFalhar: AoFalhar): CancelarEscuta {

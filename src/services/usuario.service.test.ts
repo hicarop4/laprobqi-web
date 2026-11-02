@@ -25,6 +25,7 @@ function montar({
 
   const usuarios: UsuarioRepository = {
     obterUsuario: async () => null,
+    buscarPorEmail: async () => null,
     criarPerfil: async (u) => {
       if (perfilFalha) throw new Error("permission-denied");
       perfis.push(u);

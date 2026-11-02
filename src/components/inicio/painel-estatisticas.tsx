@@ -6,9 +6,13 @@ import { BarChart3, CalendarDays, Clock, FlaskConical, type LucideIcon } from "l
 import { equipamentoService } from "@/services/equipamento.service";
 import { reservaService } from "@/services/reserva.service";
 import { produtoService } from "@/services/produto.service";
+import { presencaService } from "@/services/presenca.service";
+import { solicitacaoService } from "@/services/solicitacao.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { statusExibido } from "@/models/equipamento";
 import { abaixoDoMinimo, validadeProxima } from "@/models/produto";
+import { StatusPresenca, type PresencaLab } from "@/models/presenca";
+import { dataNoLaboratorio } from "@/models/fuso-laboratorio";
 import { cn } from "@/lib/utils";
 
 interface Estatistica {
@@ -24,10 +28,10 @@ interface Estatistica {
 /**
  * Faixa de estatísticas do painel inicial, conforme o protótipo.
  *
- * Equipamentos e estoque são calculados a partir de dados reais. Os demais
- * aparecem como "—" e dizem qual módulo falta, em vez de exibir valores
- * fictícios: um painel que inventa números não serve
- * nem para o laboratório nem para a avaliação de usabilidade do TCC.
+ * Todos os números vêm de dados reais. "Presentes agora" conta quem fez
+ * check-in hoje pelo app Android e ainda não saiu; enquanto um número não
+ * carrega, ou se a leitura falhar, o card mostra "—" em vez de um valor
+ * inventado.
  *
  * O contador acompanha o banco em tempo real (RNF-06): quando alguém reserva
  * ou libera um equipamento, o número muda sem recarregar.
@@ -37,6 +41,15 @@ export function PainelEstatisticas() {
   const { dados: equipamentos, erro } = useTempoReal(equipamentoService.escutar, []);
   const { dados: reservas } = useTempoReal(reservaService.escutarAtivas, []);
   const { dados: produtos, erro: erroProdutos } = useTempoReal(produtoService.escutar, []);
+  const hoje = dataNoLaboratorio(new Date());
+  const { dados: presencasHoje, erro: erroPresencas } = useTempoReal<PresencaLab[]>(
+    (aoReceber, aoFalhar) => presencaService.escutarPeriodo(hoje, hoje, aoReceber, aoFalhar),
+    [hoje],
+  );
+  const { dados: pendentes, erro: erroPendentes } = useTempoReal(
+    solicitacaoService.escutarPendentes,
+    [],
+  );
 
   // Mesmo cálculo da tela de equipamentos: o status gravado não muda a cada
   // reserva (ver `statusExibido`).
@@ -47,9 +60,13 @@ export function PainelEstatisticas() {
   const estatisticas: Estatistica[] = [
     {
       rotulo: t("presentes"),
-      valor: null,
-      nota: t("aguardaPresenca"),
-      notaClasse: "text-tinta-fraca",
+      valor: erroPresencas
+        ? null
+        : (presencasHoje?.filter((p) => p.status === StatusPresenca.PRESENTE).length ?? null),
+      nota: erroPresencas
+        ? t("falhaCarregar")
+        : t("presentesHoje", { n: presencasHoje?.length ?? 0 }),
+      notaClasse: erroPresencas ? "text-negativo" : "text-tinta-suave",
       icone: Clock,
     },
     {
@@ -71,9 +88,9 @@ export function PainelEstatisticas() {
     },
     {
       rotulo: t("cadastrosPendentes"),
-      valor: null,
-      nota: t("aguardaAprovacoes"),
-      notaClasse: "text-tinta-fraca",
+      valor: erroPendentes ? null : (pendentes?.length ?? null),
+      nota: erroPendentes ? t("falhaCarregar") : t("pendentes"),
+      notaClasse: erroPendentes ? "text-negativo" : "text-tinta-suave",
       icone: BarChart3,
       destaque: true,
     },

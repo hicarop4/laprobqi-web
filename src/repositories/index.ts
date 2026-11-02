@@ -5,6 +5,7 @@ import { EnvioChecklistRepositoryFirestore } from "./firestore/envio-checklist.f
 import { ReservaRepositoryFirestore } from "./firestore/reserva.firestore";
 import { LogReservaRepositoryFirestore } from "./firestore/log-reserva.firestore";
 import { UsoEquipamentoRepositoryFirestore } from "./firestore/uso-equipamento.firestore";
+import { ProdutoRepositoryFirestore } from "./firestore/produto.firestore";
 import { ContaRepositoryFirebaseAuth } from "./firebase-auth/conta.firebase-auth";
 import type { ContaRepository } from "./conta.repository";
 import type { ReservaRepository } from "./reserva.repository";
@@ -14,6 +15,7 @@ import type { ConfiguracaoRepository } from "./configuracao.repository";
 import type { EnvioChecklistRepository } from "./envio-checklist.repository";
 import type { EquipamentoRepository } from "./equipamento.repository";
 import type { UsuarioRepository } from "./usuario.repository";
+import type { ProdutoRepository } from "./produto.repository";
 
 /**
  * Provedor de repositórios (equivalente ao `RepositoryProvider` do app Android).
@@ -31,7 +33,7 @@ export const repositorios = {
   reservas: new ReservaRepositoryFirestore() as ReservaRepository,
   logsReservas: new LogReservaRepositoryFirestore() as LogReservaRepository,
   usos: new UsoEquipamentoRepositoryFirestore() as UsoEquipamentoRepository,
+  produtos: new ProdutoRepositoryFirestore() as ProdutoRepository,
   // Conforme cada módulo for implementado, registra-se aqui a sua implementação:
-  // produtos:  new ProdutoRepositoryFirestore(),
   // presencas: new PresencaLabRepositoryFirestore(),  (só leitura, RF-14)
 };

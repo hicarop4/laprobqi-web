@@ -61,7 +61,7 @@ export const MODULOS: Modulo[] = [
     chave: "estoque",
     href: "/estoque",
     icone: FlaskConical,
-    disponivel: false,
+    disponivel: true,
   },
   {
     chave: "reserva",

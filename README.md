@@ -63,7 +63,7 @@ depende apenas das interfaces de repositório — o que permite trocar o banco n
 futuro alterando somente a camada de acesso a dados (RNF-08).
 
 O domínio **Equipamentos** está implementado de ponta a ponta como referência.
-Cada novo domínio (reservas, estoque, presenças, projetos, documentos,
+Cada novo domínio (reservas, estoque, presenças, documentos,
 coordenador) adiciona seus arquivos nas respectivas camadas e registra a
 implementação do repositório em `repositories/index.ts`.
 

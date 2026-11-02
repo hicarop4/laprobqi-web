@@ -197,6 +197,7 @@ todas as outras. Ver seção 5.
 | `unidade`     | string           | texto livre no Android; a web grava só `mg`, `g`, `kg`, `mL`, `L` ou `un` (RF-11) |
 | `validade`    | **Timestamp** ou `null` | `null` quando não se aplica        |
 | `observacoes` | string           |                                           |
+| `quantidadeMinima` | number (opcional) | campo novo da web (RF-12); ausente = sem mínimo |
 
 > O campo `id` do `Produto` Java é `int` e serve só ao SQLite legado — **não vai
 > para o Firestore**.
@@ -386,7 +387,7 @@ novas. Esta seção é a diferença entre os dois.
 | 1 | `equipamentos.linkPop` | RF-10 | string (URL) | ✅ implementado no modelo e no seed |
 | 2 | `presencas_lab` com horários precisos | RF-04 | — | ❌ fora do escopo da web: o registro de presença fica no Android — ver abaixo |
 | 3 | Checklist de limpeza: `configuracoes/checklist` e coleção `checklists_limpeza` | Caso de uso *Registrar presença* | ver abaixo | ✅ tela própria com registro, desvinculada do check-out |
-| 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
+| 4 | `produtos.quantidadeMinima` | RF-12 | number | ✅ implementado — ver abaixo (o Android apaga ao movimentar) |
 | 5 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
 | 6 | `usuarios.idioma` | RF-17, RNF-10 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
 | 7 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
@@ -442,8 +443,19 @@ qualquer que seja o do computador — ver `src/models/presenca.ts`.
 ### 4. `produtos` — estoque mínimo
 
 RF-12 fala em "produtos com estoque **abaixo do mínimo**". O `Produto` do Android
-não tem esse campo; hoje o alerta é só por validade. Campo novo, numérico,
-por produto.
+não tem esse campo; hoje o alerta é só por validade. Campo novo,
+`quantidadeMinima` (number), por produto; ausente significa "sem mínimo".
+
+⚠️ **O Android apaga o campo ao movimentar o produto.** Ao registrar entrada
+ou saída, `ProdutoRepositoryFirestore.atualizarProduto` grava o documento
+inteiro com `set()` sem `merge`, e o mapa dele não tem `quantidadeMinima`.
+Depois de uma movimentação pelo celular, o produto fica sem mínimo até alguém
+editá-lo pela web. Não quebra nada, só some o alerta de estoque baixo
+daquele produto. Corrigir exige trocar o `set()` por `set(..., merge)` no app.
+
+A web, por sua vez, só muda a quantidade numa transação que lê o total do
+banco antes de gravar: duas saídas simultâneas não se sobrescrevem, e a saída
+maior que o disponível é recusada com o valor atual, não o da tela.
 
 ### 5. Reservas de múltiplos dias — já representável
 

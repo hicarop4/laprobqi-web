@@ -495,7 +495,7 @@
     "erroCarregar": "Não foi possível carregar os membros.",
     "voce": "você",
     "reenviar": "Reenviar acesso",
-    "reenviado": "E-mail de acesso enviado para {email}.",
+    "reenviado": "E-mail de acesso enviado para {email}. Se não chegar, peça para olhar o spam.",
     "falhaReenviar": "Não foi possível enviar o e-mail para {email}.",
     "cancelarCadastro": "Cancelar cadastro",
     "cancelarTitulo": "Cancelar o cadastro de {nome}?",
@@ -530,7 +530,7 @@
         "inesperado": "Não foi possível cadastrar o membro."
       }
     },
-    "sucesso": "Conta criada. {email} vai receber o e-mail para definir a senha.",
+    "sucesso": "Conta criada. {email} vai receber o e-mail para definir a senha. Se não chegar, peça para olhar o spam.",
     "sucessoSemEmail": "Conta criada, mas o e-mail não foi enviado. Use “Reenviar acesso”."
   },
   "checklist": {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import { logout } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
@@ -13,6 +13,7 @@ import { NavegacaoLateral } from "@/components/layout/navegacao-lateral";
 import { GuardaRota } from "@/components/layout/guarda-rota";
 import { Logo } from "@/components/layout/logo";
 import { ReconciliadorUso } from "@/components/layout/reconciliador-uso";
+import { BuscaGlobal } from "@/components/layout/busca-global";
 
 /**
  * Shell das rotas autenticadas: navegação lateral fixa e barra superior, como
@@ -80,15 +81,7 @@ export function ShellAplicacao({ children }: { children: React.ReactNode }) {
 
           <Logo tamanho={34} alt="LaProBqi" className="sm:hidden" />
 
-          <label className="hidden h-[42px] w-80 max-w-[42%] items-center gap-2.5 rounded-[11px] border border-contorno-forte bg-areia-superficie px-3.5 transition-colors focus-within:border-vinho sm:flex">
-            <Search aria-hidden className="h-[17px] w-[17px] shrink-0 text-tinta-tenue" />
-            <span className="sr-only">{t("buscar")}</span>
-            <input
-              type="search"
-              placeholder={t("buscarPlaceholder")}
-              className="w-full border-none bg-transparent text-[13.5px] text-tinta outline-none placeholder:text-tinta-suave"
-            />
-          </label>
+          <BuscaGlobal />
 
           <div className="flex-1" />
 
@@ -98,9 +91,12 @@ export function ShellAplicacao({ children }: { children: React.ReactNode }) {
               <div className="text-[13.5px] font-extrabold text-tinta">
                 {carregando ? tComum("carregando") : nome}
               </div>
-              <div className="text-[11px] font-bold text-ouro-escuro">
-                {tPerfil(ehCoordenador ? "COORDENADOR" : "ALUNO")}
-              </div>
+              {/* Sem o perfil carregado, não mostra "Aluno" para um Coordenador. */}
+              {!carregando && (
+                <div className="text-[11px] font-bold text-ouro-escuro">
+                  {tPerfil(ehCoordenador ? "COORDENADOR" : "ALUNO")}
+                </div>
+              )}
             </div>
           </div>
         </header>

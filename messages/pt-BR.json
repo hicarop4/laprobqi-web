@@ -75,7 +75,10 @@
     "abrirMenu": "Abrir menu",
     "fecharMenu": "Fechar menu",
     "buscar": "Buscar no sistema",
-    "buscarPlaceholder": "Buscar equipamentos, reagentes…"
+    "buscarPlaceholder": "Buscar equipamentos, reagentes…",
+    "buscaVazia": "Nada encontrado para “{termo}”.",
+    "buscaEquipamentos": "Equipamentos",
+    "buscaProdutos": "Reagentes"
   },
   "modulos": {
     "checklist": {
@@ -137,7 +140,7 @@
       "falhaCarregar": "falha ao carregar",
       "estoqueBaixo": "Estoque baixo",
       "cadastrosPendentes": "Cadastros pend.",
-      "vencendo": "{n, plural, =0 {nenhum vencendo em 30 dias} one {# vencendo em 30 dias} other {# vencendo em 30 dias}}",
+      "vencendo": "{n, plural, =0 {nenhum vencido ou vencendo em 30 dias} other {# vencidos ou vencendo em 30 dias}}",
       "presentesHoje": "{n, plural, =0 {nenhuma entrada hoje} one {# entrada hoje} other {# entradas hoje}}",
       "pendentes": "pedidos de perfil Coordenador"
     }
@@ -415,7 +418,8 @@
         "E-mail",
         "Status"
       ]
-    }
+    },
+    "semSaida": "Sem saída registrada"
   },
   "aprovacoes": {
     "titulo": "Aprovar solicitações",
@@ -432,7 +436,7 @@
       "confirmar": "Aprovar",
       "promovido": "{nome} agora é Coordenador.",
       "jaCoordenador": "Solicitação aprovada. {nome} já era Coordenador.",
-      "semConta": "Solicitação aprovada. {nome} ainda não tem conta: cadastre-o em Membros como Coordenador."
+      "semConta": "Solicitação aprovada. {nome} ainda não tem conta: faça o cadastro em Membros, com o perfil Coordenador."
     },
     "rejeitar": {
       "botao": "Rejeitar",

@@ -69,13 +69,15 @@ export function ListaProdutos({
   produtos,
   carregando,
   acoes,
+  buscaInicial = "",
 }: {
   produtos: Produto[];
   carregando: boolean;
   acoes: AcoesProduto;
+  buscaInicial?: string;
 }) {
   const t = useTranslations("estoque");
-  const [busca, setBusca] = useState("");
+  const [busca, setBusca] = useState(buscaInicial);
   const [categoria, setCategoria] = useState<CodigoCategoria | "TODAS">("TODAS");
 
   const filtrados = useMemo(

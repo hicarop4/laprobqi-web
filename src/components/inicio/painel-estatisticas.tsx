@@ -9,9 +9,12 @@ import { produtoService } from "@/services/produto.service";
 import { presencaService } from "@/services/presenca.service";
 import { solicitacaoService } from "@/services/solicitacao.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
+import { useAuthStore } from "@/stores/auth.store";
+import { isCoordenador } from "@/models/usuario";
 import { statusExibido } from "@/models/equipamento";
 import { abaixoDoMinimo, validadeProxima } from "@/models/produto";
 import { StatusPresenca, type PresencaLab } from "@/models/presenca";
+import type { SolicitacaoCoordenador } from "@/models/solicitacao";
 import { dataNoLaboratorio } from "@/models/fuso-laboratorio";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +41,7 @@ interface Estatistica {
  */
 export function PainelEstatisticas() {
   const t = useTranslations("inicio.estatisticas");
+  const coordenador = isCoordenador(useAuthStore((s) => s.usuario));
   const { dados: equipamentos, erro } = useTempoReal(equipamentoService.escutar, []);
   const { dados: reservas } = useTempoReal(reservaService.escutarAtivas, []);
   const { dados: produtos, erro: erroProdutos } = useTempoReal(produtoService.escutar, []);
@@ -46,9 +50,16 @@ export function PainelEstatisticas() {
     (aoReceber, aoFalhar) => presencaService.escutarPeriodo(hoje, hoje, aoReceber, aoFalhar),
     [hoje],
   );
-  const { dados: pendentes, erro: erroPendentes } = useTempoReal(
-    solicitacaoService.escutarPendentes,
-    [],
+  // Pedidos de perfil Coordenador só interessam ao Coordenador.
+  const { dados: pendentes, erro: erroPendentes } = useTempoReal<SolicitacaoCoordenador[]>(
+    (aoReceber, aoFalhar) => {
+      if (!coordenador) {
+        aoReceber([]);
+        return () => {};
+      }
+      return solicitacaoService.escutarPendentes(aoReceber, aoFalhar);
+    },
+    [coordenador],
   );
 
   // Mesmo cálculo da tela de equipamentos: o status gravado não muda a cada
@@ -81,29 +92,46 @@ export function PainelEstatisticas() {
       valor: erroProdutos ? null : (produtos?.filter(abaixoDoMinimo).length ?? null),
       nota: erroProdutos
         ? t("falhaCarregar")
-        : t("vencendo", { n: produtos?.filter((p) => validadeProxima(p)).length ?? 0 }),
+        : t("vencendo", {
+            n: produtos?.filter((p) => validadeProxima(p)).length ?? 0,
+          }),
       notaClasse: erroProdutos ? "text-negativo" : "text-tinta-suave",
       icone: FlaskConical,
       destaque: true,
     },
-    {
-      rotulo: t("cadastrosPendentes"),
-      valor: erroPendentes ? null : (pendentes?.length ?? null),
-      nota: erroPendentes ? t("falhaCarregar") : t("pendentes"),
-      notaClasse: erroPendentes ? "text-negativo" : "text-tinta-suave",
-      icone: BarChart3,
-      destaque: true,
-    },
+    ...(coordenador
+      ? [
+          {
+            rotulo: t("cadastrosPendentes"),
+            valor: erroPendentes ? null : (pendentes?.length ?? null),
+            nota: erroPendentes ? t("falhaCarregar") : t("pendentes"),
+            notaClasse: erroPendentes ? "text-negativo" : "text-tinta-suave",
+            icone: BarChart3,
+            destaque: true,
+          },
+        ]
+      : []),
   ];
 
   return (
-    <dl className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {estatisticas.map((e) => {
+    <dl
+      className={cn(
+        "mb-7 grid gap-4 sm:grid-cols-2",
+        coordenador ? "xl:grid-cols-4" : "xl:grid-cols-3",
+      )}
+    >
+      {estatisticas.map((e, i) => {
         const Icone = e.icone;
+        // Com três cards (visão do Aluno), o último ocupa a linha toda em
+        // duas colunas, em vez de deixar um buraco ao lado.
+        const ultimoSozinho = estatisticas.length % 2 === 1 && i === estatisticas.length - 1;
         return (
           <div
             key={e.rotulo}
-            className="rounded-cartao border border-contorno bg-areia-cartao p-[18px]"
+            className={cn(
+              "rounded-cartao border border-contorno bg-areia-cartao p-[18px]",
+              ultimoSozinho && "sm:col-span-2 xl:col-span-1",
+            )}
           >
             <div className="flex items-center justify-between">
               <dt className="text-[12.5px] font-bold text-tinta-suave">{e.rotulo}</dt>

@@ -28,7 +28,7 @@ type Visao = "inventario" | "alertas";
  * inventário é escutado uma vez aqui e repassado às duas visões, e as janelas
  * de cadastro, movimentação e exclusão também ficam aqui.
  */
-export function PainelEstoque() {
+export function PainelEstoque({ buscaInicial = "" }: { buscaInicial?: string }) {
   const t = useTranslations("estoque");
   const [visao, setVisao] = useState<Visao>("inventario");
   const [formulario, setFormulario] = useState<{ produto?: Produto } | null>(null);
@@ -96,7 +96,14 @@ export function PainelEstoque() {
       {!erro && (
         <div role="tabpanel" aria-labelledby={idAba(visao)}>
           {visao === "inventario" ? (
-            <ListaProdutos produtos={produtos} carregando={carregando} acoes={acoes} />
+            <ListaProdutos
+              // Nova busca vinda da barra superior recomeça o filtro.
+              key={buscaInicial}
+              buscaInicial={buscaInicial}
+              produtos={produtos}
+              carregando={carregando}
+              acoes={acoes}
+            />
           ) : (
             <AlertasEstoque produtos={produtos} carregando={carregando} acoes={acoes} />
           )}

@@ -75,7 +75,10 @@
     "abrirMenu": "Open menu",
     "fecharMenu": "Close menu",
     "buscar": "Search the system",
-    "buscarPlaceholder": "Search equipment, reagents…"
+    "buscarPlaceholder": "Search equipment, reagents…",
+    "buscaVazia": "Nothing found for “{termo}”.",
+    "buscaEquipamentos": "Equipment",
+    "buscaProdutos": "Reagents"
   },
   "modulos": {
     "checklist": {
@@ -137,7 +140,7 @@
       "falhaCarregar": "failed to load",
       "estoqueBaixo": "Low stock",
       "cadastrosPendentes": "Pending sign-ups",
-      "vencendo": "{n, plural, =0 {none expiring in 30 days} one {# expiring in 30 days} other {# expiring in 30 days}}",
+      "vencendo": "{n, plural, =0 {none expired or expiring in 30 days} other {# expired or expiring in 30 days}}",
       "presentesHoje": "{n, plural, =0 {no entries today} one {# entry today} other {# entries today}}",
       "pendentes": "Coordinator role requests"
     }
@@ -415,7 +418,8 @@
         "E-mail",
         "Status"
       ]
-    }
+    },
+    "semSaida": "No exit recorded"
   },
   "aprovacoes": {
     "titulo": "Approve requests",

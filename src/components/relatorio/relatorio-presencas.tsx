@@ -195,8 +195,12 @@ export function RelatorioPresencas() {
                     {t("horario", { entrada: hora(entrada), saida: hora(saida) })}
                   </p>
                 </div>
-                {p.status === StatusPresenca.PRESENTE ? (
+                {/* Check-in de outro dia ainda aberto é esquecimento de check-out,
+                    não alguém no laboratório há dias. */}
+                {p.status === StatusPresenca.PRESENTE && p.dataEntrada === hoje ? (
                   <Selo tom="positivo">{t("presente")}</Selo>
+                ) : p.status === StatusPresenca.PRESENTE ? (
+                  <Selo tom="ouro">{t("semSaida")}</Selo>
                 ) : (
                   duracao(duracaoMinutos(p)) && <Selo tom="neutro">{duracao(duracaoMinutos(p))}</Selo>
                 )}

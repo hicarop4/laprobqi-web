@@ -77,7 +77,7 @@ function validarMovimentacao(quantidade: number): number {
 export class ProdutoService {
   constructor(private readonly repo: ProdutoRepository = repositorios.produtos) {}
 
-  /** Inventário sempre atualizado (RNF-06), pronto para o `useTempoReal`. */
+  /** Inventário sempre atualizado (RNF-05), pronto para o `useTempoReal`. */
   escutar = (aoReceber: AoReceber<Produto[]>, aoFalhar: AoFalhar): CancelarEscuta =>
     this.repo.escutarTodosProdutos(aoReceber, aoFalhar);
 

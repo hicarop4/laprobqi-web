@@ -9,7 +9,7 @@ import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 export interface PresencaRepository {
   /**
    * Presenças com entrada entre os dias `inicio` e `fim` (`yyyy-MM-dd`,
-   * inclusive), a cada alteração (RNF-06). As datas são strings no banco, e a
+   * inclusive), a cada alteração (RNF-05). As datas são strings no banco, e a
    * comparação de `yyyy-MM-dd` como texto segue a ordem do calendário.
    */
   escutarPorPeriodo(

@@ -126,7 +126,7 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
   }
 
   async atualizarIdioma(id: string, idioma: Idioma): Promise<void> {
-    // Campo aditivo: o Android ignora `idioma` (RNF-11). As regras deixam o
+    // Campo aditivo: o Android ignora `idioma` (RNF-10). As regras deixam o
     // próprio usuário alterá-lo, pois não mexe em `nivelAcesso` nem `status`.
     await updateDoc(doc(this.colecao, id), { idioma });
   }

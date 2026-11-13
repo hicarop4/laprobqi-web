@@ -36,7 +36,7 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
 
   /**
    * Referência da coleção, validando antes que as credenciais do Firebase
-   * existam (RNF-05). Sem essa checagem o SDK falharia com um erro genérico de
+   * existam (RNF-04). Sem essa checagem o SDK falharia com um erro genérico de
    * rede; aqui a causa real chega à interface em uma mensagem legível.
    */
   private get colecao() {

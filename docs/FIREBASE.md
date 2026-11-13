@@ -6,7 +6,7 @@ não da documentação — em vários pontos os dois divergem, e o código é a 
 verdade sobre o que realmente está gravado no banco. As divergências encontradas
 estão listadas na seção final.
 
-> **RNF-11** — a versão web deve conectar-se ao **mesmo projeto Firebase já em
+> **RNF-10** — a versão web deve conectar-se ao **mesmo projeto Firebase já em
 > produção**, reaproveitando coleções e Security Rules, **sem migração de
 > dados**. Portanto, no cenário normal você **não cria coleção nenhuma**: apenas
 > aponta a aplicação para o projeto existente.
@@ -28,7 +28,7 @@ descartável para testar escrita.
 ### Cenário B — você não tem acesso e precisa de um projeto próprio
 
 Crie um projeto novo e replique a estrutura das seções 4 a 7. Serve para
-desenvolver, mas **não cumpre o RNF-11** — na monografia isso precisa ser
+desenvolver, mas **não cumpre o RNF-10** — na monografia isso precisa ser
 declarado como limitação, ou o acesso à produção precisa ser obtido antes da
 avaliação com usuários reais.
 
@@ -280,7 +280,7 @@ usa `yyyy-MM-dd` + `HH:mm`.
   formato é `yyyy-MM-dd`, a ordem lexicográfica coincide com a cronológica, então
   comparação de strings funciona.
 - **Escrever `serverTimestamp()` onde o Android espera string (ou vice-versa)
-  quebra o app Android em produção.** É o risco mais concreto do RNF-11. Toda
+  quebra o app Android em produção.** É o risco mais concreto do RNF-10. Toda
   escrita nova pela web deve respeitar a tabela acima.
 
 ---
@@ -299,7 +299,7 @@ publicadas** no projeto de produção. No cenário B, copie o arquivo inteiro pa
 > [`REGRAS_PENDENTES.md`](REGRAS_PENDENTES.md). No cenário B, publique
 > `firestore.rules` no projeto de teste.
 
-Resumo do que as regras de produção garantem (RNF-04):
+Resumo do que as regras de produção garantem (RNF-03):
 
 | Coleção                    | Aluno                              | Coordenador          |
 | -------------------------- | ---------------------------------- | -------------------- |
@@ -318,7 +318,7 @@ Resumo do que as regras de produção garantem (RNF-04):
 1. **Nada é legível sem login.** Toda regra começa com `request.auth != null`.
    A tela `/equipamentos` hoje carrega sem autenticação e vai receber
    `permission-denied` assim que as credenciais forem preenchidas — o que reforça
-   que a proteção de rota (RNF-03) precisa ser resolvida.
+   que a proteção de rota (RNF-02) precisa ser resolvida.
 
 2. **`configuracoes/documentos` permite escrita por qualquer autenticado**, o
    que **viola o RF-16** ("o Coordenador configura o link da pasta"). É
@@ -377,7 +377,7 @@ app Android. O TCC web (`Texto Parcial/UFV-modelo-TCC.tex`) especifica
 funcionalidades que o Android não tem, e algumas exigem campos ou coleções
 novas. Esta seção é a diferença entre os dois.
 
-> ⚠️ Toda mudança aqui esbarra na **RNF-11** (mesmo Firebase de produção, sem
+> ⚠️ Toda mudança aqui esbarra na **RNF-10** (mesmo Firebase de produção, sem
 > migração de dados). A regra prática: **adicionar** campos é seguro — o Android
 > ignora o que não conhece; **alterar o tipo** de um campo existente quebra o
 > Android, que lê com `getString`/`getTimestamp` tipados e recebe `null`.
@@ -389,7 +389,7 @@ novas. Esta seção é a diferença entre os dois.
 | 3 | Checklist de limpeza: `configuracoes/checklist` e coleção `checklists_limpeza` | Caso de uso *Registrar presença* | ver abaixo | ✅ tela própria com registro, desvinculada do check-out |
 | 4 | `produtos.quantidadeMinima` | RF-12 | number | ✅ implementado — ver abaixo (o Android apaga ao movimentar) |
 | 5 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
-| 6 | `usuarios.idioma` | RF-17, RNF-10 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
+| 6 | `usuarios.idioma` | RF-17, RNF-09 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
 | 7 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
 | 8 | `equipamentos.usoAtualId` | RF-09 | string | ✅ registro de uso que colocou o equipamento EM_USO; conferido pelas regras |
 | 9 | `reservas.dataFim` e `registros_uso` gravados pela web | RF-07, RF-09 | Timestamp | ✅ ver abaixo |
@@ -497,9 +497,3 @@ próprio, quem faz isso é o navegador do dono da reserva enquanto ele está com
 o sistema aberto; se ele não abrir no período, o registro é gravado já
 encerrado na próxima vez. Logs de `logs_reservas` são gravados a cada criação,
 alteração, cancelamento e encerramento.
-
-### Lacunas no próprio texto do TCC
-
-Encontradas ao conferir o `.tex`, para correção na monografia:
-
-- **RNF-02 não existe** — a numeração salta de RNF-01 para RNF-03.

@@ -1,11 +1,11 @@
 /**
- * Cookie de sessão lido pelo middleware (RNF-03). Guarda o ID token do
+ * Cookie de sessão lido pelo middleware (RNF-02). Guarda o ID token do
  * Firebase Auth — um JWT assinado pelo Google, que o middleware valida sem
  * precisar de conta de serviço (ver `token-firebase.ts`).
  *
  * O cookie não é `HttpOnly` porque quem o grava é o próprio navegador: o SDK do
  * Firebase vive no cliente. Isso não enfraquece a autorização dos dados, que é
- * feita pelas Security Rules sobre o mesmo token (RNF-04); o cookie só decide se
+ * feita pelas Security Rules sobre o mesmo token (RNF-03); o cookie só decide se
  * o servidor entrega ou não a página.
  */
 export const COOKIE_SESSAO = "sessao";

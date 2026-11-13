@@ -38,7 +38,7 @@ import { notificar } from "@/components/ui/toast";
 /**
  * Detalhe do equipamento: status, POP, agenda de reservas e, para o
  * Coordenador, edição, manutenção e exclusão (RF-06, RF-10; caso de uso
- * Gerenciar equipamentos). Tudo em tempo real (RNF-06).
+ * Gerenciar equipamentos). Tudo em tempo real (RNF-05).
  */
 export function DetalheEquipamento({ id }: { id: string }) {
   const t = useTranslations("equipamentos");

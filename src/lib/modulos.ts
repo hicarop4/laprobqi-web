@@ -14,7 +14,7 @@ import {
 
 /**
  * Módulos do sistema, conforme a grade do protótipo. Os textos ficam nas
- * mensagens de tradução (RNF-10), não aqui. Fonte única usada tanto
+ * mensagens de tradução (RNF-09), não aqui. Fonte única usada tanto
  * pela navegação lateral quanto pela grade do painel inicial, para os dois não
  * saírem de sincronia.
  *
@@ -123,7 +123,7 @@ export const ITEM_INICIO = {
 /**
  * Módulos visíveis para o perfil informado (RF-03). Alunos não veem sequer a
  * existência das funções de Coordenador — a proteção real fica nas Security
- * Rules do Firestore (RNF-04); esconder aqui é só para não oferecer o que a
+ * Rules do Firestore (RNF-03); esconder aqui é só para não oferecer o que a
  * pessoa não pode fazer.
  */
 export function modulosVisiveis(ehCoordenador: boolean): Modulo[] {

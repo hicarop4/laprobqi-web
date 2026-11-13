@@ -7,7 +7,7 @@ import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
  * criação fica de fora, porque na web ninguém se cadastra sozinho.
  */
 export interface SolicitacaoRepository {
-  /** Solicitações pendentes, a cada alteração (RNF-06). */
+  /** Solicitações pendentes, a cada alteração (RNF-05). */
   escutarPendentes(
     aoReceber: AoReceber<SolicitacaoCoordenador[]>,
     aoFalhar: AoFalhar,

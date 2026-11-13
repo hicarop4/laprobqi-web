@@ -34,7 +34,7 @@ export class UsuarioService {
     private readonly contas: ContaRepository = repositorios.contas,
   ) {}
 
-  /** Lista de membros sempre atualizada (RNF-06). */
+  /** Lista de membros sempre atualizada (RNF-05). */
   escutar = (aoReceber: AoReceber<Usuario[]>, aoFalhar: AoFalhar): CancelarEscuta =>
     this.usuarios.escutarUsuarios(aoReceber, aoFalhar);
 

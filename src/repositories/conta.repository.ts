@@ -1,5 +1,5 @@
 /**
- * CAMADA DE ACESSO A DADOS — contrato das contas de autenticação (RNF-08).
+ * CAMADA DE ACESSO A DADOS — contrato das contas de autenticação (RNF-07).
  * Separado de `UsuarioRepository` porque são dois sistemas: a conta
  * (e-mail e senha) vive no Firebase Authentication; o perfil (nome, nível de
  * acesso), no Firestore. Cadastrar um membro mexe nos dois.

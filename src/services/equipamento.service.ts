@@ -56,7 +56,7 @@ export class EquipamentoService {
   ) {}
 
   /**
-   * Lista sempre atualizada, para telas que refletem mudanças na hora (RNF-06).
+   * Lista sempre atualizada, para telas que refletem mudanças na hora (RNF-05).
    * Arrow function para poder ser passada direto ao `useTempoReal`, sem
    * perder o `this`.
    */

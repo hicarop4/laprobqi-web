@@ -13,7 +13,7 @@ import { Esqueleto } from "@/components/ui/esqueleto";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
 
 /**
- * Checklists que o próprio membro enviou nos últimos 30 dias (RNF-06). O
+ * Checklists que o próprio membro enviou nos últimos 30 dias (RNF-05). O
  * recorte é feito na consulta ao banco, não aqui.
  */
 export function MeusEnvios({ usuarioId }: { usuarioId: string }) {

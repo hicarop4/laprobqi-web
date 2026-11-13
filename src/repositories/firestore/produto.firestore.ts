@@ -72,7 +72,7 @@ export class ProdutoRepositoryFirestore implements ProdutoRepository {
     this.colecaoProdutos = collection(firestore, COLECOES.PRODUTOS);
   }
 
-  /** Referência da coleção, validando antes as credenciais do Firebase (RNF-05). */
+  /** Referência da coleção, validando antes as credenciais do Firebase (RNF-04). */
   private get colecao() {
     if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
     return this.colecaoProdutos;

@@ -3,8 +3,8 @@ import { getAuth, inMemoryPersistence, initializeAuth, type Auth } from "firebas
 import { getFirestore, type Firestore } from "firebase/firestore";
 
 /**
- * Inicialização única do Firebase (RNF-11 — conecta-se ao mesmo projeto em
- * produção). As credenciais vêm de variáveis de ambiente (RNF-05); ver
+ * Inicialização única do Firebase (RNF-10 — conecta-se ao mesmo projeto em
+ * produção). As credenciais vêm de variáveis de ambiente (RNF-04); ver
  * `.env.example`. O guard com getApps() evita reinicialização durante o
  * hot-reload e a renderização no servidor do Next.js.
  */
@@ -23,7 +23,7 @@ export const app: FirebaseApp = getApps().length ? getApp() : initializeApp(fire
 export const db: Firestore = getFirestore(app);
 
 /**
- * Erro de configuração: as variáveis de ambiente do Firebase (RNF-05) não foram
+ * Erro de configuração: as variáveis de ambiente do Firebase (RNF-04) não foram
  * preenchidas. É um erro de ambiente, não de domínio — a mensagem já vem pronta
  * para exibição, pois a interface mostra `error.message` diretamente.
  */
@@ -36,7 +36,7 @@ export class FirebaseNaoConfiguradoError extends Error {
   }
 }
 
-/** Verdadeiro quando as variáveis obrigatórias do Firebase estão preenchidas (RNF-05). */
+/** Verdadeiro quando as variáveis obrigatórias do Firebase estão preenchidas (RNF-04). */
 export function firebaseConfigurado(): boolean {
   return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 }

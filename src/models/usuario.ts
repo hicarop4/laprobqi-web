@@ -39,7 +39,7 @@ export interface Usuario {
   /**
    * Ausente nos documentos criados pelo Android. Documentos sem este campo são
    * tratados como aprovados — ver {@link estaAprovado} — para não trancar
-   * usuários que já usam o sistema em produção (RNF-11).
+   * usuários que já usam o sistema em produção (RNF-10).
    */
   status?: StatusCadastro;
   /** Motivo informado pelo Coordenador ao rejeitar (RF-15). */

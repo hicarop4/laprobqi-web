@@ -68,7 +68,7 @@ export class ReservaService {
     private readonly logs: LogReservaRepository = repositorios.logsReservas,
   ) {}
 
-  /** Reservas ativas de todos que ainda não terminaram (RF-06, RNF-06). */
+  /** Reservas ativas de todos que ainda não terminaram (RF-06, RNF-05). */
   escutarAtivas = (aoReceber: AoReceber<Reserva[]>, aoFalhar: AoFalhar): CancelarEscuta =>
     this.reservas.escutarAtivasAPartirDe(new Date(), aoReceber, aoFalhar);
 
@@ -147,7 +147,7 @@ export class ReservaService {
 
   /**
    * Cancela uma reserva própria (RF-08), com 2 h de antecedência. O horário
-   * volta a ficar livre na hora para os outros (RNF-06).
+   * volta a ficar livre na hora para os outros (RNF-05).
    *
    * @throws {ReservaDeOutroUsuarioError} | {ForaDoPrazoError}
    */

@@ -2,7 +2,7 @@ import type { DadosEquipamento, Equipamento } from "@/models/equipamento";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
- * CAMADA DE ACESSO A DADOS — contrato (padrão Repository, RNF-08). Define O QUE
+ * CAMADA DE ACESSO A DADOS — contrato (padrão Repository, RNF-07). Define O QUE
  * o sistema faz com os equipamentos, sem expor COMO os dados são persistidos.
  * Isso desacopla a lógica de negócio do banco e permite trocar a implementação
  * (hoje Firestore) sem afetar as camadas superiores.
@@ -21,7 +21,7 @@ export interface EquipamentoRepository {
   excluirEquipamento(id: string): Promise<void>;
   bloquearParaManutencao(id: string, bloquear: boolean): Promise<void>;
 
-  /** Lista completa, ordenada por nome, a cada alteração no banco (RNF-06). */
+  /** Lista completa, ordenada por nome, a cada alteração no banco (RNF-05). */
   escutarTodosEquipamentos(aoReceber: AoReceber<Equipamento[]>, aoFalhar: AoFalhar): CancelarEscuta;
 
   /** Um equipamento, a cada alteração; `null` se ele não existe (mais). */

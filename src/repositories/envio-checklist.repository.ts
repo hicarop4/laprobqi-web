@@ -14,7 +14,7 @@ export interface EnvioChecklistRepository {
 
   /**
    * Envios do próprio membro a partir de `desde`, mais recentes primeiro
-   * (RNF-06). O corte é feito no banco, para a leitura não crescer com o tempo.
+   * (RNF-05). O corte é feito no banco, para a leitura não crescer com o tempo.
    */
   escutarDoUsuario(
     usuarioId: string,

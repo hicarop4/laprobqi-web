@@ -5,7 +5,7 @@ import { ROTA_INICIAL, ROTA_LOGIN, destinoSeguro } from "@/lib/redirecionamento"
 import { verificarTokenFirebase } from "@/lib/token-firebase";
 
 /**
- * Proteção de rotas no servidor (RNF-03). Roda antes de qualquer página ser
+ * Proteção de rotas no servidor (RNF-02). Roda antes de qualquer página ser
  * renderizada e valida o ID token do Firebase guardado no cookie `sessao`.
  *
  * A política é "negar por padrão": toda rota é protegida, exceto as listadas
@@ -15,7 +15,7 @@ import { verificarTokenFirebase } from "@/lib/token-firebase";
  * O middleware só sabe SE há alguém autenticado, não QUEM é Aluno ou
  * Coordenador — o perfil fica no Firestore, fora do token. As telas de
  * Coordenador são barradas no cliente (`GuardaRota`) e, de fato, pelas Security
- * Rules (RNF-04).
+ * Rules (RNF-03).
  */
 const ROTAS_PUBLICAS = new Set(["/"]);
 const PREFIXO_API = "/api/";

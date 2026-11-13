@@ -1,13 +1,20 @@
 import {
+  deleteUser,
+  getAdditionalUserInfo,
+  isSignInWithEmailLink,
   onIdTokenChanged,
-  sendPasswordResetEmail,
+  sendSignInLinkToEmail,
   signInWithEmailAndPassword,
+  signInWithEmailLink,
   signOut,
+  updatePassword,
   type Unsubscribe,
   type User,
 } from "firebase/auth";
+import { FirebaseError } from "firebase/app";
 
 import { obterAuth } from "@/lib/firebase";
+import { configuracaoLinkSenha } from "@/lib/link-senha";
 import { apagarCookieSessao, gravarCookieSessao, sessaoAceitaPeloServidor } from "@/lib/sessao";
 import { repositorios } from "@/repositories";
 import { aguardaPrimeiroAcesso, type Usuario } from "@/models/usuario";
@@ -80,9 +87,76 @@ export async function logout(): Promise<void> {
   await signOut(obterAuth());
 }
 
-/** Envia e-mail de redefinição de senha via Firebase Auth (RF-01). */
-export async function resetarSenha(email: string): Promise<void> {
-  await sendPasswordResetEmail(obterAuth(), email);
+/**
+ * "Esqueci minha senha" (RF-01): manda o link de acesso que abre a tela de
+ * definir senha do sistema (ver `lib/link-senha.ts`), no idioma em que a
+ * pessoa está usando o sistema. Sem `languageCode`, o Firebase usa o idioma
+ * padrão do modelo.
+ */
+export async function resetarSenha(email: string, idioma: string): Promise<void> {
+  const auth = obterAuth();
+  auth.languageCode = idioma;
+  await sendSignInLinkToEmail(auth, email, configuracaoLinkSenha(window.location.origin));
+}
+
+/** Verdadeiro se o endereço é um link de acesso do Firebase ainda por usar. */
+export function ehLinkDeAcesso(endereco: string): boolean {
+  return isSignInWithEmailLink(obterAuth(), endereco);
+}
+
+/**
+ * Link de acesso que não serve: vencido (vale 1 h), já usado, ou o e-mail
+ * digitado não é o mesmo para o qual o link foi enviado.
+ */
+export class LinkSenhaInvalidoError extends Error {
+  constructor(readonly motivo: "expirado" | "invalido" | "email-diferente") {
+    super(`Link de acesso recusado: ${motivo}.`);
+    this.name = "LinkSenhaInvalidoError";
+  }
+}
+
+function traduzirErroLink(e: unknown): unknown {
+  if (e instanceof FirebaseError) {
+    if (e.code === "auth/expired-action-code") return new LinkSenhaInvalidoError("expirado");
+    if (e.code === "auth/invalid-email") return new LinkSenhaInvalidoError("email-diferente");
+    if (e.code === "auth/invalid-action-code") return new LinkSenhaInvalidoError("invalido");
+  }
+  return e;
+}
+
+/**
+ * Entra pelo link de acesso e grava a senha escolhida. A pessoa digita o
+ * e-mail de novo, como o Firebase recomenda: o link só vale junto com o
+ * e-mail para o qual foi enviado, e assim o e-mail não precisa ir no endereço.
+ *
+ * Um link pedido para um e-mail sem conta faria o Firebase criar a conta ao
+ * entrar. Sem perfil no LaProBqi ela não serve para nada, então é apagada na
+ * hora e a pessoa recebe o mesmo erro do login.
+ *
+ * @throws {LinkSenhaInvalidoError}
+ * @throws {PerfilNaoEncontradoError}
+ */
+export async function definirSenhaPeloLink(
+  email: string,
+  endereco: string,
+  senha: string,
+): Promise<void> {
+  const auth = obterAuth();
+  let cred;
+  try {
+    cred = await signInWithEmailLink(auth, email.trim(), endereco);
+  } catch (e) {
+    throw traduzirErroLink(e);
+  }
+  const perfil = await repositorios.usuarios.obterUsuario(cred.user.uid);
+  if (!perfil) {
+    if (getAdditionalUserInfo(cred)?.isNewUser) await deleteUser(cred.user).catch(() => {});
+    await signOut(auth);
+    throw new PerfilNaoEncontradoError();
+  }
+  // Recém-autenticado pelo link, o Firebase aceita a troca de senha sem
+  // pedir a senha antiga — que o membro novo nem conhece.
+  await updatePassword(cred.user, senha);
 }
 
 /**

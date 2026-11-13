@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_SESSAO } from "@/lib/sessao";
 import { ROTA_INICIAL, ROTA_LOGIN, destinoSeguro } from "@/lib/redirecionamento";
 import { verificarTokenFirebase } from "@/lib/token-firebase";
+import { ROTA_DEFINIR_SENHA } from "@/lib/link-senha";
 
 /**
  * Proteção de rotas no servidor (RNF-02). Roda antes de qualquer página ser
@@ -17,7 +18,8 @@ import { verificarTokenFirebase } from "@/lib/token-firebase";
  * Coordenador são barradas no cliente (`GuardaRota`) e, de fato, pelas Security
  * Rules (RNF-03).
  */
-const ROTAS_PUBLICAS = new Set(["/"]);
+// `/definir-senha` é aberta por quem ainda não tem senha (link do e-mail).
+const ROTAS_PUBLICAS = new Set(["/", ROTA_DEFINIR_SENHA]);
 const PREFIXO_API = "/api/";
 
 export async function middleware(request: NextRequest) {

@@ -19,7 +19,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -54,8 +54,10 @@ export default function LoginPage() {
 
 function TelaLogin() {
   const t = useTranslations("login");
+  const idioma = useLocale();
   const router = useRouter();
-  const destino = destinoSeguro(useSearchParams().get("next"));
+  const parametros = useSearchParams();
+  const destino = destinoSeguro(parametros.get("next"));
   const usuario = useAuthStore((s) => s.usuario);
   const definirUsuario = useAuthStore((s) => s.definirUsuario);
   const [erro, setErro] = useState<string | null>(null);
@@ -81,7 +83,11 @@ function TelaLogin() {
     handleSubmit,
     getValues,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({ resolver: zodResolver(esquema) });
+  } = useForm<FormData>({
+    resolver: zodResolver(esquema),
+    // Vindo da tela de definir senha, o e-mail já chega preenchido.
+    defaultValues: { email: parametros.get("email") ?? "" },
+  });
 
   // Com sessão ativa — recém-entrou, ou voltou com o token expirado —, segue
   // para onde a pessoa queria ir (RF-01). Antes, confirma que o SERVIDOR aceita
@@ -142,7 +148,7 @@ function TelaLogin() {
     setErro(null);
     setEnviandoRecuperacao(true);
     try {
-      await resetarSenha(email);
+      await resetarSenha(email, idioma);
       setRecuperacaoEnviada(true);
     } catch (e) {
       setErro(traduzirErro(e));

@@ -39,7 +39,7 @@
     "entrando": "Signing in…",
     "esqueci": "Forgot my password",
     "enviando": "Sending…",
-    "recuperacaoEnviada": "Recovery email sent.",
+    "recuperacaoEnviada": "Recovery email sent. If it does not arrive, check spam.",
     "informeEmail": "Enter your email above before recovering your password.",
     "semConta": "Don't have an account?",
     "pecaAoCoordenador": "Ask the laboratory Coordinator.",
@@ -53,6 +53,26 @@
       "conexao": "Connection error. Check your internet.",
       "perfilAusente": "Your account has no profile in the system. Contact the laboratory Coordinator.",
       "sessaoRecusada": "The server did not accept your session. Check that this computer's date and time are correct and try again. If the problem persists, tell the Coordinator."
+    }
+  },
+  "definirSenha": {
+    "titulo": "Set your password",
+    "subtitulo": "Confirm your e-mail and choose the password you will use to sign in to LaProBqi.",
+    "email": "Your e-mail",
+    "senha": "New password",
+    "confirmacao": "Repeat the password",
+    "salvar": "Save password",
+    "invalidoTitulo": "This link is no longer valid",
+    "expiradoTexto": "The link has expired: it is valid for one hour. Ask the Coordinator to resend access or use “Forgot my password” on the sign-in screen.",
+    "invalidoTexto": "The link has already been used or is incomplete. Ask the Coordinator to resend access or use “Forgot my password” on the sign-in screen.",
+    "irParaLogin": "Go to sign-in",
+    "erros": {
+      "senhaCurta": "At least 6 characters",
+      "naoConferem": "The passwords do not match.",
+      "salvar": "Could not save the password. Check your connection and try again.",
+      "emailInvalido": "Invalid e-mail",
+      "emailDiferente": "This is not the e-mail the link was sent to.",
+      "semPerfil": "This e-mail is not registered in LaProBqi. Talk to the lab Coordinator."
     }
   },
   "acesso": {

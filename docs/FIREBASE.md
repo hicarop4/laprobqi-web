@@ -71,6 +71,45 @@ Quem protege os dados são as Security Rules (seção 6). É o mesmo modelo do
 *Authentication* → *Sign-in method* → **E-mail/senha** deve estar **ativado**.
 No cenário A já está, pois o app Android usa esse método.
 
+### E-mail de senha (convite e "Esqueci minha senha")
+
+O cadastro de membro e o "Esqueci minha senha" mandam um **link de acesso por
+e-mail** (login sem senha do Firebase), que abre a tela do próprio sistema,
+`/definir-senha`. Lá a pessoa confirma o e-mail e escolhe a senha; o sistema
+entra pelo link e grava a senha (`updatePassword`). Depois disso ela entra
+normalmente com e-mail e senha, na web e no Android.
+
+**Ativar, uma vez por projeto:** *Authentication* → *Método de login* →
+*E-mail/senha* → ligar **Link do e-mail (login sem senha)**. Sem isso, o envio
+falha com `auth/operation-not-allowed`. O login com senha continua igual.
+
+**Por que não o e-mail de redefinição de senha.** O link dele sempre abre a
+página genérica do Firebase (`<projeto>.firebaseapp.com/__/auth/action`), e
+trocá-la pela do sistema exige a "URL de ação personalizada" no modelo de
+e-mail. No projeto de teste, editar modelos não é permitido: o console mostra
+"Ocorreu um erro ao atualizar o URL acionável", e a API de configuração
+responde `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`. O link de acesso, ao contrário,
+é feito para abrir no app (`handleCodeInApp`) e redireciona para a URL que a
+web informa a cada envio.
+
+**Idioma.** A web define o idioma a cada envio (convite em português,
+recuperação no idioma da tela). Deixe também o **idioma do modelo** em
+**Português (Brasil)** (*Authentication* → *Modelos* → lápis em "Idioma do
+modelo") — isso é permitido e vale para os envios sem idioma, como os do
+Android. O texto do e-mail é o modelo padrão de login por link ("Fazer login
+em %APP_NAME%"), com o nome público do projeto: *Configurações do projeto* →
+*Geral* → **Nome público**.
+
+**Conta sem perfil.** Um link pedido para um e-mail sem conta faz o Firebase
+criar a conta ao entrar. Sem perfil em `usuarios`, a tela apaga essa conta e
+mostra que o e-mail não tem cadastro. Não é brecha nova: com E-mail/senha
+ativado, qualquer cliente com a chave do app já consegue criar conta.
+
+O domínio em que o sistema roda precisa estar em *Authentication* →
+*Configurações* → *Domínios autorizados* (`localhost` já vem); sem ele, o
+envio é recusado com `UNAUTHORIZED_DOMAIN`. O remetente padrão
+(`noreply@<projeto>.firebaseapp.com`) pode cair no spam.
+
 ---
 
 ## 3. Usuário de teste

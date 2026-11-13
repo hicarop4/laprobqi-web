@@ -1,12 +1,13 @@
 import {
   createUserWithEmailAndPassword,
   deleteUser,
-  sendPasswordResetEmail,
+  sendSignInLinkToEmail,
   signOut,
 } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 
 import { obterAuth, obterAuthCadastro } from "@/lib/firebase";
+import { IDIOMA_EMAIL_CONVITE, configuracaoLinkSenha } from "@/lib/link-senha";
 import {
   EmailJaCadastradoError,
   type ContaCriada,
@@ -49,6 +50,10 @@ export class ContaRepositoryFirebaseAuth implements ContaRepository {
   }
 
   async enviarDefinicaoSenha(email: string): Promise<void> {
-    await sendPasswordResetEmail(obterAuth(), email);
+    // Link de acesso, que abre a tela de definir senha do sistema (ver
+    // `lib/link-senha.ts`), em português.
+    const auth = obterAuth();
+    auth.languageCode = IDIOMA_EMAIL_CONVITE;
+    await sendSignInLinkToEmail(auth, email, configuracaoLinkSenha(window.location.origin));
   }
 }

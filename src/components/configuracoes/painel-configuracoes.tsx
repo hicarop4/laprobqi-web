@@ -50,7 +50,7 @@ export function PainelConfiguracoes() {
     setAviso(null);
     setEnviando(true);
     try {
-      await resetarSenha(usuario.email);
+      await resetarSenha(usuario.email, localeAtual);
       setAviso(t("emailRedefinicao"));
     } catch {
       setErro(t("falhaEmail"));

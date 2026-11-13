@@ -3,7 +3,7 @@ import type { Usuario } from "@/models/usuario";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
- * CAMADA DE ACESSO A DADOS — contrato do repositório de usuários (RNF-08).
+ * CAMADA DE ACESSO A DADOS — contrato do repositório de usuários (RNF-07).
  * Cobre o perfil (`usuarios/{uid}`); a conta de login fica no
  * `ContaRepository`.
  */
@@ -24,7 +24,7 @@ export interface UsuarioRepository {
    */
   buscarPorEmail(email: string): Promise<Usuario | null>;
 
-  /** Todos os membros, a cada alteração (RNF-06). Leitura exclusiva do Coordenador. */
+  /** Todos os membros, a cada alteração (RNF-05). Leitura exclusiva do Coordenador. */
   escutarUsuarios(aoReceber: AoReceber<Usuario[]>, aoFalhar: AoFalhar): CancelarEscuta;
 
   /** Preferência de idioma da interface (RF-17). */

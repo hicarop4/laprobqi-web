@@ -13,7 +13,7 @@ const solicitacao: SolicitacaoCoordenador = {
 };
 const decisor = { id: "c1", nome: "Coordenadora" };
 
-/** Repositórios em memória (RNF-08). */
+/** Repositórios em memória (RNF-07). */
 function montar(usuario: Usuario | null) {
   const aprovadas: { id: string; promovido: string | null }[] = [];
   const rejeitadas: { id: string; motivo: string }[] = [];

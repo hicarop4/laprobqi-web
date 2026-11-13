@@ -5,7 +5,7 @@ import { FUSO_LABORATORIO } from "@/models/fuso-laboratorio";
 import { COOKIE_IDIOMA, IDIOMA_PADRAO, ehIdioma } from "./idiomas";
 
 /**
- * Configuração do next-intl (RNF-10 — Português/Inglês). O idioma vem do
+ * Configuração do next-intl (RNF-09 — Português/Inglês). O idioma vem do
  * cookie gravado em Configurações (RF-17); sem cookie, ou com um valor
  * desconhecido, vale o português. Não há prefixo de idioma na URL: as rotas são
  * as mesmas nos dois idiomas, como no app Android.

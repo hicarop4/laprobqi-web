@@ -40,7 +40,7 @@ export const TOM_STATUS: Record<StatusExibido, SeloProps["tom"]> = {
 /**
  * CAMADA DE APRESENTAÇÃO — lista de equipamentos (RF-06): busca por nome,
  * filtro por status e busca avançada por período livre. A lista e as reservas
- * são assinaturas em tempo real (RNF-06); filtros e status são calculados em
+ * são assinaturas em tempo real (RNF-05); filtros e status são calculados em
  * memória sobre o que já chegou.
  */
 export function ListaEquipamentos({

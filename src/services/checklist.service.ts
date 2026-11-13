@@ -66,7 +66,7 @@ export class ChecklistService {
     private readonly envios: EnvioChecklistRepository = repositorios.enviosChecklist,
   ) {}
 
-  /** Checklist em vigor, a cada alteração (RNF-06). */
+  /** Checklist em vigor, a cada alteração (RNF-05). */
   escutar = (aoReceber: AoReceber<ChecklistVigente>, aoFalhar: AoFalhar): CancelarEscuta =>
     this.repo.escutarChecklist((itens) => aoReceber(vigente(itens)), aoFalhar);
 
@@ -115,7 +115,7 @@ export class ChecklistService {
     return confirmado;
   }
 
-  /** Envios do próprio membro nos últimos 30 dias, mais recentes primeiro (RNF-06). */
+  /** Envios do próprio membro nos últimos 30 dias, mais recentes primeiro (RNF-05). */
   escutarMeusEnvios(
     usuarioId: string,
     aoReceber: AoReceber<EnvioChecklist[]>,

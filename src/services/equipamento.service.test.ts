@@ -29,7 +29,7 @@ function reserva(id: string, fimEmHoras: number): Reserva {
 
 /**
  * Repositórios em memória: o service é testado sem Firestore, graças à
- * injeção pelo construtor (RNF-08).
+ * injeção pelo construtor (RNF-07).
  */
 function montar(ativas: Reserva[] = []) {
   const criados: DadosEquipamento[] = [];

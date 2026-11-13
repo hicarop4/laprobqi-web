@@ -19,7 +19,7 @@ const dados: DadosProduto = {
 
 /**
  * Repositório em memória com um produto só: o service é testado sem
- * Firestore, graças à injeção pelo construtor (RNF-08).
+ * Firestore, graças à injeção pelo construtor (RNF-07).
  */
 function montar(quantidade = 5) {
   const estado = { quantidade };

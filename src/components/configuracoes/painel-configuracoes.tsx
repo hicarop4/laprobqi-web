@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
  *
  * O idioma escolhido só vale ao "Salvar configurações", como no protótipo.
  * Salvar grava o cookie lido pelo servidor e chama `router.refresh()`: as
- * mensagens são trocadas sem recarregar a página (RNF-10). A preferência também
+ * mensagens são trocadas sem recarregar a página (RNF-09). A preferência também
  * vai para o perfil no Firestore, para acompanhar o usuário em outro
  * navegador; se essa parte falhar, o idioma já aplicado continua valendo.
  */

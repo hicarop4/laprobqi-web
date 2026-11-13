@@ -12,7 +12,7 @@ export interface EstadoTempoReal<T> {
 }
 
 /**
- * Liga uma tela a uma assinatura em tempo real (RNF-06): a lista se atualiza
+ * Liga uma tela a uma assinatura em tempo real (RNF-05): a lista se atualiza
  * sozinha quando outro usuário altera o banco, sem recarregar a página.
  *
  * `assinar` recebe os callbacks e devolve a função que encerra a escuta — o
@@ -21,7 +21,7 @@ export interface EstadoTempoReal<T> {
  * refeita quando `deps` muda e encerrada quando o componente sai da tela, o
  * que evita listeners órfãos consumindo leituras do Firestore.
  *
- * Uma falha síncrona (Firebase sem credenciais, RNF-05) vira `erro`, em vez de
+ * Uma falha síncrona (Firebase sem credenciais, RNF-04) vira `erro`, em vez de
  * derrubar a árvore de componentes.
  */
 export function useTempoReal<T>(

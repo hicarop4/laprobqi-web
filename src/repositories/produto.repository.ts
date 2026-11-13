@@ -35,6 +35,6 @@ export interface ProdutoRepository {
    */
   alterarQuantidade(id: string, calcular: (atual: number) => number): Promise<number>;
 
-  /** Inventário completo, ordenado por nome, a cada alteração no banco (RNF-06). */
+  /** Inventário completo, ordenado por nome, a cada alteração no banco (RNF-05). */
   escutarTodosProdutos(aoReceber: AoReceber<Produto[]>, aoFalhar: AoFalhar): CancelarEscuta;
 }

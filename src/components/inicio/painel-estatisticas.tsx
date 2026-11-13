@@ -36,7 +36,7 @@ interface Estatistica {
  * carrega, ou se a leitura falhar, o card mostra "—" em vez de um valor
  * inventado.
  *
- * O contador acompanha o banco em tempo real (RNF-06): quando alguém reserva
+ * O contador acompanha o banco em tempo real (RNF-05): quando alguém reserva
  * ou libera um equipamento, o número muda sem recarregar.
  */
 export function PainelEstatisticas() {

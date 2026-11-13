@@ -29,7 +29,7 @@ export const ROTA_AGUARDANDO = "/aguardando-aprovacao";
  * - Rota de módulo exclusivo de Coordenador acessada por Aluno (RF-03) → aviso
  *   de acesso restrito, sem renderizar a tela.
  *
- * É uma barreira de interface. A barreira real são as Security Rules (RNF-04):
+ * É uma barreira de interface. A barreira real são as Security Rules (RNF-03):
  * mesmo contornando este componente, o Firestore recusa a leitura e a escrita.
  */
 export function GuardaRota({ children }: { children: React.ReactNode }) {

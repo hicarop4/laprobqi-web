@@ -16,7 +16,7 @@ export interface NovaReservaDados {
  * cortam por data no banco, para a leitura não crescer com o tempo.
  */
 export interface ReservaRepository {
-  /** Reservas ATIVAS de todos que ainda não terminaram (RF-06, RNF-06). */
+  /** Reservas ATIVAS de todos que ainda não terminaram (RF-06, RNF-05). */
   escutarAtivasAPartirDe(
     desde: Date,
     aoReceber: AoReceber<Reserva[]>,

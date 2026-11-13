@@ -16,7 +16,7 @@ import { gravarCookieIdioma } from "@/i18n/idiomas";
  *
  * Como envolve toda a árvore, uma exceção aqui derrubaria inclusive as páginas
  * públicas. Por isso a assinatura do listener é protegida: se o Firebase não
- * estiver configurado (RNF-05), o app segue renderizando como não autenticado e
+ * estiver configurado (RNF-04), o app segue renderizando como não autenticado e
  * cada tela reporta o erro no seu próprio contexto.
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {

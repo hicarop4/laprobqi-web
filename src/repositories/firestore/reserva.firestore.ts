@@ -29,7 +29,7 @@ function inicioDoDia(instante: Date): Timestamp {
   return Timestamp.fromDate(instanteNoLaboratorio(dataNoLaboratorio(instante))!);
 }
 
-/** Campos de data derivados do período, no formato do Android (RNF-11). */
+/** Campos de data derivados do período, no formato do Android (RNF-10). */
 function camposDoPeriodo(periodo: Periodo) {
   return {
     dataReserva: inicioDoDia(periodo.inicio),

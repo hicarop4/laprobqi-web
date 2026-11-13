@@ -1,7 +1,7 @@
 /**
  * Nomes das coleções do Cloud Firestore, centralizados para evitar strings
  * mágicas espalhadas pelos repositórios. Os valores correspondem exatamente
- * às coleções já existentes no projeto Firebase em produção (RNF-11), usadas
+ * às coleções já existentes no projeto Firebase em produção (RNF-10), usadas
  * pelo aplicativo Android — não devem ser renomeados. As marcadas como novas
  * são exclusivas da versão web e não afetam o Android.
  */

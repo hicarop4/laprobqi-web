@@ -24,7 +24,7 @@ export class PerfilNaoEncontradoError extends Error {
 }
 
 /**
- * Regrava o cookie lido pelo middleware (RNF-03) com o token do usuário.
+ * Regrava o cookie lido pelo middleware (RNF-02) com o token do usuário.
  * Sem `forcar`, o SDK devolve o token em cache ou um renovado, se o dele já
  * venceu pelo relógio do computador.
  */

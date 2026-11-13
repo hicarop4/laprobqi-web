@@ -43,7 +43,7 @@ beforeAll(async () => {
   };
 });
 
-describe("verificarTokenFirebase (RNF-03)", () => {
+describe("verificarTokenFirebase (RNF-02)", () => {
   it("aceita um token válido do projeto e devolve o uid", async () => {
     const payload = await verificarTokenFirebase(await assinar(), PROJETO, chaves);
     expect(payload?.sub).toBe("uid-123");

@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from "jose";
 
 /**
- * Validação do ID token do Firebase Auth no servidor (RNF-03), feita com `jose`
+ * Validação do ID token do Firebase Auth no servidor (RNF-02), feita com `jose`
  * por funcionar no runtime Edge do middleware — o `firebase-admin` não roda lá
  * e exigiria uma conta de serviço.
  *

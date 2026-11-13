@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { RelatorioPresencas } from "@/components/relatorio/relatorio-presencas";
 import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
 
-// Dados ao vivo do Firestore (RNF-06) — renderização dinâmica, sem pré-render estático.
+// Dados ao vivo do Firestore (RNF-05) — renderização dinâmica, sem pré-render estático.
 export const dynamic = "force-dynamic";
 
 /**

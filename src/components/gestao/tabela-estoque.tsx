@@ -6,6 +6,7 @@ import { FileUp, Plus, RotateCcw, Save, Search, Trash2 } from "lucide-react";
 
 import { ProdutoInvalidoError, produtoService } from "@/services/produto.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
+import { useAutor } from "@/hooks/use-autor";
 import {
   CODIGOS_CATEGORIA,
   UNIDADES_PRODUTO,
@@ -77,6 +78,7 @@ function sentido(r: Rascunho): string {
  * total contado), diferente da entrada e saída do módulo de estoque.
  */
 export function TabelaEstoque() {
+  const autor = useAutor();
   const t = useTranslations("gestao");
   const tCategorias = useTranslations("estoque.categorias");
   const { dados, carregando, erro } = useTempoReal(produtoService.escutar, []);
@@ -155,7 +157,7 @@ export function TabelaEstoque() {
         titulo={t("importacao.tituloEstoque")}
         colunas={t("importacao.colunasEstoque")}
         planejar={(tabela) => planejarImportacaoProdutos(tabela, dados ?? [])}
-        importar={(linhas) => produtoService.importar(linhas)}
+        importar={(linhas) => produtoService.importar(linhas, autor)}
       />
       <DialogoConfirmacao
         aberto={excluindo !== null}
@@ -167,7 +169,7 @@ export function TabelaEstoque() {
         perigo
         aoConfirmar={async () => {
           try {
-            await produtoService.excluir(excluindo!.id!);
+            await produtoService.excluir(excluindo!, autor);
             notificar(t("excluido"));
           } catch {
             return t("erros.excluir");
@@ -187,6 +189,7 @@ function LinhaProduto({
   rotuloCategoria: (codigo: CodigoCategoria) => string;
   aoExcluir: () => void;
 }) {
+  const autor = useAutor();
   const t = useTranslations("gestao");
   const original = useMemo(() => rascunhoDe(produto), [produto]);
   const [r, setR] = useState(original);
@@ -221,7 +224,7 @@ function LinhaProduto({
         quantidadeMinima: r.minimo.trim() ? (lerQuantidade(r.minimo) ?? Number.NaN) : undefined,
       });
       if (quantidade !== produto.quantidade) {
-        await produtoService.ajustarQuantidade(produto.id!, quantidade);
+        await produtoService.ajustarQuantidade(produto, quantidade, autor);
       }
       notificar(t("salvo", { nome: r.nome }));
     } catch (e) {

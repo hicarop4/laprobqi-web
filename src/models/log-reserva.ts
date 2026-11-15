@@ -16,6 +16,7 @@ export enum StatusLogReserva {
 }
 
 export interface LogReserva {
+  id?: string;
   equipamentoId: string;
   equipamentoNome: string;
   usuarioId: string;
@@ -25,6 +26,8 @@ export interface LogReserva {
   dataHoraFim: Date;
   status: StatusLogReserva;
   observacao: string;
+  /** Instante do evento (gravado pelo próprio repositório). */
+  dataHoraReserva?: Date;
   /** Preenchidos só em cancelamentos. */
   dataHoraCancelamento?: Date;
   motivoCancelamento?: string;

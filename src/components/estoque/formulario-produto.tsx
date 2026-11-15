@@ -19,6 +19,7 @@ import {
   type Produto,
   type UnidadeProduto,
 } from "@/models/produto";
+import { useAutor } from "@/hooks/use-autor";
 import { dataNoLaboratorio, instanteNoLaboratorio } from "@/models/fuso-laboratorio";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Botao } from "@/components/ui/botao";
@@ -63,6 +64,7 @@ export function FormularioProduto({
   /** Ausente para cadastrar um novo. */
   produto?: Produto;
 }) {
+  const autor = useAutor();
   const t = useTranslations("estoque");
   const id = useId();
   const [nome, setNome] = useState("");
@@ -106,7 +108,10 @@ export function FormularioProduto({
         quantidadeMinima: lerOpcional(minimo),
       };
       if (produto?.id) await produtoService.editar(produto.id, dados);
-      else await produtoService.cadastrar({ ...dados, quantidade: lerOpcional(quantidade) ?? Number.NaN });
+      else await produtoService.cadastrar(
+          { ...dados, quantidade: lerOpcional(quantidade) ?? Number.NaN },
+          autor,
+        );
       notificar(t("form.salvo"));
       aoFechar();
     } catch (falha) {

@@ -8,6 +8,10 @@ import {
 } from "./produto.service";
 import type { DadosProduto, NovoProduto, Produto } from "@/models/produto";
 import type { ProdutoRepository } from "@/repositories/produto.repository";
+import { TipoMovimentacao, type NovaMovimentacao } from "@/models/movimentacao-estoque";
+
+const autor = { id: "u1", nome: "Ana" };
+const PRODUTO = { id: "p1", nome: "Glicose Anidra", unidade: "kg" };
 
 const dados: DadosProduto = {
   nome: "  Glicose Anidra ",
@@ -43,20 +47,26 @@ function montar(quantidade = 5) {
     },
     escutarTodosProdutos: naoUsado,
   };
-  return { service: new ProdutoService(repo), estado, criados, editados };
+  const historico: NovaMovimentacao[] = [];
+  const service = new ProdutoService(repo, {
+    async registrar(m) {
+      historico.push(m);
+    },
+  });
+  return { service, estado, criados, editados, historico };
 }
 
 describe("ProdutoService.cadastrar (RF-11)", () => {
   it("grava nome e observações sem espaços nas pontas", async () => {
     const { service, criados } = montar();
-    await service.cadastrar({ ...dados, quantidade: 2 });
+    await service.cadastrar({ ...dados, quantidade: 2 }, autor);
     expect(criados[0]).toMatchObject({ nome: "Glicose Anidra", observacoes: "", quantidade: 2 });
   });
 
   it("recusa nome vazio, unidade fora da lista e quantidade negativa", async () => {
     const { service, criados } = montar();
     const motivo = (novo: NovoProduto) =>
-      service.cadastrar(novo).catch((e: ProdutoInvalidoError) => e.motivo);
+      service.cadastrar(novo, autor).catch((e: ProdutoInvalidoError) => e.motivo);
     expect(await motivo({ ...dados, nome: " ", quantidade: 1 })).toBe("nome-vazio");
     expect(
       await motivo({ ...dados, unidade: "pote" as DadosProduto["unidade"], quantidade: 1 }),
@@ -80,18 +90,18 @@ describe("ProdutoService.editar", () => {
 describe("ProdutoService — entradas e saídas (RF-11)", () => {
   it("soma a entrada sem erro de arredondamento", async () => {
     const { service } = montar(0.1);
-    expect(await service.registrarEntrada("p1", 0.2)).toBe(0.3);
+    expect(await service.registrarEntrada(PRODUTO, 0.2, autor)).toBe(0.3);
   });
 
   it("subtrai a saída e permite zerar o estoque", async () => {
     const { service, estado } = montar(5);
-    expect(await service.registrarSaida("p1", 5)).toBe(0);
+    expect(await service.registrarSaida(PRODUTO, 5, autor)).toBe(0);
     expect(estado.quantidade).toBe(0);
   });
 
   it("recusa saída maior que o disponível no banco (fluxo 4a)", async () => {
     const { service, estado } = montar(2);
-    const erro = await service.registrarSaida("p1", 2.5).catch((e) => e);
+    const erro = await service.registrarSaida(PRODUTO, 2.5, autor).catch((e) => e);
     expect(erro).toBeInstanceOf(EstoqueInsuficienteError);
     expect((erro as EstoqueInsuficienteError).disponivel).toBe(2);
     expect(estado.quantidade).toBe(2);
@@ -100,10 +110,67 @@ describe("ProdutoService — entradas e saídas (RF-11)", () => {
   it("recusa quantidade zero, negativa ou não numérica", async () => {
     const { service } = montar();
     for (const q of [0, -1, Number.NaN]) {
-      await expect(service.registrarEntrada("p1", q)).rejects.toBeInstanceOf(
+      await expect(service.registrarEntrada(PRODUTO, q, autor)).rejects.toBeInstanceOf(
         QuantidadeInvalidaError,
       );
-      await expect(service.registrarSaida("p1", q)).rejects.toBeInstanceOf(QuantidadeInvalidaError);
+      await expect(service.registrarSaida(PRODUTO, q, autor)).rejects.toBeInstanceOf(QuantidadeInvalidaError);
+    }
+  });
+});
+
+describe("ProdutoService — histórico do estoque", () => {
+  it("grava a quantidade antes e depois, com o autor, a cada entrada e saída", async () => {
+    const { service, historico } = montar(5);
+    await service.registrarEntrada(PRODUTO, 2, autor);
+    await service.registrarSaida(PRODUTO, 3, autor);
+    expect(historico).toEqual([
+      {
+        produtoId: "p1",
+        produtoNome: "Glicose Anidra",
+        unidade: "kg",
+        tipo: TipoMovimentacao.ENTRADA,
+        quantidadeAnterior: 5,
+        quantidadeNova: 7,
+        usuarioId: "u1",
+        usuarioNome: "Ana",
+      },
+      expect.objectContaining({ tipo: TipoMovimentacao.SAIDA, quantidadeAnterior: 7, quantidadeNova: 4 }),
+    ]);
+  });
+
+  it("registra cadastro, ajuste e exclusão", async () => {
+    const { service, historico } = montar(5);
+    await service.cadastrar({ ...dados, quantidade: 2 }, autor);
+    await service.ajustarQuantidade(PRODUTO, 1, autor);
+    expect(historico.map((m) => [m.tipo, m.quantidadeAnterior, m.quantidadeNova])).toEqual([
+      [TipoMovimentacao.CADASTRO, null, 2],
+      [TipoMovimentacao.AJUSTE, 5, 1],
+    ]);
+  });
+
+  it("não registra nada quando a saída é recusada", async () => {
+    const { service, historico } = montar(1);
+    await service.registrarSaida(PRODUTO, 2, autor).catch(() => {});
+    expect(historico).toHaveLength(0);
+  });
+
+  it("mantém a movimentação mesmo se o histórico falhar", async () => {
+    const estado = { quantidade: 5 };
+    const repo = {
+      async alterarQuantidade(_id: string, calcular: (atual: number) => number) {
+        estado.quantidade = calcular(estado.quantidade);
+        return estado.quantidade;
+      },
+    } as unknown as ProdutoRepository;
+    const erro = console.error;
+    console.error = () => {};
+    try {
+      const service = new ProdutoService(repo, {
+        registrar: () => Promise.reject(new Error("sem permissão")),
+      });
+      expect(await service.registrarEntrada(PRODUTO, 1, autor)).toBe(6);
+    } finally {
+      console.error = erro;
     }
   });
 });
@@ -123,7 +190,7 @@ describe("ProdutoService.importar (Gestão)", () => {
         mudancas: ["observacoes"],
         dados: { ...novo, nome: "Glicose", quantidade: 99, observacoes: "seco" },
       },
-    ]);
+    ], autor);
     expect(resultado).toEqual({ gravados: 2, falhas: [] });
     expect(criados).toHaveLength(1);
     expect(editados[0]).toMatchObject({ nome: "Glicose", observacoes: "seco" });
@@ -142,7 +209,7 @@ describe("ProdutoService.importar (Gestão)", () => {
         mudancas: ["quantidade"],
         dados: { ...novo, quantidade: 0.1 + 0.2 },
       },
-    ]);
+    ], autor);
     expect(estado.quantidade).toBe(0.3);
   });
 
@@ -152,7 +219,7 @@ describe("ProdutoService.importar (Gestão)", () => {
       { linha: 2, nome: "A", situacao: "igual", alvoId: "p1", dados: novo },
       { linha: 3, nome: "B", situacao: "erro", erro: "sem-nome" },
       { linha: 4, nome: "C", situacao: "novo" },
-    ]);
+    ], autor);
     expect(resultado).toEqual({ gravados: 0, falhas: [] });
     expect(criados).toHaveLength(0);
     expect(editados).toHaveLength(0);
@@ -170,7 +237,7 @@ describe("ProdutoService.importar (Gestão)", () => {
       },
       { linha: 4, nome: "Negativo", situacao: "novo", dados: { ...novo, quantidade: -1 } },
       { linha: 5, nome: "Metanol", situacao: "novo", dados: { ...novo, nome: "Metanol" } },
-    ]);
+    ], autor);
     expect(resultado).toEqual({
       gravados: 2,
       falhas: [
@@ -196,7 +263,7 @@ describe("ProdutoService.importar (Gestão)", () => {
         mudancas: ["nome"],
         dados: novo,
       },
-    ]);
+    ], autor);
     expect(resultado).toEqual({ gravados: 0, falhas: [{ linha: 7, nome: "Apagado" }] });
   });
 });

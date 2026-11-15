@@ -8,6 +8,7 @@ import { reservaService } from "@/services/reserva.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { useAuthStore } from "@/stores/auth.store";
 import { isCoordenador } from "@/models/usuario";
+import type { StatusExibido } from "@/models/equipamento";
 import { ListaEquipamentos } from "@/components/equipamentos/lista-equipamentos";
 import { MinhasReservas } from "@/components/equipamentos/minhas-reservas";
 import { DialogoReserva, type AlvoReserva } from "@/components/equipamentos/dialogo-reserva";
@@ -22,7 +23,7 @@ type Visao = "equipamentos" | "minhas";
  * reserva, e as reservas do próprio usuário. As reservas ativas são escutadas
  * uma vez aqui e repassadas à lista e à janela de reserva.
  */
-export function PainelEquipamentos() {
+export function PainelEquipamentos({ filtroInicial }: { filtroInicial?: StatusExibido }) {
   const t = useTranslations("equipamentos");
   const usuario = useAuthStore((s) => s.usuario);
   const [visao, setVisao] = useState<Visao>("equipamentos");
@@ -54,6 +55,7 @@ export function PainelEquipamentos() {
       <div role="tabpanel" aria-labelledby={idAba(visao)}>
         {visao === "equipamentos" ? (
           <ListaEquipamentos
+            filtroInicial={filtroInicial}
             reservas={reservas ?? []}
             aoReservar={(equipamento, periodo) => setAlvo({ modo: "nova", equipamento, periodo })}
           />

@@ -47,7 +47,10 @@ export const TOM_STATUS: Record<StatusExibido, SeloProps["tom"]> = {
 export function ListaEquipamentos({
   reservas,
   aoReservar,
+  filtroInicial = "TODOS",
 }: {
+  /** Filtro de status já aplicado ao abrir (link do painel inicial). */
+  filtroInicial?: StatusExibido | "TODOS";
   /** Reservas ativas de todos, escutadas pelo painel. */
   reservas: Reserva[];
   aoReservar: (equipamento: Equipamento, periodo?: Periodo) => void;
@@ -56,7 +59,7 @@ export function ListaEquipamentos({
   const formatar = useFormatter();
   const formatarPeriodo = useFormatarPeriodo();
   const [busca, setBusca] = useState("");
-  const [filtro, setFiltro] = useState<StatusExibido | "TODOS">("TODOS");
+  const [filtro, setFiltro] = useState<StatusExibido | "TODOS">(filtroInicial);
   const [inicioBusca, setInicioBusca] = useState("");
   const [fimBusca, setFimBusca] = useState("");
   const { dados, carregando, erro } = useTempoReal(equipamentoService.escutar, []);
@@ -107,7 +110,7 @@ export function ListaEquipamentos({
               aria-pressed={filtro === f}
               onClick={() => setFiltro(f)}
               className={cn(
-                "rounded-full border-[1.5px] px-3.5 py-1.5 text-[12.5px] font-bold transition-colors",
+                "rounded-full border-[1.5px] px-3.5 py-1.5 text-[12.5px] font-bold",
                 filtro === f
                   ? "border-vinho bg-vinho text-white"
                   : "border-contorno-forte bg-white text-tinta-media hover:border-vinho/40",

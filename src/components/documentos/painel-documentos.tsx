@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ExternalLink, FileText, FolderOpen, Link2, Settings2 } from "lucide-react";
+import { ExternalLink, FileText, FolderOpen, Link2, Pencil, Settings2 } from "lucide-react";
 
 import { LinkPastaInvalidoError, documentosService } from "@/services/documentos.service";
 import { equipamentoService } from "@/services/equipamento.service";
@@ -10,6 +10,8 @@ import { useTempoReal } from "@/hooks/use-tempo-real";
 import { useAuthStore } from "@/stores/auth.store";
 import { isCoordenador } from "@/models/usuario";
 import type { ConfiguracaoDocumentos } from "@/models/documentos";
+import type { Equipamento } from "@/models/equipamento";
+import { FormularioEquipamento } from "@/components/equipamentos/formulario-equipamento";
 import { urlExternaSegura } from "@/lib/url-segura";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Botao } from "@/components/ui/botao";
@@ -24,26 +26,28 @@ const ID_FORMULARIO = "formulario-documentos";
 
 /** Classes do link externo com cara de botão. */
 const CLASSE_LINK_BOTAO =
-  "inline-flex h-12 w-fit items-center gap-2.5 rounded-campo bg-vinho px-5 text-[13.5px] font-extrabold text-white transition hover:bg-vinho-escuro";
+  "inline-flex h-12 w-fit items-center gap-2.5 rounded-campo bg-vinho px-5 text-[13.5px] font-extrabold text-white hover:bg-vinho-escuro";
 
 /**
  * CAMADA DE APRESENTAÇÃO — documentos técnicos (RF-16; casos de uso Acessar
  * documentação e Configurar documentos do laboratório). Todos veem a pasta
  * geral do Google Drive e os POPs de cada equipamento (RF-10); só o
- * Coordenador troca o link da pasta.
+ * Coordenador troca o link da pasta e edita o equipamento de cada POP (lápis),
+ * na mesma janela usada em Reservas.
  */
 export function PainelDocumentos() {
   const t = useTranslations("documentos");
   const usuario = useAuthStore((s) => s.usuario);
   const coordenador = isCoordenador(usuario);
   const [configurando, setConfigurando] = useState(false);
+  const [editando, setEditando] = useState<Equipamento | null>(null);
   const { dados: pasta, carregando, erro } = useTempoReal(documentosService.escutar, []);
   const { dados: equipamentos } = useTempoReal(equipamentoService.escutar, []);
 
   const link = urlExternaSegura(pasta?.urlPastaGoogleDrive);
   const pops = (equipamentos ?? []).flatMap((e) => {
     const pop = urlExternaSegura(e.linkPop);
-    return pop ? [{ id: e.id!, nome: e.nome, pop }] : [];
+    return pop ? [{ equipamento: e, pop }] : [];
   });
 
   return (
@@ -102,13 +106,16 @@ export function PainelDocumentos() {
         {equipamentos && pops.length === 0 && <EstadoVazio icone={FileText} titulo={t("pops.vazio")} />}
         {pops.length > 0 && (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {pops.map((e) => (
-              <li key={e.id}>
+            {pops.map(({ equipamento: e, pop }) => (
+              <li
+                key={e.id}
+                className="flex items-center rounded-cartao border border-contorno bg-white hover:border-vinho/40"
+              >
                 <a
-                  href={e.pop}
+                  href={pop}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 rounded-cartao border border-contorno bg-white p-4 shadow-cartao transition-colors hover:border-vinho/40"
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-cartao p-4"
                 >
                   <span
                     aria-hidden
@@ -122,11 +129,30 @@ export function PainelDocumentos() {
                   <ExternalLink aria-hidden className="h-4 w-4 shrink-0 text-tinta-fraca" />
                   <span className="sr-only">{t("pops.abreEmNovaAba")}</span>
                 </a>
+                {coordenador && (
+                  <button
+                    type="button"
+                    onClick={() => setEditando(e)}
+                    aria-label={t("pops.editar", { nome: e.nome })}
+                    title={t("pops.editar", { nome: e.nome })}
+                    className="mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-tinta-suave hover:bg-vinho-tint hover:text-vinho"
+                  >
+                    <Pencil aria-hidden className="h-4 w-4" />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {coordenador && (
+        <FormularioEquipamento
+          aberto={editando !== null}
+          aoFechar={() => setEditando(null)}
+          equipamento={editando ?? undefined}
+        />
+      )}
 
       {coordenador && (
         <FormularioPasta

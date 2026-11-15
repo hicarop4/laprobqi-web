@@ -19,7 +19,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "LaProBqi — Gestão do Laboratório",
+  // Cada página informa o próprio nome (ver `lib/metadados.ts`), e a aba
+  // mostra "Estoque · LaProBqi"; sem nome, fica o da aplicação.
+  title: { default: "LaProBqi — Gestão do Laboratório", template: "%s · LaProBqi" },
   description:
     "Versão web do sistema de gestão do Laboratório de Processos Bioquímicos e Fermentativos (DTA/UFV).",
 };

@@ -1,4 +1,5 @@
 import { ListaMembros } from "@/components/membros/lista-membros";
+import { metadadosDaPagina } from "@/lib/metadados";
 
 export const dynamic = "force-dynamic";
 
@@ -14,3 +15,5 @@ export default function MembrosPage() {
     </section>
   );
 }
+
+export const generateMetadata = () => metadadosDaPagina("modulos.membros.nav");

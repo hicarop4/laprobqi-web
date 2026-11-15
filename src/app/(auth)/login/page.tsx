@@ -59,6 +59,8 @@ function TelaLogin() {
   const parametros = useSearchParams();
   const destino = destinoSeguro(parametros.get("next"));
   const usuario = useAuthStore((s) => s.usuario);
+  // O Firebase ainda está restaurando o usuário salvo no navegador.
+  const restaurandoSessao = useAuthStore((s) => s.carregando);
   const definirUsuario = useAuthStore((s) => s.definirUsuario);
   const [erro, setErro] = useState<string | null>(null);
   const [recuperacaoEnviada, setRecuperacaoEnviada] = useState(false);
@@ -170,6 +172,21 @@ function TelaLogin() {
     </button>
   );
 
+  // Quem já entrou antes volta direto: enquanto o Firebase restaura o usuário
+  // e o servidor confirma a sessão, mostra só "Entrando…", sem o formulário
+  // piscar na tela antes do redirecionamento.
+  if (restaurandoSessao || sessao === "verificando") {
+    return (
+      <main
+        role="status"
+        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white"
+      >
+        <Logo tamanho={72} prioridade />
+        <p className="text-[14.5px] font-bold text-tinta-suave">{t("entrando")}</p>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen lg:flex">
       {/* Painel de marca — apenas no desktop */}
@@ -273,10 +290,10 @@ function TelaLogin() {
               type="submit"
               variante="ouro"
               tamanho="lg"
-              carregando={isSubmitting || sessao === "verificando"}
+              carregando={isSubmitting}
               className="mt-6 h-[54px] rounded-[15px] text-[15.5px] uppercase tracking-[0.06em] lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
             >
-              {isSubmitting || sessao === "verificando" ? t("entrando") : t("titulo")}
+              {isSubmitting ? t("entrando") : t("titulo")}
             </Botao>
 
             <p className="mt-6 text-center text-[13.5px] font-medium text-tinta-suave">

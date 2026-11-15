@@ -6,6 +6,7 @@ import {
   FileText,
   FlaskConical,
   Home,
+  Megaphone,
   SlidersHorizontal,
   Star,
   UserCheck,
@@ -44,6 +45,7 @@ export type ChaveModulo =
   | "reserva"
   | "registros"
   | "pops"
+  | "avisos"
   | "pontos"
   | "membros"
   | "gestao"
@@ -51,14 +53,6 @@ export type ChaveModulo =
   | "relatorio";
 
 export const MODULOS: Modulo[] = [
-  {
-    // Ocupa o lugar da Presença: o check-in ficou só no Android, mas o
-    // checklist de limpeza é uma autodeclaração e continua na web.
-    chave: "checklist",
-    href: "/checklist",
-    icone: ClipboardCheck,
-    disponivel: true,
-  },
   {
     chave: "estoque",
     href: "/estoque",
@@ -72,16 +66,23 @@ export const MODULOS: Modulo[] = [
     disponivel: true,
   },
   {
-    chave: "registros",
-    href: "/registros",
-    icone: ClipboardList,
-    disponivel: false,
-  },
-  {
     chave: "pops",
     href: "/documentos",
     icone: FileText,
     disponivel: true,
+  },
+  {
+    // Exclusivo da web: o Coordenador publica, todos comentam e curtem.
+    chave: "avisos",
+    href: "/avisos",
+    icone: Megaphone,
+    disponivel: true,
+  },
+  {
+    chave: "registros",
+    href: "/registros",
+    icone: ClipboardList,
+    disponivel: false,
   },
   {
     // Placeholder também no Android, e sem RF no TCC: fica "Em breve" de
@@ -120,6 +121,15 @@ export const MODULOS: Modulo[] = [
     href: "/relatorio",
     icone: BarChart3,
     soCoordenador: true,
+    disponivel: true,
+  },
+  {
+    // Ocupa o lugar da Presença: o check-in ficou só no Android, mas o
+    // checklist de limpeza é uma autodeclaração e continua na web. Fica por
+    // último: Estoque, Reservas e POPs são o uso do dia a dia.
+    chave: "checklist",
+    href: "/checklist",
+    icone: ClipboardCheck,
     disponivel: true,
   },
 ];

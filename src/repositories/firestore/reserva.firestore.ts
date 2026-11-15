@@ -6,18 +6,27 @@ import {
   onSnapshot,
   query,
   serverTimestamp,
-  setDoc,
   updateDoc,
   where,
+  writeBatch,
   type DocumentData,
   type Firestore,
   type QuerySnapshot,
+  type WriteBatch,
 } from "firebase/firestore";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
 import { dataNoLaboratorio, instanteNoLaboratorio } from "@/models/fuso-laboratorio";
-import { StatusReserva, paraData, type Periodo, type Reserva } from "@/models/reserva";
+import {
+  StatusReserva,
+  agruparReservas,
+  dividirPorDia,
+  paraData,
+  segmentosDe,
+  type Periodo,
+  type Reserva,
+} from "@/models/reserva";
 import type { NovaReservaDados, ReservaRepository } from "@/repositories/reserva.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
@@ -33,8 +42,9 @@ function inicioDoDia(instante: Date): Timestamp {
 function camposDoPeriodo(periodo: Periodo) {
   return {
     dataReserva: inicioDoDia(periodo.inicio),
-    // NOVO da web (RF-07): o Android não grava nem lê, e mostra só o dia inicial.
-    dataFim: inicioDoDia(periodo.fim),
+    // NOVO da web: o Android não grava nem lê. Um fim exatamente à meia-noite
+    // ainda é do dia anterior, por isso o "- 1 ms".
+    dataFim: inicioDoDia(new Date(periodo.fim.getTime() - 1)),
     // Instantes completos (data + hora), como o Android grava.
     horaInicio: Timestamp.fromDate(periodo.inicio),
     horaFim: Timestamp.fromDate(periodo.fim),
@@ -52,7 +62,7 @@ function camposDoPeriodo(periodo: Periodo) {
 export class ReservaRepositoryFirestore implements ReservaRepository {
   private readonly colecaoReservas;
 
-  constructor(firestore: Firestore = db) {
+  constructor(private readonly firestore: Firestore = db) {
     this.colecaoReservas = collection(firestore, COLECOES.RESERVAS);
   }
 
@@ -85,6 +95,11 @@ export class ReservaRepositoryFirestore implements ReservaRepository {
       horaFim,
       status,
       dataCriacao: paraData(dados["dataCriacao"]),
+      ...(typeof dados["grupoId"] === "string" && {
+        grupoId: dados["grupoId"],
+        grupoInicio: paraData(dados["grupoInicio"]),
+        grupoFim: paraData(dados["grupoFim"]),
+      }),
     };
   }
 
@@ -150,37 +165,103 @@ export class ReservaRepositoryFirestore implements ReservaRepository {
     return this.lista(snap);
   }
 
-  async criar(dados: NovaReservaDados): Promise<Reserva> {
-    const ref = doc(this.colecao);
-    await setDoc(ref, {
-      id: ref.id,
-      equipamentoId: dados.equipamentoId,
-      equipamentoNome: dados.equipamentoNome,
-      usuarioId: dados.usuarioId,
-      usuarioNome: dados.usuarioNome,
-      status: StatusReserva.ATIVA,
-      ...camposDoPeriodo(dados.periodo),
-      dataCriacao: serverTimestamp(),
+  /**
+   * Põe no lote os documentos da reserva — um por dia do laboratório — e
+   * devolve a reserva agrupada. Num dia só, o documento é igual ao que o
+   * Android grava. Em vários, cada dia ganha `grupoId` (o id do primeiro) e o
+   * período inteiro, que as regras conferem.
+   */
+  private gravarNoLote(lote: WriteBatch, dados: NovaReservaDados): Reserva {
+    const dias = dividirPorDia(dados.periodo);
+    const refs = dias.map(() => doc(this.colecao));
+    const grupo =
+      dias.length > 1
+        ? { grupoId: refs[0]!.id, grupoInicio: dados.periodo.inicio, grupoFim: dados.periodo.fim }
+        : null;
+    const segmentos = dias.map((dia, i): Reserva => {
+      const ref = refs[i]!;
+      lote.set(ref, {
+        id: ref.id,
+        equipamentoId: dados.equipamentoId,
+        equipamentoNome: dados.equipamentoNome,
+        usuarioId: dados.usuarioId,
+        usuarioNome: dados.usuarioNome,
+        status: StatusReserva.ATIVA,
+        ...camposDoPeriodo(dia),
+        ...(grupo && {
+          grupoId: grupo.grupoId,
+          grupoInicio: Timestamp.fromDate(grupo.grupoInicio),
+          grupoFim: Timestamp.fromDate(grupo.grupoFim),
+        }),
+        dataCriacao: serverTimestamp(),
+      });
+      return {
+        id: ref.id,
+        equipamentoId: dados.equipamentoId,
+        equipamentoNome: dados.equipamentoNome,
+        usuarioId: dados.usuarioId,
+        usuarioNome: dados.usuarioNome,
+        dataReserva: inicioDoDia(dia.inicio).toDate(),
+        dataFim: inicioDoDia(new Date(dia.fim.getTime() - 1)).toDate(),
+        horaInicio: dia.inicio,
+        horaFim: dia.fim,
+        status: StatusReserva.ATIVA,
+        ...grupo,
+      };
     });
-    return {
-      id: ref.id,
-      equipamentoId: dados.equipamentoId,
-      equipamentoNome: dados.equipamentoNome,
-      usuarioId: dados.usuarioId,
-      usuarioNome: dados.usuarioNome,
-      dataReserva: dados.periodo.inicio,
-      dataFim: dados.periodo.fim,
-      horaInicio: dados.periodo.inicio,
-      horaFim: dados.periodo.fim,
-      status: StatusReserva.ATIVA,
-    };
+    return agruparReservas(segmentos)[0]!;
+  }
+
+  /**
+   * Ids dos dias ainda ativos da reserva. Numa de vários dias, consulta o
+   * banco pelo `grupoId` em vez de confiar nos segmentos que a tela tinha:
+   * a lista da tela pode não trazer todos os dias.
+   */
+  private async idsAtivos(reserva: Reserva): Promise<string[]> {
+    if (!reserva.grupoId) {
+      return segmentosDe(reserva)
+        .filter((s) => s.status === StatusReserva.ATIVA)
+        .map((s) => s.id!);
+    }
+    const snap = await getDocs(
+      query(
+        this.colecao,
+        where("grupoId", "==", reserva.grupoId),
+        where("status", "==", StatusReserva.ATIVA),
+      ),
+    );
+    return snap.docs.map((d) => d.id);
+  }
+
+  async criar(dados: NovaReservaDados): Promise<Reserva> {
+    const lote = writeBatch(this.firestore);
+    const reserva = this.gravarNoLote(lote, dados);
+    await lote.commit();
+    return reserva;
   }
 
   async alterarPeriodo(id: string, periodo: Periodo): Promise<void> {
     await updateDoc(doc(this.colecao, id), camposDoPeriodo(periodo));
   }
 
+  async substituir(antiga: Reserva, nova: NovaReservaDados): Promise<Reserva> {
+    const ids = await this.idsAtivos(antiga);
+    const lote = writeBatch(this.firestore);
+    for (const id of ids) lote.update(doc(this.colecao, id), { status: StatusReserva.CANCELADA });
+    const reserva = this.gravarNoLote(lote, nova);
+    await lote.commit();
+    return reserva;
+  }
+
   async cancelar(id: string): Promise<void> {
     await updateDoc(doc(this.colecao, id), { status: StatusReserva.CANCELADA });
+  }
+
+  async cancelarReserva(reserva: Reserva): Promise<void> {
+    const ids = await this.idsAtivos(reserva);
+    if (ids.length === 0) return;
+    const lote = writeBatch(this.firestore);
+    for (const id of ids) lote.update(doc(this.colecao, id), { status: StatusReserva.CANCELADA });
+    await lote.commit();
   }
 }

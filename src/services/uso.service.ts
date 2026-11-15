@@ -1,6 +1,6 @@
 import { repositorios } from "@/repositories";
 import { StatusLogReserva } from "@/models/log-reserva";
-import { situacaoNoMomento, type Reserva } from "@/models/reserva";
+import { StatusReserva, segmentosDe, situacaoNoMomento, type Reserva } from "@/models/reserva";
 import type { Usuario } from "@/models/usuario";
 import type { EquipamentoRepository } from "@/repositories/equipamento.repository";
 import type { LogReservaRepository } from "@/repositories/log-reserva.repository";
@@ -32,10 +32,17 @@ export interface ResultadoReconciliacao {
  * que o relógio exige — abre o uso das reservas que começaram e fecha o das
  * que terminaram. Se ele não abrir o sistema no período, o registro é gravado
  * já encerrado na próxima vez.
+ *
+ * Numa reserva de vários dias, cada dia é um documento (ver
+ * `models/reserva.ts`) e ganha o próprio registro de uso: à meia-noite, o uso
+ * do dia que acabou é encerrado e o do dia seguinte, aberto.
  */
 export class UsoService {
   constructor(
-    private readonly reservas: Pick<ReservaRepository, "buscarAtivasDoUsuario"> = repositorios.reservas,
+    private readonly reservas: Pick<
+      ReservaRepository,
+      "buscarAtivasDoUsuario" | "cancelar"
+    > = repositorios.reservas,
     private readonly usos: UsoEquipamentoRepository = repositorios.usos,
     private readonly equipamentos: Pick<EquipamentoRepository, "obterEquipamento"> = repositorios.equipamentos,
     private readonly logs: LogReservaRepository = repositorios.logsReservas,
@@ -67,13 +74,19 @@ export class UsoService {
   /**
    * Encerra o uso antes do fim do horário, por ação do usuário (RF-09: "o
    * usuário finaliza o uso por ação explícita"). O equipamento volta a ficar
-   * disponível na hora.
+   * disponível na hora. `reserva` é a reserva agrupada: numa de vários dias,
+   * o dia atual é encerrado e os dias seguintes, cancelados.
    *
    * @throws {UsoNaoIniciadoError}
    */
   async finalizar(usuario: Usuario, reserva: Reserva, agora: Date = new Date()): Promise<void> {
     if (situacaoNoMomento(reserva, agora) !== "em-andamento") throw new UsoNaoIniciadoError();
-    await this.encerrar(usuario, reserva, agora);
+    const ativos = segmentosDe(reserva).filter((s) => s.status === StatusReserva.ATIVA);
+    const atual = ativos.find((s) => situacaoNoMomento(s, agora) === "em-andamento");
+    if (atual) await this.encerrar(usuario, atual, agora);
+    // Dias que já passaram, mas seguem ativos, ficam para a reconciliação.
+    const seguintes = ativos.filter((s) => situacaoNoMomento(s, agora) === "futura");
+    await Promise.all(seguintes.map((s) => this.reservas.cancelar(s.id!)));
   }
 
   /** Abre o registro de uso se ainda não houver um. Devolve se abriu. */

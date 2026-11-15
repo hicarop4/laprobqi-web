@@ -18,10 +18,11 @@ import { equipamentoService } from "@/services/equipamento.service";
 import { reservaService } from "@/services/reserva.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { useFormatarPeriodo } from "@/hooks/use-formatar-periodo";
+import { useAgora } from "@/hooks/use-agora";
 import { useAuthStore } from "@/stores/auth.store";
 import { isCoordenador } from "@/models/usuario";
 import { statusExibido, type Equipamento } from "@/models/equipamento";
-import { StatusReserva } from "@/models/reserva";
+import { StatusReserva, agruparReservas } from "@/models/reserva";
 import { urlExternaSegura } from "@/lib/url-segura";
 import { TOM_STATUS } from "@/components/equipamentos/lista-equipamentos";
 import { DialogoReserva, type AlvoReserva } from "@/components/equipamentos/dialogo-reserva";
@@ -58,17 +59,18 @@ export function DetalheEquipamento({ id }: { id: string }) {
   );
   const { dados: ativas } = useTempoReal(reservaService.escutarAtivas, []);
 
-  const agora = new Date();
+  const agora = useAgora();
   const reservas = useMemo(() => ativas ?? [], [ativas]);
+  // A agenda mostra cada reserva inteira, mesmo as de vários dias.
   const agenda = useMemo(
     () =>
-      reservas.filter(
+      agruparReservas(reservas).filter(
         (r) =>
           r.equipamentoId === id &&
           r.status === StatusReserva.ATIVA &&
-          r.horaFim.getTime() > Date.now(),
+          r.horaFim.getTime() > agora.getTime(),
       ),
-    [reservas, id],
+    [reservas, id, agora],
   );
 
   async function alternarManutencao(equip: Equipamento) {

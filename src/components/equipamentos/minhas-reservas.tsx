@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CalendarX2, Clock, Pencil, Square, X } from "lucide-react";
 
@@ -12,9 +12,11 @@ import {
 import { UsoNaoIniciadoError, usoService } from "@/services/uso.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { useFormatarPeriodo } from "@/hooks/use-formatar-periodo";
+import { useAgora } from "@/hooks/use-agora";
 import { useAuthStore } from "@/stores/auth.store";
 import {
   StatusReserva,
+  agruparReservas,
   podeAlterar,
   situacaoNoMomento,
   type Reserva,
@@ -53,8 +55,9 @@ export function MinhasReservas({ aoAlterar }: { aoAlterar: (reserva: Reserva) =>
     [uid],
   );
 
-  const agora = new Date();
-  const reservas = dados ?? [];
+  const agora = useAgora();
+  // Uma reserva de vários dias aparece uma vez, com o período inteiro.
+  const reservas = useMemo(() => agruparReservas(dados ?? []), [dados]);
   const ativas = reservas.filter((r) => r.status === StatusReserva.ATIVA);
   const emAndamento = ativas.filter((r) => situacaoNoMomento(r, agora) === "em-andamento");
   const proximas = ativas.filter((r) => situacaoNoMomento(r, agora) === "futura");

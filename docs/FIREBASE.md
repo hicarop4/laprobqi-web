@@ -187,6 +187,10 @@ renomeados** — o app Android em produção depende deles.
 | `horaFim`         | **Timestamp**  | ⚠️ idem                                        |
 | `status`          | string         | `ATIVA` \| `CANCELADA` \| `FINALIZADA`        |
 | `dataCriacao`     | **Timestamp**  |                                               |
+| `dataFim`         | **Timestamp**  | NOVO da web: meia-noite do dia em que o documento termina |
+| `grupoId`         | string         | NOVO da web, só em reservas de vários dias: id do primeiro dia (ver seção 9, item 5) |
+| `grupoInicio`     | **Timestamp**  | NOVO da web: início da reserva inteira        |
+| `grupoFim`        | **Timestamp**  | NOVO da web: fim da reserva inteira           |
 
 ### `registros_uso/{id}` — uso efetivo de um equipamento reservado
 
@@ -312,8 +316,8 @@ usa `yyyy-MM-dd` + `HH:mm`.
 
 - `horaInicio` e `horaFim` de `reservas` **não são horários isolados**: são
   instantes completos (data + hora). A validação de conflito (RF-07) pode
-  compará-los diretamente, sem remontar data + hora. É também o que permite
-  reservas de vários dias sem campo adicional.
+  compará-los diretamente, sem remontar data + hora. Mesmo assim, uma reserva
+  de vários dias é gravada como um documento por dia — ver seção 9, item 5.
 - O filtro por período do relatório de presenças (RF-14) **não pode** usar
   `where` com Timestamp em `presencas_lab` — as datas são strings. Como o
   formato é `yyyy-MM-dd`, a ordem lexicográfica coincide com a cronológica, então
@@ -427,7 +431,7 @@ novas. Esta seção é a diferença entre os dois.
 | 2 | `presencas_lab` com horários precisos | RF-04 | — | ❌ fora do escopo da web: o registro de presença fica no Android — ver abaixo |
 | 3 | Checklist de limpeza: `configuracoes/checklist` e coleção `checklists_limpeza` | Caso de uso *Registrar presença* | ver abaixo | ✅ tela própria com registro, desvinculada do check-out |
 | 4 | `produtos.quantidadeMinima` | RF-12 | number | ✅ implementado — ver abaixo (o Android apaga ao movimentar) |
-| 5 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
+| 5 | `reservas` abrangendo vários dias | RF-07 | um documento por dia + `grupoId`, `grupoInicio`, `grupoFim` | ✅ ver abaixo |
 | 6 | `usuarios.idioma` | RF-17, RNF-09 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
 | 7 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
 | 8 | `equipamentos.usoAtualId` | RF-09 | string | ✅ registro de uso que colocou o equipamento EM_USO; conferido pelas regras |
@@ -496,16 +500,33 @@ A web, por sua vez, só muda a quantidade numa transação que lê o total do
 banco antes de gravar: duas saídas simultâneas não se sobrescrevem, e a saída
 maior que o disponível é recusada com o valor atual, não o da tela.
 
-### 5. Reservas de múltiplos dias — já representável
+### 5. Reservas de múltiplos dias — um documento por dia
 
-RF-07 permite reservas que "abrangem dias diferentes". Isso **não exige campo
-novo**: `horaInicio` e `horaFim` já são Timestamps completos (data + hora), então
-uma reserva de três dias é `horaInicio` no dia 1 e `horaFim` no dia 3.
+RF-07 permite reservas que "abrangem dias diferentes". Um documento só, com
+`horaInicio` no dia 1 e `horaFim` no dia 3, seria o caminho natural — e
+**quebraria o Android**: ele procura conflito só entre reservas com o mesmo
+`dataReserva` (o dia de início), então nos dias 2 e 3 a reserva ficaria
+invisível para ele, e o app deixaria outra pessoa reservar o mesmo horário.
 
-Detalhe de compatibilidade: o `Reserva.java` tem um campo `dataFim`, mas o
-repositório Android **nunca o grava nem o lê**. Ao exibir uma reserva de vários
-dias criada pela web, o app Android mostrará apenas o dia inicial — degradação
-graciosa, não quebra. Vale citar no comparativo.
+Por isso a web grava **um documento por dia do laboratório** (Brasília). Cada
+um tem o formato de sempre — `dataReserva` à meia-noite do seu dia, e
+`horaInicio`/`horaFim` limitados a esse dia (o primeiro termina à meia-noite
+seguinte; os do meio vão de meia-noite a meia-noite) — mais três campos novos,
+iguais em todos os dias: `grupoId` (o id do primeiro dia), `grupoInicio` e
+`grupoFim` (o período inteiro). Reservas de um dia só continuam sem esses
+campos. Ver `dividirPorDia` e `agruparReservas` em `src/models/reserva.ts`.
+
+- **Na web**, a tela reagrupa os dias e mostra a reserva inteira; conflitos e o
+  status do equipamento são conferidos dia a dia. Alterar uma reserva dessas
+  cancela os dias antigos e grava os novos numa escrita única; cancelar
+  cancela todos os dias; encerrar antes da hora finaliza o dia atual e
+  cancela os seguintes. Cada dia ganha o próprio registro de uso. O limite é
+  de 180 dias, para a alteração caber no lote de 500 escritas do Firestore.
+- **No Android**, cada dia aparece como uma reserva separada, com o horário
+  daquele dia — o primeiro termina às 00:00. Cancelar um dia pelo app cancela
+  só aquele dia; a web passa a mostrar a reserva sem ele nos conflitos.
+- **As regras** conferem os campos do grupo (item 15 de
+  [`REGRAS_PENDENTES.md`](REGRAS_PENDENTES.md)).
 
 ### 6. `usuarios.idioma` — campo novo, seguro
 
@@ -520,8 +541,7 @@ alteração não mexe em `nivelAcesso` nem em `status`. O Android ignora o campo
 A web grava `reservas` no formato do Android: `dataReserva` à meia-noite de
 Brasília (o Android procura conflitos por igualdade nesse campo),
 `horaInicio`/`horaFim` como instantes completos e `dataCriacao` em Timestamp.
-O campo novo `dataFim` (meia-noite do dia final) permite reservas de vários
-dias; o Android não o lê e mostra só o dia inicial.
+Reservas de vários dias viram um documento por dia (item 5 acima).
 
 **O status gravado do equipamento não muda ao reservar.** O Android só deixa
 reservar equipamentos `DISPONIVEL`; se a web gravasse `RESERVADO`, outros

@@ -10,6 +10,14 @@
     "erroInesperado": "An unexpected error occurred.",
     "visitante": "Guest"
   },
+  "erroPagina": {
+    "titulo": "Something went wrong on this screen",
+    "texto": "Try again. If the problem continues, go back to the home page and let the lab Coordinator know.",
+    "tentarNovamente": "Try again",
+    "voltarInicio": "Back to home",
+    "naoEncontradaTitulo": "Page not found",
+    "naoEncontradaTexto": "The address may be wrong, or the page no longer exists."
+  },
   "idiomas": {
     "pt-BR": "Português (Brasil)",
     "en": "English"
@@ -136,6 +144,11 @@
       "nav": "Members",
       "descricao": "Register students and coordinators"
     },
+    "gestao": {
+      "titulo": "Management",
+      "nav": "Management",
+      "descricao": "Stock, equipment and bookings in tables"
+    },
     "aprovar": {
       "titulo": "Approve Registrations",
       "nav": "Approvals",
@@ -194,6 +207,16 @@
         "itemLongo": "Each item can have at most {maximo} characters.",
         "salvar": "The checklist could not be saved.",
         "carregar": "The checklist could not be loaded."
+      }
+    },
+    "modulos": {
+      "titulo": "Visible modules",
+      "descricao": "Tick the modules that should disappear from every member’s menu and home panel, such as the ones still coming soon.",
+      "salvar": "Save modules",
+      "salvo": "Modules updated.",
+      "erros": {
+        "carregar": "Could not load the hidden modules.",
+        "salvar": "Could not save. Make sure the new Firebase rules are published."
       }
     }
   },
@@ -452,11 +475,13 @@
     "aprovar": {
       "botao": "Approve",
       "titulo": "Approve request?",
-      "descricao": "{nome} will have the Coordinator role.",
+      "descricao": "{nome} will have the Coordinator role. If they have no account yet, one is created and the link to set the password goes to {email}.",
       "confirmar": "Approve",
       "promovido": "{nome} is now a Coordinator.",
       "jaCoordenador": "Request approved. {nome} was already a Coordinator.",
-      "semConta": "Request approved. {nome} has no account yet: add them in Members as a Coordinator."
+      "semConta": "Request approved, but {nome}'s account could not be created. Add them in Members as a Coordinator.",
+      "cadastrado": "Request approved. {nome} was added to Members as a Coordinator, and the link to set the password was sent to {email}.",
+      "cadastradoSemEmail": "Request approved and {nome} added to Members, but the email was not sent. Use “Resend access”."
     },
     "rejeitar": {
       "botao": "Reject",
@@ -503,6 +528,141 @@
       }
     }
   },
+  "gestao": {
+    "titulo": "Management",
+    "descricao": "Edit stock, equipment and bookings in tables and import CSV spreadsheets.",
+    "abas": {
+      "rotulo": "Management areas",
+      "estoque": "Stock",
+      "equipamentos": "Equipment",
+      "reservas": "Bookings"
+    },
+    "buscarProduto": "Search product",
+    "buscarEquipamento": "Search equipment",
+    "importarCsv": "Import CSV",
+    "novoProduto": "New product",
+    "novoEquipamento": "New equipment",
+    "erroCarregar": "Could not load the data.",
+    "vazioBusca": "Nothing found for “{termo}”.",
+    "vazioEstoque": "No products yet.",
+    "vazioEquipamentos": "No equipment yet.",
+    "colunas": {
+      "nome": "Name",
+      "categoria": "Category",
+      "quantidade": "Quantity",
+      "unidade": "Unit",
+      "validade": "Expiry",
+      "minimo": "Minimum",
+      "acoes": "Actions",
+      "descricao": "Description",
+      "pop": "SOP link",
+      "manutencao": "Under maintenance"
+    },
+    "celula": "{campo} of {nome}",
+    "salvarLinha": "Save {nome}",
+    "desfazer": "Undo the changes to {nome}",
+    "excluirItem": "Delete {nome}",
+    "salvo": "Changes to {nome} saved.",
+    "excluido": "Deleted.",
+    "excluir": "Delete",
+    "cancelar": "Cancel",
+    "sim": "Yes",
+    "nao": "No",
+    "excluirProduto": {
+      "titulo": "Delete product?",
+      "descricao": "“{nome}” will leave everyone's inventory. This cannot be undone."
+    },
+    "excluirEquipamento": {
+      "titulo": "Delete equipment?",
+      "descricao": "“{nome}” will leave everyone's list. This cannot be undone.",
+      "comReservas": "“{nome}” has {n, plural, one {# active booking, which will be cancelled} other {# active bookings, which will be cancelled}}. This cannot be undone."
+    },
+    "erros": {
+      "quantidade": "Invalid quantity.",
+      "salvar": "Could not save.",
+      "excluir": "Could not delete.",
+      "nomeVazio": "Enter the equipment name.",
+      "popInvalido": "The SOP must be a link starting with http:// or https://.",
+      "produto": {
+        "nome-vazio": "Enter the product name.",
+        "categoria-invalida": "Choose the category.",
+        "unidade-invalida": "Choose the unit of measure.",
+        "quantidade-invalida": "The quantity must be zero or more.",
+        "minimo-invalido": "The minimum stock must be a number, zero or more.",
+        "validade-invalida": "Invalid expiry date."
+      }
+    },
+    "importacao": {
+      "tituloEstoque": "Import stock",
+      "colunasEstoque": "Recognised columns: Name (required), Category or Code, Quantity, Unit (mg, g, kg, mL, L, un), Expiry (dd/mm/yyyy), Notes and Minimum stock — the same as “Export CSV”. A product with the same name and category is updated, quantity included.",
+      "tituloEquipamentos": "Import equipment",
+      "colunasEquipamentos": "Recognised columns: Name (required), Description and SOP link. Equipment with the same name is updated; the rest are added as available.",
+      "escolher": "Choose CSV file",
+      "cancelar": "Cancel",
+      "confirmar": "{n, plural, =0 {Nothing to import} one {Import # row} other {Import # rows}}",
+      "sucesso": "{n, plural, one {# row imported.} other {# rows imported.}}",
+      "falhas": "{n, plural, one {# row was not saved} other {# rows were not saved}} (rows {linhas}). The rest were imported.",
+      "resumo": "{novos} new · {atualizar} to update · {iguais} unchanged · {erros} with errors",
+      "situacao": {
+        "novo": "New",
+        "atualizar": "Update",
+        "igual": "Same",
+        "erro": "Error"
+      },
+      "campos": {
+        "nome": "name",
+        "unidade": "unit",
+        "quantidade": "quantity",
+        "validade": "expiry",
+        "observacoes": "notes",
+        "minimo": "minimum",
+        "descricao": "description",
+        "pop": "SOP"
+      },
+      "erros": {
+        "ler": "Could not read the file.",
+        "vazio": "The file is empty or has only the header.",
+        "semColunaNome": "The file needs a “Name” column.",
+        "linha": {
+          "sem-nome": "no name",
+          "unidade-invalida": "unit not in the list",
+          "quantidade-invalida": "invalid quantity",
+          "minimo-invalido": "invalid minimum",
+          "validade-invalida": "invalid expiry",
+          "pop-invalido": "SOP is not an http(s) link",
+          "repetido": "repeated in the file"
+        },
+        "excel": "This file is an Excel workbook. In Excel, use File › Save As › CSV and choose the saved file.",
+        "aspas": "The file has an opening quote on line {linha} that is never closed. Check that line in the spreadsheet.",
+        "importar": "The import failed. Check your connection and try again."
+      }
+    },
+    "reservas": {
+      "nova": "Book on behalf of a member",
+      "membro": "Member",
+      "escolherMembro": "Choose the member…",
+      "equipamento": "Equipment",
+      "escolherEquipamento": "Choose the equipment…",
+      "emManutencao": "under maintenance",
+      "escolherHorario": "Choose time",
+      "buscarMembro": "Search by member",
+      "filtroEquipamento": "Filter by equipment",
+      "todosEquipamentos": "All equipment",
+      "erroCarregar": "Could not load the bookings.",
+      "vazio": "No active bookings.",
+      "alterar": "Change",
+      "cancelar": "Cancel",
+      "cancelada": "Booking cancelled.",
+      "erroCancelar": "Could not cancel the booking.",
+      "cancelarTitulo": "Cancel the booking?",
+      "cancelarTexto": "{equipamento}, {quando}, booked by {nome}. The slot becomes free right away.",
+      "cancelarConfirmar": "Cancel booking",
+      "manter": "Keep",
+      "emAndamento": "In progress",
+      "encerrada": "Ended",
+      "iniciadaDica": "This booking has already started and can no longer be changed or cancelled. The member ends the session from the equipment page."
+    }
+  },
   "membros": {
     "titulo": "Laboratory members",
     "descricao": "Register students and coordinators. Each member receives an email to set their own password.",
@@ -517,13 +677,7 @@
     "reenviar": "Resend access",
     "reenviado": "Access email sent to {email}. If it does not arrive, ask them to check spam.",
     "falhaReenviar": "The email to {email} could not be sent.",
-    "cancelarCadastro": "Cancel registration",
-    "cancelarTitulo": "Cancel {nome}'s registration?",
-    "cancelarTexto": "{email} has not signed in yet. The member leaves the list and the access link they received stops working. You can register them again at any time.",
     "manter": "Keep registration",
-    "cadastroCancelado": "{nome}'s registration was cancelled.",
-    "erroCancelar": "Could not cancel the registration.",
-    "erroCancelarPermissao": "The database refused the cancellation. The member may have just signed in; if not, check that the Firebase rules are published.",
     "status": {
       "PENDENTE": "Pending",
       "REJEITADO": "Declined"
@@ -551,7 +705,14 @@
       }
     },
     "sucesso": "Account created. {email} will receive the email to set the password. If it does not arrive, ask them to check spam.",
-    "sucessoSemEmail": "Account created, but the email was not sent. Use “Resend access”."
+    "sucessoSemEmail": "Account created, but the email was not sent. Use “Resend access”.",
+    "excluir": "Delete",
+    "excluirTitulo": "Delete {nome}?",
+    "excluirTextoConvite": "{email} has not signed in yet. The member leaves the list and the access link they received stops working. You can add them again whenever you want.",
+    "excluirTexto": "{email} loses access to LaProBqi, on the web and in the Android app, and bookings that have not started are cancelled. Usage history is kept. You can add the same e-mail again later.",
+    "membroExcluido": "{nome} was removed.",
+    "erroExcluir": "Could not delete the member.",
+    "erroExcluirPermissao": "The database refused the deletion. Make sure the new Firebase rules are published."
   },
   "checklist": {
     "titulo": "Cleaning checklist",
@@ -587,7 +748,14 @@
       "enviar": "The checklist could not be sent. Please try again.",
       "carregarEnvios": "The submissions could not be loaded.",
       "periodoInvalido": "Choose a valid period of up to {maximo} days."
-    }
+    },
+    "padrao": [
+      "Bench cleaned and disinfected",
+      "Glassware washed and put away",
+      "Reagents stored in the right places",
+      "Used equipment switched off",
+      "Waste discarded in the right containers"
+    ]
   },
   "reservas": {
     "dialogo": {
@@ -602,7 +770,8 @@
       "ocupados": "Already booked slots",
       "nenhumOcupado": "No upcoming bookings.",
       "sucesso": "Booking confirmed.",
-      "alterada": "Booking changed."
+      "alterada": "Booking changed.",
+      "tituloNovaPara": "Book {equipamento} for {nome}"
     },
     "erros": {
       "fimAntes": "The end must be after the start.",
@@ -614,7 +783,9 @@
       "outro": "This booking belongs to someone else.",
       "naoIniciado": "This booking is not in progress.",
       "inesperado": "The action could not be completed. Please try again.",
-      "carregar": "Your bookings could not be loaded."
+      "carregar": "Your bookings could not be loaded.",
+      "iniciada": "This booking has already started and can no longer be changed.",
+      "longoDemais": "A booking can last at most {maximo} days."
     },
     "minhas": {
       "emAndamento": "In progress",

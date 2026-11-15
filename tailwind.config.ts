@@ -58,6 +58,11 @@ const config: Config = {
         /** Cores semânticas de feedback. */
         positivo: "#1F8A5B",
         negativo: "#C0392B",
+        /** Toast de confirmação ("Configurações salvas"), escuro com check verde. */
+        aviso: {
+          fundo: "#1F2A22",
+          icone: "#7FD49B",
+        },
       },
       fontFamily: {
         // Preenchido pela variável de next/font em app/layout.tsx.
@@ -70,7 +75,6 @@ const config: Config = {
       },
       boxShadow: {
         cartao: "0 6px 16px -12px rgba(90, 40, 20, .3)",
-        "cartao-alto": "0 14px 26px -16px rgba(90, 40, 20, .4)",
         painel: "0 40px 90px -34px rgba(60, 12, 14, .42)",
       },
       keyframes: {

@@ -26,6 +26,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { COLECOES } from "../src/lib/collections";
 import { StatusEquipamento } from "../src/models/equipamento";
 import { NivelAcesso } from "../src/models/usuario";
+import { dataNoLaboratorio, horaNoLaboratorio } from "../src/models/fuso-laboratorio";
 
 /** Carrega o .env.local antes de qualquer import que leia process.env. */
 function carregarEnvLocal(): void {
@@ -61,10 +62,7 @@ function emDias(dias: number, hora = 9, minuto = 0): Date {
 /** Timestamp do Firestore — convenção de equipamentos, reservas, registros_uso, logs_reservas. */
 const ts = (data: Date) => Timestamp.fromDate(data);
 
-/** `yyyy-MM-dd` — convenção de presencas_lab. */
-const dataIso = (d: Date) => d.toISOString().slice(0, 10);
-
-/** `HH:mm` — convenção de presencas_lab. */
+/** `HH:mm`, usado em configuracoes/documentos. */
 const horaCurta = (d: Date) =>
   `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
@@ -264,15 +262,12 @@ async function main(): Promise<void> {
 
     // presencas_lab usa STRINGS (yyyy-MM-dd + HH:mm), não Timestamps.
     console.log("Gravando presenças...");
-    // Coordenadas aproximadas do campus da UFV em Viçosa/MG. Substituir pelas
-    // do laboratório quando forem levantadas — é o centro do raio de 50 m.
-    const LOCAL_LABORATORIO = { latitude: -20.7546, longitude: -42.8825 };
     const presencas = [
       { dias: -7, entrada: [8, 30], saida: [12, 0] },
       { dias: -5, entrada: [13, 15], saida: [18, 45] },
       { dias: -3, entrada: [9, 0], saida: [17, 30] },
       { dias: -1, entrada: [8, 0], saida: [11, 20] },
-      { dias: 0, entrada: [8, 45], saida: null }, // ainda no laboratório (RF-05)
+      { dias: 0, entrada: [8, 45], saida: null }, // ainda no laboratório
     ];
     for (const [i, pr] of presencas.entries()) {
       const id = `seed-presenca-${String(i + 1).padStart(2, "0")}`;
@@ -283,23 +278,12 @@ async function main(): Promise<void> {
         usuarioId: uid,
         usuarioNome: nomeUsuario,
         usuarioEmail: email,
-        // Campos legados em string, mantidos para o app Android continuar
-        // lendo o histórico de presenças (RNF-11).
-        dataEntrada: dataIso(entrada),
-        horaEntrada: horaCurta(entrada),
-        dataSaida: saida ? dataIso(saida) : "",
-        horaSaida: saida ? horaCurta(saida) : "",
-        // Campos NOVOS da web: o RF-04 exige "timestamps precisos", que as
-        // strings acima (precisão de minuto, sem fuso) não oferecem.
-        dataHoraEntrada: ts(entrada),
-        ...(saida ? { dataHoraSaida: ts(saida) } : {}),
-        // O Android valida a proximidade mas não registra onde o usuário
-        // estava, o que impede auditar a validação depois.
-        localizacaoEntrada: {
-          latitude: LOCAL_LABORATORIO.latitude,
-          longitude: LOCAL_LABORATORIO.longitude,
-          precisao: 12,
-        },
+        // Exatamente o que o app Android grava: strings no horário de
+        // Brasília. A web não registra presença, só lê (relatório, RF-14).
+        dataEntrada: dataNoLaboratorio(entrada),
+        horaEntrada: horaNoLaboratorio(entrada),
+        dataSaida: saida ? dataNoLaboratorio(saida) : "",
+        horaSaida: saida ? horaNoLaboratorio(saida) : "",
         status: saida ? "SAIU" : "PRESENTE",
       });
     }
@@ -414,33 +398,6 @@ async function main(): Promise<void> {
       });
     }
     console.log(`  ${solicitacoes.length} solicitações (1 PENDENTE).`);
-
-    // projetos: coleção NOVA da versão web (caso de uso "Gerenciar projetos").
-    // No Android o botão existe mas está desabilitado.
-    console.log("Gravando projetos...");
-    const projetos = [
-      {
-        nome: "Produção de bioetanol a partir de bagaço de cana",
-        descricao: "Hidrólise enzimática e fermentação de resíduos lignocelulósicos.",
-      },
-      {
-        nome: "Caracterização de proteases fúngicas",
-        descricao: "Isolamento e caracterização bioquímica de proteases de fungos filamentosos.",
-      },
-    ];
-    for (const [i, pj] of projetos.entries()) {
-      const id = `seed-projeto-${String(i + 1).padStart(2, "0")}`;
-      await setDoc(doc(db, COLECOES.PROJETOS, id), {
-        id,
-        nome: pj.nome,
-        descricao: pj.descricao,
-        // Só há um usuário no banco de teste; um projeto fica sem alunos para
-        // exercitar o caso vazio.
-        alunos: i === 0 ? [uid] : [],
-        dataCriacao: ts(emDias(-60)),
-      });
-    }
-    console.log(`  ${projetos.length} projetos.`);
 
     // configuracoes/documentos: documento único, datas em dd/MM/yyyy HH:mm.
     console.log("Gravando configuração de documentos...");

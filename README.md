@@ -3,13 +3,13 @@
 Versão web do aplicativo Android **LaProBqi** — sistema de gestão do Laboratório
 de Processos Bioquímicos e Fermentativos (DTA/UFV). Portabilidade desenvolvida
 como TCC (UFV, Ciência da Computação), conectada ao **mesmo projeto Firebase em
-produção** usado pelo app Android (RNF-11), sem migração de dados.
+produção** usado pelo app Android (RNF-10), sem migração de dados.
 
 ## Stack
 
 | Camada      | Tecnologia                                   |
 | ----------- | -------------------------------------------- |
-| Framework   | Next.js 14 (App Router)                      |
+| Framework   | Next.js 15 (App Router) + React 19           |
 | Linguagem   | TypeScript 5                                 |
 | Auth + BD   | Firebase Authentication + Cloud Firestore    |
 | UI          | Tailwind CSS (base para shadcn/ui)           |
@@ -52,18 +52,18 @@ src/
 │   └── utils.ts
 │
 ├── stores/               → estado global (Zustand)
-├── i18n/                 → configuração next-intl (RNF-10)
-└── middleware.ts         → proteção de rotas no servidor (RNF-03)
+├── i18n/                 → configuração next-intl (RNF-09)
+└── middleware.ts         → proteção de rotas no servidor (RNF-02)
 ```
 
 **Fluxo de uma operação:** `Apresentação (página/componente)` → `Service`
 (regras) → `Repository` (interface) → `Implementação Firestore` → `Firestore`.
 A apresentação nunca acessa o Firestore diretamente, e a lógica de negócio
 depende apenas das interfaces de repositório — o que permite trocar o banco no
-futuro alterando somente a camada de acesso a dados (RNF-08).
+futuro alterando somente a camada de acesso a dados (RNF-07).
 
 O domínio **Equipamentos** está implementado de ponta a ponta como referência.
-Cada novo domínio (reservas, estoque, presenças, projetos, documentos,
+Cada novo domínio (reservas, estoque, presenças, documentos,
 coordenador) adiciona seus arquivos nas respectivas camadas e registra a
 implementação do repositório em `repositories/index.ts`.
 
@@ -75,7 +75,7 @@ cp .env.example .env.local   # preencha com as credenciais do Firebase
 npm run dev                  # http://localhost:3000
 ```
 
-As credenciais do Firebase são lidas de variáveis de ambiente (RNF-05);
+As credenciais do Firebase são lidas de variáveis de ambiente (RNF-04);
 ver `.env.example`. O arquivo `.env.local` não é versionado.
 
 Onde encontrar cada credencial, a estrutura das coleções do Firestore, as
@@ -87,3 +87,5 @@ convenções de data e as Security Rules estão em **[docs/FIREBASE.md](docs/FIR
 - `npm run build` / `npm run start` — build e execução de produção
 - `npm run lint` — ESLint
 - `npm run typecheck` — checagem de tipos do TypeScript
+- `npm run test` / `npm run test:watch` — testes unitários (Vitest) dos modelos, services e da validação de sessão
+- `npm run test:regras` — testes das Security Rules do Firestore no emulador (precisa de Java 21+, como o Temurin; o script também acha o do Android Studio)

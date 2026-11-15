@@ -1,18 +1,22 @@
 import {
   BarChart3,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
-  Clock,
   FileText,
   FlaskConical,
-  FolderOpen,
   Home,
+  Megaphone,
+  SlidersHorizontal,
+  Star,
   UserCheck,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
 /**
- * Módulos do sistema, conforme a grade do protótipo. Fonte única usada tanto
+ * Módulos do sistema, conforme a grade do protótipo. Os textos ficam nas
+ * mensagens de tradução (RNF-09), não aqui. Fonte única usada tanto
  * pela navegação lateral quanto pela grade do painel inicial, para os dois não
  * saírem de sincronia.
  *
@@ -23,11 +27,11 @@ import {
  * flag.
  */
 export interface Modulo {
-  chave: string;
-  titulo: string;
-  /** Rótulo curto para a navegação lateral. */
-  rotuloNav: string;
-  descricao: string;
+  /**
+   * Identificador e chave das mensagens em `messages/*.json`:
+   * `modulos.<chave>.titulo`, `.nav` (rótulo curto da lateral) e `.descricao`.
+   */
+  chave: ChaveModulo;
   href: string;
   icone: LucideIcon;
   /** Exclusivo do perfil Coordenador (RF-03). */
@@ -35,87 +39,103 @@ export interface Modulo {
   disponivel: boolean;
 }
 
+export type ChaveModulo =
+  | "checklist"
+  | "estoque"
+  | "reserva"
+  | "registros"
+  | "pops"
+  | "avisos"
+  | "pontos"
+  | "membros"
+  | "gestao"
+  | "aprovar"
+  | "relatorio";
+
 export const MODULOS: Modulo[] = [
   {
-    chave: "presenca",
-    titulo: "Presença",
-    rotuloNav: "Presença",
-    descricao: "Check-in e check-out no laboratório",
-    href: "/presenca",
-    icone: Clock,
-    disponivel: false,
-  },
-  {
     chave: "estoque",
-    titulo: "Estoque de Reagentes",
-    rotuloNav: "Estoque",
-    descricao: "Inventário, entradas e alertas de validade",
     href: "/estoque",
     icone: FlaskConical,
-    disponivel: false,
+    disponivel: true,
   },
   {
     chave: "reserva",
-    titulo: "Reservar Equipamento",
-    rotuloNav: "Reservas",
-    descricao: "Agende e gerencie reservas",
     href: "/equipamentos",
     icone: CalendarDays,
     disponivel: true,
   },
   {
+    chave: "pops",
+    href: "/documentos",
+    icone: FileText,
+    disponivel: true,
+  },
+  {
+    // Exclusivo da web: o Coordenador publica, todos comentam e curtem.
+    chave: "avisos",
+    href: "/avisos",
+    icone: Megaphone,
+    disponivel: true,
+  },
+  {
     chave: "registros",
-    titulo: "Registros de Uso",
-    rotuloNav: "Registros",
-    descricao: "Histórico de uso dos equipamentos",
     href: "/registros",
     icone: ClipboardList,
     disponivel: false,
   },
   {
-    chave: "pops",
-    titulo: "POPs e Guias",
-    rotuloNav: "POPs e Guias",
-    descricao: "Documentos técnicos e manuais",
-    href: "/documentos",
-    icone: FileText,
+    // Placeholder também no Android, e sem RF no TCC: fica "Em breve" de
+    // propósito, registrado como trabalho futuro.
+    chave: "pontos",
+    href: "/pontos",
+    icone: Star,
     disponivel: false,
   },
   {
-    chave: "projetos",
-    titulo: "Gerenciar Projetos",
-    rotuloNav: "Projetos",
-    descricao: "Projetos de pesquisa e equipes",
-    href: "/projetos",
-    icone: FolderOpen,
+    // Não está no protótipo: nasceu da decisão de que só o Coordenador
+    // cadastra membros (não há autocadastro na web).
+    chave: "membros",
+    href: "/membros",
+    icone: Users,
     soCoordenador: true,
-    disponivel: false,
+    disponivel: true,
+  },
+  {
+    // Área de edição em tabela e importação por CSV, só do Coordenador.
+    chave: "gestao",
+    href: "/gestao",
+    icone: SlidersHorizontal,
+    soCoordenador: true,
+    disponivel: true,
   },
   {
     chave: "aprovar",
-    titulo: "Aprovar Cadastros",
-    rotuloNav: "Aprovações",
-    descricao: "Solicitações de acesso pendentes",
     href: "/aprovacoes",
     icone: UserCheck,
     soCoordenador: true,
-    disponivel: false,
+    disponivel: true,
   },
   {
     chave: "relatorio",
-    titulo: "Relatório de Presenças",
-    rotuloNav: "Relatórios",
-    descricao: "Estatísticas e exportação CSV",
     href: "/relatorio",
     icone: BarChart3,
     soCoordenador: true,
-    disponivel: false,
+    disponivel: true,
+  },
+  {
+    // Ocupa o lugar da Presença: o check-in ficou só no Android, mas o
+    // checklist de limpeza é uma autodeclaração e continua na web. Fica por
+    // último: Estoque, Reservas e POPs são o uso do dia a dia.
+    chave: "checklist",
+    href: "/checklist",
+    icone: ClipboardCheck,
+    disponivel: true,
   },
 ];
 
 /** Item "Início" da navegação lateral, que não é um módulo da grade. */
 export const ITEM_INICIO = {
-  rotuloNav: "Início",
   href: "/inicio",
   icone: Home,
 } as const;
@@ -123,9 +143,25 @@ export const ITEM_INICIO = {
 /**
  * Módulos visíveis para o perfil informado (RF-03). Alunos não veem sequer a
  * existência das funções de Coordenador — a proteção real fica nas Security
- * Rules do Firestore (RNF-04); esconder aqui é só para não oferecer o que a
- * pessoa não pode fazer.
+ * Rules do Firestore (RNF-03); esconder aqui é só para não oferecer o que a
+ * pessoa não pode fazer. `ocultos` são os módulos que o Coordenador escondeu
+ * de todos em Configurações (ex.: os ainda "Em breve").
  */
-export function modulosVisiveis(ehCoordenador: boolean): Modulo[] {
-  return MODULOS.filter((m) => !m.soCoordenador || ehCoordenador);
+export function modulosVisiveis(
+  ehCoordenador: boolean,
+  ocultos: readonly string[] = [],
+): Modulo[] {
+  return MODULOS.filter(
+    (m) => (!m.soCoordenador || ehCoordenador) && !ocultos.includes(m.chave),
+  );
+}
+
+/** Verdadeiro se a chave é de um módulo do sistema. */
+export function ehChaveModulo(chave: string): chave is ChaveModulo {
+  return MODULOS.some((m) => m.chave === chave);
+}
+
+/** Módulo a que pertence a rota atual, para saber se ela é exclusiva de Coordenador. */
+export function moduloDaRota(caminho: string): Modulo | undefined {
+  return MODULOS.find((m) => caminho === m.href || caminho.startsWith(`${m.href}/`));
 }

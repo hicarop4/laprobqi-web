@@ -2,127 +2,350 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Função auxiliar: verifica se é coordenador
-    function isCoordinator() {
-      return request.auth != null && 
-             get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.nivelAcesso == 'COORDENADOR';
+
+    // Perfil de quem faz a requisição. Só é usado depois de conferir que há
+    // alguém autenticado.
+    function caminhoPerfil() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
     }
-    
+
+    // Membro do laboratório: tem perfil em `usuarios` e o cadastro está
+    // liberado. Ter conta no Firebase Auth NÃO basta: qualquer pessoa cria uma
+    // pelo SDK com a chave pública do site, e a conta de um membro excluído
+    // continua existindo depois que o perfil some. Perfil sem `status` foi
+    // criado pelo Android e vale como aprovado.
+    // Ver docs/REGRAS_PENDENTES.md, item 12.
+    function ehMembro() {
+      return request.auth != null &&
+             exists(caminhoPerfil()) &&
+             get(caminhoPerfil()).data.get('status', 'APROVADO') == 'APROVADO';
+    }
+
+    // Função auxiliar: verifica se é coordenador (e com o cadastro liberado —
+    // um Coordenador suspenso perde os poderes junto com o acesso).
+    function isCoordinator() {
+      return ehMembro() &&
+             get(caminhoPerfil()).data.nivelAcesso == 'COORDENADOR';
+    }
+
     // Coleção usuarios
     match /usuarios/{userId} {
-      // Usuário lê o próprio documento; o Coordenador lê todos, pois precisa
-      // listar cadastros pendentes para aprovar ou rejeitar.
+      // Usuário lê o próprio documento — mesmo pendente ou rejeitado, pois é
+      // assim que o login descobre a situação do cadastro. O Coordenador lê
+      // todos, pois a tela Membros lista quem tem acesso ao sistema.
       allow read: if request.auth != null &&
                      (request.auth.uid == userId || isCoordinator());
-      
-      // Restrição de cadastro seletivo: ao se cadastrar, o usuário só pode
-      // criar o PRÓPRIO documento, sempre como ALUNO e nunca já aprovado.
-      // Sem isso, qualquer pessoa se cadastraria como COORDENADOR — era o
-      // comportamento anterior. Quem quer ser Coordenador abre uma solicitação
-      // em `solicitacoes_coordenador`, que só um Coordenador aprova.
+
+      // Cadastro seletivo: só o Coordenador cria perfis (decisão da
+      // coordenação — "o Aluno precisa ser cadastrado pelo Coordenador").
+      // A web cria a conta numa instância secundária do Auth e grava este
+      // documento com a sessão do Coordenador.
       //
-      // `status` é lido com valor padrão porque o app Android não conhece esse
-      // campo e não o envia; exigi-lo quebraria o cadastro em produção.
-      allow create: if request.auth != null && (
-                       isCoordinator() ||
-                       (request.auth.uid == userId &&
-                        request.resource.data.nivelAcesso == 'ALUNO' &&
-                        request.resource.data.get('status', 'PENDENTE') == 'PENDENTE')
+      // ⚠️ Fecha também a tela "Cadastrar" do app Android: lá a conta do Auth
+      // é criada, mas a gravação do perfil passa a ser recusada. Ver
+      // docs/REGRAS_PENDENTES.md, item 2.
+      allow create: if isCoordinator();
+
+      // O Coordenador altera qualquer perfil (nível de acesso, situação do
+      // cadastro, nome). O próprio usuário só mexe nas preferências da web —
+      // idioma da interface e a marca do primeiro acesso. É uma lista do que
+      // PODE mudar, não do que não pode: nome e e-mail também ficam com o
+      // Coordenador, porque o nome assina os checklists e o e-mail decide quem
+      // é promovido quando uma solicitação de Coordenador é aprovada.
+      // Ver docs/REGRAS_PENDENTES.md, itens 3 e 13.
+      allow update: if isCoordinator() || (
+                       request.auth != null &&
+                       request.auth.uid == userId &&
+                       request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['idioma', 'primeiroAcessoEm']) &&
+                       request.resource.data.get('idioma', 'pt-BR') in ['pt-BR', 'en'] &&
+                       (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['primeiroAcessoEm']) ||
+                        request.resource.data.primeiroAcessoEm == request.time)
                      );
-      
-      // Usuário NÃO pode alterar o nivelAcesso nem o próprio status de
-      // aprovação — sem congelar `status`, qualquer um se autoaprovaria.
-      // Coordenadores podem alterar ambos (aprovar/rejeitar cadastros).
-      allow update: if request.auth != null && (
-                       isCoordinator() ||
-                       (request.auth.uid == userId &&
-                        request.resource.data.nivelAcesso == resource.data.nivelAcesso &&
-                        request.resource.data.get('status', 'APROVADO')
-                          == resource.data.get('status', 'APROVADO'))
-                     );
-      
-      // Ninguém pode deletar usuários
-      allow delete: if false;
+
+      // O Coordenador exclui membros (a tela Membros), menos a si mesmo — senão
+      // o laboratório poderia ficar sem Coordenador por engano.
+      allow delete: if isCoordinator() && request.auth.uid != userId;
     }
-    
+
+    // Convites cancelados — NOVA na versão web. Guarda o UID da conta do
+    // Firebase Auth de quem teve o cadastro excluído, indexado pelo e-mail,
+    // porque o cliente não consegue apagar a conta; sem isso, o e-mail não
+    // poderia ser cadastrado de novo. O registro só nasce junto com a remoção
+    // do perfil, e some quando o Coordenador recadastra a pessoa.
+    match /convites_cancelados/{email} {
+      allow read, delete: if isCoordinator();
+      allow create: if isCoordinator() &&
+                       request.resource.data.uid is string &&
+                       request.resource.data.canceladoPorId == request.auth.uid &&
+                       !existsAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.uid));
+      allow update: if false;
+    }
+
     // Coleção equipamentos
     match /equipamentos/{equipamentoId} {
-      // Todos autenticados podem ler
-      allow read: if request.auth != null;
-      
-      // Apenas coordenadores podem criar/editar/deletar
-      allow create, update, delete: if isCoordinator();
+      // Todos os membros podem ler
+      allow read: if ehMembro();
+
+      // Apenas coordenadores podem criar e excluir
+      allow create, delete: if isCoordinator();
+
+      // Além do Coordenador, o dono de um uso muda o status — e só ele (RF-09).
+      // A web inicia e encerra o uso numa escrita única (batch) com o registro
+      // de uso; as funções abaixo conferem esse registro.
+      allow update: if isCoordinator() || iniciaUsoProprio() || encerraUsoProprio();
+
+      function soStatusEUso() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'usoAtualId']);
+      }
+
+      // Iniciar: o equipamento passa a EM_USO apontando para um registro aberto
+      // deste usuário e deste equipamento, criado na mesma escrita (getAfter).
+      function iniciaUsoProprio() {
+        let uso = getAfter(/databases/$(database)/documents/registros_uso/$(request.resource.data.usoAtualId)).data;
+        return ehMembro() && soStatusEUso() &&
+               request.resource.data.status == 'EM_USO' &&
+               uso.usuarioId == request.auth.uid &&
+               uso.equipamentoId == equipamentoId &&
+               uso.status == 'EM_ANDAMENTO';
+      }
+
+      // Encerrar: volta a DISPONIVEL, sem uso atual, e quem encerra é o dono do
+      // uso que estava gravado no equipamento.
+      function encerraUsoProprio() {
+        return ehMembro() && soStatusEUso() &&
+               request.resource.data.status == 'DISPONIVEL' &&
+               !('usoAtualId' in request.resource.data) &&
+               get(/databases/$(database)/documents/registros_uso/$(resource.data.usoAtualId)).data.usuarioId == request.auth.uid;
+      }
     }
-    
+
     // Coleção produtos
     match /produtos/{produtoId} {
-      // Todos autenticados podem ler e escrever
-      allow read, write: if request.auth != null;
+      // Todos os membros podem ler e escrever (como no Android)
+      allow read, write: if ehMembro();
     }
-    
+
     // Coleção reservas
     match /reservas/{reservaId} {
-      // Todos podem ler (para verificar disponibilidade)
-      allow read: if request.auth != null;
-      
-      // Usuário pode criar reservas com seu próprio usuarioId
-      allow create: if request.auth != null && 
-                       request.resource.data.usuarioId == request.auth.uid;
-      
-      // Usuário pode editar apenas suas reservas OU coordenador pode editar qualquer uma
-      allow update: if request.auth != null && 
-                       (resource.data.usuarioId == request.auth.uid || isCoordinator());
-      
+      // Todos os membros podem ler (para verificar disponibilidade)
+      allow read: if ehMembro();
+
+      // Membro cria reservas ativas, em seu nome, com fim depois do início; o
+      // Coordenador também reserva em nome de um membro (Gestão).
+      // Não se exige início no futuro aqui: o Android permite horários de
+      // hoje já passados, e recusar quebraria o app (a web valida antes).
+      allow create: if ehMembro() &&
+                       (request.resource.data.usuarioId == request.auth.uid || isCoordinator()) &&
+                       request.resource.data.status == 'ATIVA' &&
+                       request.resource.data.horaFim > request.resource.data.horaInicio &&
+                       grupoValido();
+
+      // Reserva de vários dias: um documento por dia, ligados por `grupoId`,
+      // com o período inteiro em `grupoInicio`/`grupoFim` (NOVO da web — ver
+      // docs/REGRAS_PENDENTES.md, item 15). O dia precisa caber no grupo, e o
+      // grupo só nasce no futuro: é o `grupoInicio` que libera cancelar os
+      // dias seguintes depois que a reserva começou, então ele não pode ser
+      // gravado já no passado.
+      function grupoValido() {
+        let d = request.resource.data;
+        return !d.keys().hasAny(['grupoId', 'grupoInicio', 'grupoFim']) || (
+                 d.grupoId is string &&
+                 d.grupoInicio is timestamp && d.grupoFim is timestamp &&
+                 d.grupoInicio > request.time &&
+                 d.grupoInicio <= d.horaInicio &&
+                 d.horaFim <= d.grupoFim
+               );
+      }
+
+      // Coordenador altera qualquer reserva. O dono, só a própria, sem trocar
+      // dono nem equipamento, e em três casos:
+      // - RF-08: alterar horário ou cancelar até 2 h antes do início — num dia
+      //   de reserva de vários dias, só cancelar (a web troca o horário de uma
+      //   reserva dessas cancelando os dias e gravando outros);
+      // - RF-09: finalizar a reserva depois que ela começou;
+      // - RF-09: encerrar antes da hora uma reserva de vários dias que já
+      //   começou, cancelando os dias que ainda não chegaram.
+      allow update: if isCoordinator() || (
+                       ehMembro() &&
+                       resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.usuarioId == resource.data.usuarioId &&
+                       request.resource.data.equipamentoId == resource.data.equipamentoId &&
+                       resource.data.status == 'ATIVA' &&
+                       (
+                         (resource.data.horaInicio > request.time + duration.value(2, 'h') &&
+                          request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly(['horaInicio', 'horaFim', 'dataReserva', 'dataFim', 'status']) &&
+                          (!('grupoId' in resource.data) ||
+                           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) &&
+                          request.resource.data.status in ['ATIVA', 'CANCELADA'] &&
+                          request.resource.data.horaFim > request.resource.data.horaInicio)
+                         ||
+                         (resource.data.horaInicio <= request.time &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+                          request.resource.data.status == 'FINALIZADA')
+                         ||
+                         ('grupoInicio' in resource.data &&
+                          resource.data.grupoInicio <= request.time &&
+                          resource.data.horaInicio > request.time &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+                          request.resource.data.status == 'CANCELADA')
+                       )
+                     );
+
       // Apenas coordenadores podem deletar
       allow delete: if isCoordinator();
     }
-    
+
     // Coleção registros_uso
     match /registros_uso/{registroId} {
-      // Usuário pode ler apenas seus registros OU coordenador pode ler todos
-      allow read: if request.auth != null && 
+      // Membro lê apenas seus registros OU coordenador lê todos
+      allow read: if ehMembro() &&
                      (resource.data.usuarioId == request.auth.uid || isCoordinator());
-      
-      // Usuário pode criar registros com seu próprio usuarioId
-      allow create: if request.auth != null && 
-                       request.resource.data.usuarioId == request.auth.uid;
-      
-      // Usuário pode atualizar apenas seus registros (finalizar uso)
-      allow update: if request.auth != null && 
-                       resource.data.usuarioId == request.auth.uid;
-      
+
+      // Membro cria registros em seu nome, ligados a uma reserva sua (RF-09)
+      allow create: if ehMembro() &&
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       get(/databases/$(database)/documents/reservas/$(request.resource.data.reservaId)).data.usuarioId == request.auth.uid;
+
+      // Membro pode atualizar apenas seus registros em andamento (finalizar
+      // uso). A web grava o registro com o id da reserva; uma segunda gravação
+      // do mesmo registro (outra aba) vira atualização, e um uso já
+      // FINALIZADO não pode ser reaberto. Ver docs/REGRAS_PENDENTES.md, item 16.
+      allow update: if ehMembro() &&
+                       resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       resource.data.status == 'EM_ANDAMENTO';
+
       // Apenas coordenadores podem deletar
       allow delete: if isCoordinator();
     }
-    
-    match /configuracoes/documentos {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
+
+    // Checklist de limpeza — NOVO na versão web. Todos os membros leem; só o
+    // Coordenador define os itens.
+    match /configuracoes/checklist {
+      allow read: if ehMembro();
+      allow write: if isCoordinator();
     }
-    
+
+    // Módulos ocultos do menu — NOVO na versão web. Todos os membros leem (o
+    // menu de cada um depende dele); só o Coordenador escolhe.
+    match /configuracoes/modulos {
+      allow read: if ehMembro();
+      allow write: if isCoordinator();
+    }
+
+    // Checklists de limpeza enviados — NOVA na versão web. Cada membro lê os
+    // próprios e o Coordenador lê todos. O envio é imutável e precisa levar o
+    // horário do servidor, para ninguém registrar uma data inventada; nome e
+    // e-mail precisam ser os do autor, para ninguém assinar por outra pessoa.
+    match /checklists_limpeza/{envioId} {
+      allow read: if ehMembro() &&
+                     (resource.data.usuarioId == request.auth.uid || isCoordinator());
+      allow create: if ehMembro() &&
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.usuarioEmail == request.auth.token.email &&
+                       request.resource.data.usuarioNome ==
+                         get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.nome &&
+                       request.resource.data.enviadoEm == request.time &&
+                       request.resource.data.itens is list &&
+                       request.resource.data.itens.size() > 0 &&
+                       request.resource.data.itens.size() <= 20;
+      allow update: if false;
+      allow delete: if isCoordinator();
+    }
+
+    // Pasta de documentos (RF-16): todos os membros leem, só o Coordenador
+    // configura.
+    // ⚠️ No Android o botão "Configurar" aparece para qualquer membro; o
+    // Aluno passa a receber erro ao salvar. Ver docs/REGRAS_PENDENTES.md, item 10.
+    match /configuracoes/documentos {
+      allow read: if ehMembro();
+      allow write: if isCoordinator();
+    }
+
+    // Coleção NOVA da versão web: histórico das quantidades do estoque.
+    // Qualquer membro grava (todos movimentam o estoque), mas só em nome
+    // próprio, com o nome do perfil e o horário do servidor. Ninguém edita
+    // nem apaga: é um registro de auditoria. Só o Coordenador lê (relatório).
+    match /movimentacoes_estoque/{movimentacaoId} {
+      allow read: if isCoordinator();
+      allow create: if ehMembro() &&
+                       request.resource.data.keys().hasOnly([
+                         'produtoId', 'produtoNome', 'unidade', 'tipo',
+                         'quantidadeAnterior', 'quantidadeNova',
+                         'usuarioId', 'usuarioNome', 'dataHora'
+                       ]) &&
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.usuarioNome ==
+                         get(caminhoPerfil()).data.nome &&
+                       request.resource.data.dataHora == request.time &&
+                       request.resource.data.tipo in
+                         ['CADASTRO', 'ENTRADA', 'SAIDA', 'AJUSTE', 'EXCLUSAO'];
+      allow update, delete: if false;
+    }
+
+    // Coleção NOVA da versão web: mural de avisos. O Coordenador publica,
+    // edita, fixa e apaga; os outros membros só leem. O texto é markdown e
+    // só vira HTML na tela, por um renderizador que não aceita HTML cru.
+    function textoValido(valor, maximo) {
+      return valor is string && valor.size() > 0 && valor.size() <= maximo;
+    }
+
+    function nomeDoPerfil() {
+      return get(caminhoPerfil()).data.nome;
+    }
+
+    match /avisos/{avisoId} {
+      allow read: if ehMembro();
+
+      allow create: if isCoordinator() &&
+                       request.resource.data.keys().hasOnly([
+                         'titulo', 'conteudo', 'fixado', 'autorId', 'autorNome',
+                         'criadoEm'
+                       ]) &&
+                       textoValido(request.resource.data.titulo, 150) &&
+                       textoValido(request.resource.data.conteudo, 20000) &&
+                       request.resource.data.fixado is bool &&
+                       request.resource.data.autorId == request.auth.uid &&
+                       request.resource.data.autorNome == nomeDoPerfil() &&
+                       request.resource.data.criadoEm == request.time;
+
+      // Edição: só texto, fixação e a marca de editado.
+      allow update: if isCoordinator() &&
+                       request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['titulo', 'conteudo', 'fixado', 'editadoEm']) &&
+                       textoValido(request.resource.data.titulo, 150) &&
+                       textoValido(request.resource.data.conteudo, 20000) &&
+                       request.resource.data.fixado is bool &&
+                       request.resource.data.editadoEm == request.time;
+
+      allow delete: if isCoordinator();
+    }
+
     match /logs_reservas/{logId} {
-      // Usuários autenticados podem ler
-      allow read: if request.auth != null;
-      
-      // Usuários autenticados podem criar logs
-      allow create: if request.auth != null;
-      
+      // Membros podem ler
+      allow read: if ehMembro();
+
+      // Membros podem criar logs
+      allow create: if ehMembro();
+
       // Apenas coordenadores podem atualizar/deletar
       allow update, delete: if isCoordinator();
     }
-    
-    match /presencas_lab/{presencaId} {
-      // Anyone authenticated can read all attendance records
-      allow read: if request.auth != null;
 
-      // Anyone authenticated can create attendance (check-in)
-      allow create: if request.auth != null 
+    match /presencas_lab/{presencaId} {
+      // Any lab member can read all attendance records
+      allow read: if ehMembro();
+
+      // Any lab member can create their own attendance (check-in)
+      allow create: if ehMembro()
         && request.resource.data.usuarioId == request.auth.uid;
 
-      // Users can update their own attendance (check-out)
+      // Members can update their own attendance (check-out)
       // Coordinators can update any attendance
-      allow update: if request.auth != null && (
+      allow update: if ehMembro() && (
         resource.data.usuarioId == request.auth.uid ||
         isCoordinator()
       );
@@ -130,26 +353,32 @@ service cloud.firestore {
       // Only coordinators can delete attendance records
       allow delete: if isCoordinator();
     }
-    
-    // Coleção projetos — NOVA na versão web (caso de uso "Gerenciar projetos").
-    // Todos os autenticados leem (o aluno precisa ver os projetos em que está);
-    // apenas o Coordenador cria, edita e exclui.
-    match /projetos/{projetoId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if isCoordinator();
-    }
-    
+
     // Coleção solicitacoes_coordenador
+    // Quem pede o perfil de Coordenador ainda não é membro (não tem perfil),
+    // então estas regras não usam ehMembro(). Ver docs/REGRAS_PENDENTES.md,
+    // item 14.
     match /solicitacoes_coordenador/{solicitacaoId} {
-      // Todos autenticados podem ler (para verificar se email já foi solicitado)
-      allow read: if request.auth != null;
-      
-      // Qualquer autenticado pode criar solicitação
-      allow create: if request.auth != null;
-      
+      // O Coordenador lê todas; quem pediu lê as do próprio e-mail (o Android
+      // confere se o e-mail já tem pedido pendente).
+      allow read: if isCoordinator() ||
+                     (request.auth != null &&
+                      resource.data.email == request.auth.token.email);
+
+      // O pedido é sempre para o e-mail da própria conta, nasce pendente e só
+      // com os campos que o Android grava. Sem isso, qualquer conta pedia o
+      // perfil para um e-mail de terceiros — ou já gravava o pedido aprovado —,
+      // e aprovar criaria a conta desse e-mail já como Coordenador.
+      allow create: if request.auth != null &&
+                       request.auth.token.email is string &&
+                       request.resource.data.email is string &&
+                       request.resource.data.email.lower() == request.auth.token.email.lower() &&
+                       request.resource.data.status == 'PENDENTE' &&
+                       request.resource.data.keys().hasOnly(['nome', 'email', 'status', 'dataSolicitacao']);
+
       // Apenas coordenadores podem atualizar (aprovar/rejeitar)
       allow update: if isCoordinator();
-      
+
       // Apenas coordenadores podem deletar
       allow delete: if isCoordinator();
     }

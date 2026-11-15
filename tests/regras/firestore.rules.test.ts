@@ -457,3 +457,106 @@ describe("solicitação de perfil Coordenador", () => {
     );
   });
 });
+
+describe("histórico do estoque (movimentacoes_estoque)", () => {
+  const movimentacao = (usuarioId: string, usuarioNome: string) => ({
+    produtoId: "p1",
+    produtoNome: "Glicose",
+    unidade: "kg",
+    tipo: "SAIDA",
+    quantidadeAnterior: 5,
+    quantidadeNova: 3,
+    usuarioId,
+    usuarioNome,
+    dataHora: serverTimestamp(),
+  });
+
+  it("o Aluno registra a própria movimentação, com o nome do perfil e o horário do servidor", async () => {
+    await assertSucceeds(
+      addDoc(collection(como("aluno"), "movimentacoes_estoque"), movimentacao("aluno", "Aluno")),
+    );
+  });
+
+  it("recusa movimentação em nome de outro, com nome trocado ou horário inventado", async () => {
+    const colecao = collection(como("aluno"), "movimentacoes_estoque");
+    await assertFails(addDoc(colecao, movimentacao("outro", "Aluno")));
+    await assertFails(addDoc(colecao, movimentacao("aluno", "Outro Nome")));
+    await assertFails(
+      addDoc(colecao, { ...movimentacao("aluno", "Aluno"), dataHora: Timestamp.fromMillis(0) }),
+    );
+    await assertFails(addDoc(colecao, { ...movimentacao("aluno", "Aluno"), tipo: "QUALQUER" }));
+  });
+
+  it("conta sem perfil não registra", async () => {
+    await assertFails(
+      addDoc(collection(como("intruso"), "movimentacoes_estoque"), movimentacao("intruso", "")),
+    );
+  });
+
+  it("só o Coordenador lê, e ninguém edita ou apaga", async () => {
+    await ambiente.withSecurityRulesDisabled(async (contexto) => {
+      await setDoc(doc(banco(contexto), "movimentacoes_estoque/m1"), {
+        ...movimentacao("aluno", "Aluno"),
+        dataHora: Timestamp.now(),
+      });
+    });
+    await assertFails(getDoc(doc(como("aluno"), "movimentacoes_estoque/m1")));
+    await assertSucceeds(getDoc(doc(como("coordenador"), "movimentacoes_estoque/m1")));
+    await assertFails(
+      updateDoc(doc(como("coordenador"), "movimentacoes_estoque/m1"), { quantidadeNova: 99 }),
+    );
+    await assertFails(deleteDoc(doc(como("coordenador"), "movimentacoes_estoque/m1")));
+  });
+});
+
+describe("mural de avisos", () => {
+  const aviso = (autorId: string, autorNome: string) => ({
+    titulo: "Reunião sexta",
+    conteudo: "Pauta: **limpeza** e [planilha](https://exemplo.com).",
+    fixado: false,
+    autorId,
+    autorNome,
+    criadoEm: serverTimestamp(),
+  });
+
+  async function semear() {
+    await ambiente.withSecurityRulesDisabled(async (contexto) => {
+      await setDoc(doc(banco(contexto), "avisos/a1"), {
+        ...aviso("coord", "Coordenadora"),
+        criadoEm: Timestamp.now(),
+      });
+    });
+  }
+
+  it("só o Coordenador publica, em nome próprio e só com os campos do aviso", async () => {
+    await assertSucceeds(addDoc(collection(como("coordenador"), "avisos"), aviso("coord", "Coordenadora")));
+    await assertFails(addDoc(collection(como("aluno"), "avisos"), aviso("aluno", "Aluno")));
+    await assertFails(addDoc(collection(como("coordenador"), "avisos"), aviso("aluno", "Coordenadora")));
+    await assertFails(
+      addDoc(collection(como("coordenador"), "avisos"), { ...aviso("coord", "Coordenadora"), html: "<b>" }),
+    );
+    await assertFails(
+      addDoc(collection(como("coordenador"), "avisos"), { ...aviso("coord", "Coordenadora"), titulo: "" }),
+    );
+  });
+
+  it("membros leem; conta sem perfil não", async () => {
+    await semear();
+    await assertSucceeds(getDoc(doc(como("aluno"), "avisos/a1")));
+    await assertFails(getDoc(doc(como("intruso"), "avisos/a1")));
+  });
+
+  it("o Aluno não altera nem apaga avisos", async () => {
+    await semear();
+    await assertFails(updateDoc(doc(como("aluno"), "avisos/a1"), { titulo: "Mudei", editadoEm: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(como("aluno"), "avisos/a1")));
+  });
+
+  it("o Coordenador edita o texto com a marca de editado, e apaga", async () => {
+    await semear();
+    const ref = doc(como("coordenador"), "avisos/a1");
+    await assertSucceeds(updateDoc(ref, { titulo: "Novo", editadoEm: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { autorId: "aluno", editadoEm: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+});

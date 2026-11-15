@@ -22,4 +22,14 @@ export const COLECOES = {
    * e-mail, para o Coordenador poder cadastrar a mesma pessoa de novo.
    */
   CONVITES_CANCELADOS: "convites_cancelados",
+  /**
+   * Coleção NOVA da versão web: histórico das quantidades do estoque
+   * (cadastro, entrada, saída, ajuste e exclusão), lido no relatório.
+   */
+  MOVIMENTACOES_ESTOQUE: "movimentacoes_estoque",
+  /**
+   * Coleção NOVA da versão web: mural de avisos do Coordenador, com a
+   * subcoleção `comentarios` em cada aviso.
+   */
+  AVISOS: "avisos",
 } as const;

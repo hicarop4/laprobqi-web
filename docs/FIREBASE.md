@@ -277,6 +277,41 @@ todas as outras. Ver seção 5.
 | `dataHoraCancelamento` | **Timestamp**  |                                     |
 | `motivoCancelamento`   | string         |                                     |
 
+### `movimentacoes_estoque/{id}` — histórico do estoque (NOVA, só web)
+
+Uma entrada por mudança de quantidade feita pela web: cadastro, entrada,
+saída, ajuste de inventário (Gestão) e exclusão. O app Android não grava aqui.
+Qualquer membro cria (em nome próprio, com o horário do servidor); só o
+Coordenador lê, no relatório; ninguém edita nem apaga.
+
+| Campo                | Tipo Firestore | Observação                                             |
+| -------------------- | -------------- | ------------------------------------------------------ |
+| `produtoId`          | string         |                                                        |
+| `produtoNome`        | string         | nome no momento da movimentação                        |
+| `unidade`            | string         |                                                        |
+| `tipo`               | string         | `CADASTRO` \| `ENTRADA` \| `SAIDA` \| `AJUSTE` \| `EXCLUSAO` |
+| `quantidadeAnterior` | number \| null | `null` no cadastro                                     |
+| `quantidadeNova`     | number \| null | `null` na exclusão                                     |
+| `usuarioId`          | string         | = `request.auth.uid`                                   |
+| `usuarioNome`        | string         | = nome do perfil                                       |
+| `dataHora`           | **Timestamp**  | `serverTimestamp()`                                    |
+
+### `avisos/{id}` — mural de avisos (NOVA, só web)
+
+O Coordenador publica, edita, fixa e apaga avisos; os outros membros leem.
+Texto em markdown, exibido sem HTML cru e com links e imagens filtrados (só
+`https` em imagens).
+
+| Campo       | Tipo Firestore | Observação                             |
+| ----------- | -------------- | -------------------------------------- |
+| `titulo`    | string         | até 150 caracteres                     |
+| `conteudo`  | string         | markdown, até 20.000 caracteres        |
+| `fixado`    | boolean        | fixados ficam no topo                  |
+| `autorId`   | string         | = `request.auth.uid` (Coordenador)     |
+| `autorNome` | string         | = nome do perfil                       |
+| `criadoEm`  | **Timestamp**  | `serverTimestamp()`                    |
+| `editadoEm` | **Timestamp**  | presente depois da primeira edição     |
+
 ### `configuracoes/documentos` — documento único, ID fixo `documentos`
 
 | Campo                 | Tipo Firestore | Observação                       |

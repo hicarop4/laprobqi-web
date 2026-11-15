@@ -136,14 +136,15 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
     await updateDoc(doc(this.colecao, id), { primeiroAcessoEm: serverTimestamp() });
   }
 
-  async cancelarConvite(usuario: Usuario, canceladoPorId: string): Promise<void> {
+  async removerPerfil(usuario: Usuario, removidoPorId: string): Promise<void> {
     // Em lote: o perfil não some sem que o UID da conta fique guardado.
     const lote = writeBatch(this.firestore);
     lote.set(this.docConviteCancelado(usuario.email), {
       uid: usuario.id,
       email: usuario.email,
       canceladoEm: serverTimestamp(),
-      canceladoPorId,
+      // Nome do campo conferido pelas regras.
+      canceladoPorId: removidoPorId,
     });
     lote.delete(doc(this.colecao, usuario.id));
     await lote.commit();

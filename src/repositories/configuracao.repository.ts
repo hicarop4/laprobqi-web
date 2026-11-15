@@ -4,7 +4,7 @@ import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 /**
  * CAMADA DE ACESSO A DADOS — contrato das configurações do laboratório
  * (coleção `configuracoes`, um documento por assunto): o checklist de
- * limpeza e a pasta de documentos (RF-16).
+ * limpeza, a pasta de documentos (RF-16) e os módulos ocultos.
  */
 export interface ConfiguracaoRepository {
   /**
@@ -27,4 +27,13 @@ export interface ConfiguracaoRepository {
 
   /** Substitui a configuração da pasta. Escrita exclusiva do Coordenador. */
   salvarDocumentos(configuracao: ConfiguracaoDocumentos): Promise<void>;
+
+  /**
+   * Chaves dos módulos que o Coordenador ocultou do menu e do painel, a cada
+   * alteração. Lista vazia enquanto ninguém ocultou nada.
+   */
+  escutarModulosOcultos(aoReceber: AoReceber<string[]>, aoFalhar: AoFalhar): CancelarEscuta;
+
+  /** Substitui a lista de módulos ocultos. Escrita exclusiva do Coordenador. */
+  salvarModulosOcultos(chaves: string[], atualizadoPorId: string): Promise<void>;
 }

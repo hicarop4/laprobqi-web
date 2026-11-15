@@ -7,6 +7,7 @@ import { Check, Send } from "lucide-react";
 import { ChecklistIncompletoError, checklistService } from "@/services/checklist.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import type { Usuario } from "@/models/usuario";
+import { CHECKLIST_PADRAO } from "@/models/checklist";
 import { Botao } from "@/components/ui/botao";
 import { Cartao, TituloCartao } from "@/components/ui/cartao";
 import { Alerta } from "@/components/ui/alerta";
@@ -20,6 +21,14 @@ import { cn } from "@/lib/utils";
  */
 export function FormularioChecklist({ usuario }: { usuario: Usuario }) {
   const t = useTranslations("checklist");
+  // A lista provisória é texto do sistema e sai no idioma da tela; os itens
+  // que o Coordenador escreve são do laboratório e aparecem como ele gravou.
+  // O envio guarda sempre o texto original, que é o que o service confere.
+  const padraoTraduzido = t.raw("padrao") as string[];
+  const rotulo = (item: string) => {
+    const i = CHECKLIST_PADRAO.indexOf(item);
+    return i >= 0 ? (padraoTraduzido[i] ?? item) : item;
+  };
   const { dados, carregando, erro: erroCarregar } = useTempoReal(checklistService.escutar, []);
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [enviando, setEnviando] = useState(false);
@@ -88,7 +97,7 @@ export function FormularioChecklist({ usuario }: { usuario: Usuario }) {
                       disabled={enviando}
                       className="h-5 w-5 shrink-0 accent-positivo"
                     />
-                    <span className="text-[14px] font-semibold text-tinta">{item}</span>
+                    <span className="text-[14px] font-semibold text-tinta">{rotulo(item)}</span>
                   </label>
                 </li>
               );

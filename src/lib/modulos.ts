@@ -6,6 +6,7 @@ import {
   FileText,
   FlaskConical,
   Home,
+  SlidersHorizontal,
   Star,
   UserCheck,
   Users,
@@ -45,6 +46,7 @@ export type ChaveModulo =
   | "pops"
   | "pontos"
   | "membros"
+  | "gestao"
   | "aprovar"
   | "relatorio";
 
@@ -99,6 +101,14 @@ export const MODULOS: Modulo[] = [
     disponivel: true,
   },
   {
+    // Área de edição em tabela e importação por CSV, só do Coordenador.
+    chave: "gestao",
+    href: "/gestao",
+    icone: SlidersHorizontal,
+    soCoordenador: true,
+    disponivel: true,
+  },
+  {
     chave: "aprovar",
     href: "/aprovacoes",
     icone: UserCheck,
@@ -124,10 +134,21 @@ export const ITEM_INICIO = {
  * Módulos visíveis para o perfil informado (RF-03). Alunos não veem sequer a
  * existência das funções de Coordenador — a proteção real fica nas Security
  * Rules do Firestore (RNF-03); esconder aqui é só para não oferecer o que a
- * pessoa não pode fazer.
+ * pessoa não pode fazer. `ocultos` são os módulos que o Coordenador escondeu
+ * de todos em Configurações (ex.: os ainda "Em breve").
  */
-export function modulosVisiveis(ehCoordenador: boolean): Modulo[] {
-  return MODULOS.filter((m) => !m.soCoordenador || ehCoordenador);
+export function modulosVisiveis(
+  ehCoordenador: boolean,
+  ocultos: readonly string[] = [],
+): Modulo[] {
+  return MODULOS.filter(
+    (m) => (!m.soCoordenador || ehCoordenador) && !ocultos.includes(m.chave),
+  );
+}
+
+/** Verdadeiro se a chave é de um módulo do sistema. */
+export function ehChaveModulo(chave: string): chave is ChaveModulo {
+  return MODULOS.some((m) => m.chave === chave);
 }
 
 /** Módulo a que pertence a rota atual, para saber se ela é exclusiva de Coordenador. */

@@ -8,6 +8,8 @@ import { LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ITEM_INICIO, modulosVisiveis } from "@/lib/modulos";
 import { Logo } from "@/components/layout/logo";
+import { IndicadorNavegacao } from "@/components/layout/indicador-navegacao";
+import { useModulosOcultos } from "@/hooks/use-modulos-ocultos";
 
 /**
  * Navegação lateral do protótipo (256 px). Marca o item da rota atual e oculta
@@ -31,7 +33,7 @@ export function NavegacaoLateral({
   const tModulos = useTranslations("modulos");
   const tComum = useTranslations("comum");
   const caminho = usePathname();
-  const modulos = modulosVisiveis(ehCoordenador);
+  const modulos = modulosVisiveis(ehCoordenador, useModulosOcultos());
 
   const estiloItem = (ativo: boolean) =>
     cn(
@@ -69,6 +71,7 @@ export function NavegacaoLateral({
         >
           <ITEM_INICIO.icone aria-hidden className="h-[19px] w-[19px] shrink-0" />
           <span className="flex-1">{t("inicio")}</span>
+          <IndicadorNavegacao />
         </Link>
 
         {modulos.map((modulo) => {
@@ -101,6 +104,7 @@ export function NavegacaoLateral({
             >
               <Icone aria-hidden className="h-[19px] w-[19px] shrink-0" />
               <span className="flex-1">{tModulos(`${modulo.chave}.nav`)}</span>
+              <IndicadorNavegacao />
             </Link>
           );
         })}
@@ -115,6 +119,7 @@ export function NavegacaoLateral({
         >
           <Settings aria-hidden className="h-[19px] w-[19px] shrink-0" />
           <span className="flex-1">{t("configuracoes")}</span>
+          <IndicadorNavegacao />
         </Link>
         <button
           type="button"

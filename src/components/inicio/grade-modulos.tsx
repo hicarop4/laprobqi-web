@@ -8,6 +8,8 @@ import { modulosVisiveis, type Modulo } from "@/lib/modulos";
 import { isCoordenador } from "@/models/usuario";
 import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "@/lib/utils";
+import { IndicadorNavegacao } from "@/components/layout/indicador-navegacao";
+import { useModulosOcultos } from "@/hooks/use-modulos-ocultos";
 
 /**
  * Grade de módulos do painel inicial, conforme o protótipo. Módulos exclusivos
@@ -19,7 +21,7 @@ import { cn } from "@/lib/utils";
 export function GradeModulos() {
   const t = useTranslations("inicio");
   const usuario = useAuthStore((s) => s.usuario);
-  const modulos = modulosVisiveis(isCoordenador(usuario));
+  const modulos = modulosVisiveis(isCoordenador(usuario), useModulosOcultos());
 
   return (
     <>
@@ -97,9 +99,10 @@ function CartaoModulo({ modulo }: { modulo: Modulo }) {
   return (
     <Link
       href={modulo.href}
-      className="flex h-full items-start gap-4 rounded-cartao border border-contorno bg-white p-5 shadow-cartao transition hover:-translate-y-0.5 hover:border-ouro-borda hover:shadow-cartao-alto"
+      className="flex h-full items-start gap-4 rounded-cartao border border-contorno bg-white p-5 shadow-cartao transition hover:border-ouro-borda hover:shadow-cartao-alto"
     >
       {conteudo}
+      <IndicadorNavegacao className="mt-1 h-[18px] w-[18px]" />
       <ChevronRight aria-hidden className="mt-1 h-[18px] w-[18px] shrink-0 text-tinta-tenue" />
     </Link>
   );

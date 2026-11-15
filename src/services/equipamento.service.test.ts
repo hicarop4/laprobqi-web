@@ -66,7 +66,13 @@ function montar(ativas: Reserva[] = []) {
       cancelados.push(id);
     },
   };
-  return { servico: new EquipamentoService(repo, reservas), criados, editados, excluidos, cancelados };
+  return {
+    servico: new EquipamentoService(repo, reservas),
+    criados,
+    editados,
+    excluidos,
+    cancelados,
+  };
 }
 
 describe("EquipamentoService.cadastrar e editar (RF-10)", () => {
@@ -95,7 +101,9 @@ describe("EquipamentoService.cadastrar e editar (RF-10)", () => {
     "recusa POP que não é link http(s): %s",
     async (linkPop) => {
       const { servico, editados } = montar();
-      await expect(servico.editar("e1", { nome: "Autoclave", descricao: "", linkPop })).rejects.toMatchObject({
+      await expect(
+        servico.editar("e1", { nome: "Autoclave", descricao: "", linkPop }),
+      ).rejects.toMatchObject({
         motivo: "pop-invalido",
       });
       expect(editados).toHaveLength(0);
@@ -129,5 +137,45 @@ describe("EquipamentoService.excluir (fluxo 2a)", () => {
     await servico.excluir("e1", true, agora);
     expect(cancelados).toEqual(["r1"]);
     expect(excluidos).toEqual(["e1"]);
+  });
+});
+
+describe("EquipamentoService.importar (Gestão)", () => {
+  it("cria e atualiza, e lista as linhas recusadas sem parar as outras", async () => {
+    const { servico, criados, editados } = montar();
+    const resultado = await servico.importar([
+      { linha: 2, nome: "Estufa", situacao: "novo", dados: { nome: "Estufa", descricao: "" } },
+      {
+        linha: 3,
+        nome: "Autoclave",
+        situacao: "atualizar",
+        alvoId: "e1",
+        mudancas: ["descricao"],
+        dados: { nome: "Autoclave", descricao: "75 L" },
+      },
+      { linha: 4, nome: " ", situacao: "novo", dados: { nome: " ", descricao: "" } },
+      {
+        linha: 5,
+        nome: "Banho",
+        situacao: "novo",
+        dados: { nome: "Banho", descricao: "", linkPop: "javascript:alert(1)" },
+      },
+      {
+        linha: 6,
+        nome: "Igual",
+        situacao: "igual",
+        alvoId: "e2",
+        dados: { nome: "Igual", descricao: "" },
+      },
+    ]);
+    expect(resultado).toEqual({
+      gravados: 2,
+      falhas: [
+        { linha: 4, nome: " " },
+        { linha: 5, nome: "Banho" },
+      ],
+    });
+    expect(criados.map((c) => c.nome)).toEqual(["Estufa"]);
+    expect(editados).toEqual([{ id: "e1", dados: { nome: "Autoclave", descricao: "75 L" } }]);
   });
 });

@@ -8,6 +8,7 @@ import {
   type Produto,
 } from "@/models/produto";
 import type { ProdutoRepository } from "@/repositories/produto.repository";
+import type { LinhaPlano } from "@/models/importacao";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 export type MotivoProdutoInvalido =
@@ -89,7 +90,10 @@ export class ProdutoService {
   async cadastrar(dados: NovoProduto): Promise<Produto> {
     const validos = validarDados(dados);
     if (!naoNegativo(validos.quantidade)) throw new ProdutoInvalidoError("quantidade-invalida");
-    return this.repo.criarProduto({ ...validos, quantidade: arredondarQuantidade(validos.quantidade) });
+    return this.repo.criarProduto({
+      ...validos,
+      quantidade: arredondarQuantidade(validos.quantidade),
+    });
   }
 
   /**
@@ -117,6 +121,44 @@ export class ProdutoService {
   }
 
   /**
+   * Ajuste de inventário pela Gestão do Coordenador: grava a quantidade
+   * contada, em vez de somar ou subtrair.
+   *
+   * @throws {ProdutoInvalidoError}
+   */
+  async ajustarQuantidade(id: string, quantidade: number): Promise<number> {
+    if (!naoNegativo(quantidade)) throw new ProdutoInvalidoError("quantidade-invalida");
+    const nova = arredondarQuantidade(quantidade);
+    return this.repo.alterarQuantidade(id, () => nova);
+  }
+
+  /**
+   * Grava as linhas válidas de uma importação por CSV (ver
+   * `models/importacao.ts`), uma a uma: uma falha não desfaz as anteriores e
+   * fica listada no resultado.
+   */
+  async importar(linhas: LinhaPlano<NovoProduto>[]): Promise<ResultadoImportacao> {
+    const resultado: ResultadoImportacao = { gravados: 0, falhas: [] };
+    for (const linha of linhas) {
+      if (!linha.dados || (linha.situacao !== "novo" && linha.situacao !== "atualizar")) continue;
+      try {
+        if (linha.situacao === "novo") {
+          await this.cadastrar(linha.dados);
+        } else {
+          const { quantidade, ...dados } = linha.dados;
+          await this.editar(linha.alvoId!, dados);
+          if (linha.mudancas?.includes("quantidade"))
+            await this.ajustarQuantidade(linha.alvoId!, quantidade);
+        }
+        resultado.gravados++;
+      } catch {
+        resultado.falhas.push({ linha: linha.linha, nome: linha.nome });
+      }
+    }
+    return resultado;
+  }
+
+  /**
    * Retira a quantidade do estoque (RF-11). A conferência com o disponível é
    * feita dentro da transação, com o total do banco, e não com o da tela.
    *
@@ -131,6 +173,12 @@ export class ProdutoService {
       return nova;
     });
   }
+}
+
+/** Resultado de uma importação: quantas linhas gravaram e quais falharam. */
+export interface ResultadoImportacao {
+  gravados: number;
+  falhas: { linha: number; nome: string }[];
 }
 
 /** Instância padrão pronta para uso na camada de apresentação. */

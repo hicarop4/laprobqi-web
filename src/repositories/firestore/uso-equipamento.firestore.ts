@@ -39,6 +39,12 @@ function camposFim(fim: Date) {
  * CAMADA DE ACESSO A DADOS — implementação Firestore do
  * {@link UsoEquipamentoRepository}. Cada operação é um `writeBatch`: ou os
  * três documentos mudam, ou nenhum.
+ *
+ * O registro de uso tem o **mesmo id da reserva** (uma reserva, um uso). Com
+ * id aleatório, duas abas abertas conferiam "não há uso aberto" ao mesmo
+ * tempo e criavam dois registros; só um era encerrado, e o equipamento podia
+ * ficar preso em "Em uso". Com o id fixo, a segunda gravação cai no mesmo
+ * documento, e as regras não deixam reabrir um uso já encerrado.
  */
 export class UsoEquipamentoRepositoryFirestore implements UsoEquipamentoRepository {
   constructor(private readonly firestore: Firestore = db) {}
@@ -96,7 +102,7 @@ export class UsoEquipamentoRepositoryFirestore implements UsoEquipamentoReposito
     inicio: Date,
     marcarEquipamento: boolean,
   ): Promise<RegistroUso> {
-    const ref = doc(this.colecao(COLECOES.REGISTROS_USO));
+    const ref = doc(this.colecao(COLECOES.REGISTROS_USO), reserva.id!);
     const registro: RegistroUso = {
       id: ref.id,
       equipamentoId: reserva.equipamentoId,
@@ -151,7 +157,7 @@ export class UsoEquipamentoRepositoryFirestore implements UsoEquipamentoReposito
   }
 
   async registrarUsoConcluido(reserva: Reserva, fim: Date): Promise<void> {
-    const ref = doc(this.colecao(COLECOES.REGISTROS_USO));
+    const ref = doc(this.colecao(COLECOES.REGISTROS_USO), reserva.id!);
     const lote = writeBatch(this.firestore);
     lote.set(ref, {
       id: ref.id,

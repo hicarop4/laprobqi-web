@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link2, Wrench } from "lucide-react";
 
@@ -37,13 +37,19 @@ export function FormularioEquipamento({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!aberto) return;
-    setNome(equipamento?.nome ?? "");
-    setDescricao(equipamento?.descricao ?? "");
-    setLinkPop(equipamento?.linkPop ?? "");
-    setErro(null);
-  }, [aberto, equipamento]);
+  // Preenche só quando a janela ABRE. O equipamento vem de uma escuta em
+  // tempo real, e um uso que começa ou termina muda o objeto; reiniciar a
+  // cada mudança apagaria o que o Coordenador estava digitando.
+  const [estavaAberto, setEstavaAberto] = useState(false);
+  if (aberto !== estavaAberto) {
+    setEstavaAberto(aberto);
+    if (aberto) {
+      setNome(equipamento?.nome ?? "");
+      setDescricao(equipamento?.descricao ?? "");
+      setLinkPop(equipamento?.linkPop ?? "");
+      setErro(null);
+    }
+  }
 
   function fechar() {
     if (!salvando) aoFechar();

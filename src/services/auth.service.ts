@@ -117,7 +117,11 @@ export class LinkSenhaInvalidoError extends Error {
 
 function traduzirErroLink(e: unknown): unknown {
   if (e instanceof FirebaseError) {
-    if (e.code === "auth/expired-action-code") return new LinkSenhaInvalidoError("expirado");
+    // `requires-recent-login`: a entrada pelo link ficou velha demais para o
+    // Firebase aceitar a troca de senha — para a pessoa, é um link vencido.
+    if (e.code === "auth/expired-action-code" || e.code === "auth/requires-recent-login") {
+      return new LinkSenhaInvalidoError("expirado");
+    }
     if (e.code === "auth/invalid-email") return new LinkSenhaInvalidoError("email-diferente");
     if (e.code === "auth/invalid-action-code") return new LinkSenhaInvalidoError("invalido");
   }
@@ -133,6 +137,10 @@ function traduzirErroLink(e: unknown): unknown {
  * entrar. Sem perfil no LaProBqi ela não serve para nada, então é apagada na
  * hora e a pessoa recebe o mesmo erro do login.
  *
+ * O link é de uso único. Se a gravação da senha falhar depois de entrar (rede,
+ * senha recusada), a pessoa já está na conta: uma nova tentativa só grava a
+ * senha, sem usar o link de novo — senão ela veria "link inválido".
+ *
  * @throws {LinkSenhaInvalidoError}
  * @throws {PerfilNaoEncontradoError}
  */
@@ -142,21 +150,30 @@ export async function definirSenhaPeloLink(
   senha: string,
 ): Promise<void> {
   const auth = obterAuth();
-  let cred;
-  try {
-    cred = await signInWithEmailLink(auth, email.trim(), endereco);
-  } catch (e) {
-    throw traduzirErroLink(e);
-  }
-  const perfil = await repositorios.usuarios.obterUsuario(cred.user.uid);
-  if (!perfil) {
-    if (getAdditionalUserInfo(cred)?.isNewUser) await deleteUser(cred.user).catch(() => {});
-    await signOut(auth);
-    throw new PerfilNaoEncontradoError();
+  const emailDigitado = email.trim();
+  let usuario = auth.currentUser;
+  if (!usuario || usuario.email?.toLowerCase() !== emailDigitado.toLowerCase()) {
+    let cred;
+    try {
+      cred = await signInWithEmailLink(auth, emailDigitado, endereco);
+    } catch (e) {
+      throw traduzirErroLink(e);
+    }
+    const perfil = await repositorios.usuarios.obterUsuario(cred.user.uid);
+    if (!perfil) {
+      if (getAdditionalUserInfo(cred)?.isNewUser) await deleteUser(cred.user).catch(() => {});
+      await signOut(auth);
+      throw new PerfilNaoEncontradoError();
+    }
+    usuario = cred.user;
   }
   // Recém-autenticado pelo link, o Firebase aceita a troca de senha sem
   // pedir a senha antiga — que o membro novo nem conhece.
-  await updatePassword(cred.user, senha);
+  try {
+    await updatePassword(usuario, senha);
+  } catch (e) {
+    throw traduzirErroLink(e);
+  }
 }
 
 /**

@@ -45,7 +45,7 @@ export class UsoService {
     > = repositorios.reservas,
     private readonly usos: UsoEquipamentoRepository = repositorios.usos,
     private readonly equipamentos: Pick<EquipamentoRepository, "obterEquipamento"> = repositorios.equipamentos,
-    private readonly logs: LogReservaRepository = repositorios.logsReservas,
+    private readonly logs: Pick<LogReservaRepository, "registrar"> = repositorios.logsReservas,
   ) {}
 
   /**

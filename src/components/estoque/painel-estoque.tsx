@@ -6,6 +6,7 @@ import { Download, Plus } from "lucide-react";
 
 import { produtoService } from "@/services/produto.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
+import { useAutor } from "@/hooks/use-autor";
 import { linhasInventario, temAlerta, type Produto } from "@/models/produto";
 import { dataNoLaboratorio } from "@/models/fuso-laboratorio";
 import { baixarCsv, gerarCsv } from "@/lib/csv";
@@ -28,9 +29,16 @@ type Visao = "inventario" | "alertas";
  * inventário é escutado uma vez aqui e repassado às duas visões, e as janelas
  * de cadastro, movimentação e exclusão também ficam aqui.
  */
-export function PainelEstoque({ buscaInicial = "" }: { buscaInicial?: string }) {
+export function PainelEstoque({
+  buscaInicial = "",
+  visaoInicial = "inventario",
+}: {
+  buscaInicial?: string;
+  visaoInicial?: Visao;
+}) {
   const t = useTranslations("estoque");
-  const [visao, setVisao] = useState<Visao>("inventario");
+  const autor = useAutor();
+  const [visao, setVisao] = useState<Visao>(visaoInicial);
   const [formulario, setFormulario] = useState<{ produto?: Produto } | null>(null);
   const [movimentacao, setMovimentacao] = useState<AlvoMovimentacao | null>(null);
   const [excluindo, setExcluindo] = useState<Produto | null>(null);
@@ -55,7 +63,7 @@ export function PainelEstoque({ buscaInicial = "" }: { buscaInicial?: string }) 
 
   async function excluir(): Promise<string | void> {
     try {
-      await produtoService.excluir(excluindo!.id!);
+      await produtoService.excluir(excluindo!, autor);
       notificar(t("excluir.excluido"));
     } catch {
       return t("excluir.erro");

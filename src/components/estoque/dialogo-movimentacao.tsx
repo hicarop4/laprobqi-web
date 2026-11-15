@@ -9,6 +9,7 @@ import {
   QuantidadeInvalidaError,
   produtoService,
 } from "@/services/produto.service";
+import { useAutor } from "@/hooks/use-autor";
 import { ProdutoNaoEncontradoError } from "@/repositories/produto.repository";
 import { lerQuantidade, type Produto } from "@/models/produto";
 import { useFormatarQuantidade } from "@/components/estoque/cartao-produto";
@@ -40,6 +41,7 @@ export function DialogoMovimentacao({
   alvo: AlvoMovimentacao | null;
   aoFechar: () => void;
 }) {
+  const autor = useAutor();
   const t = useTranslations("estoque.movimentacao");
   const formatarQuantidade = useFormatarQuantidade();
   const [texto, setTexto] = useState("");
@@ -66,8 +68,8 @@ export function DialogoMovimentacao({
       const quantidade = lerQuantidade(texto) ?? Number.NaN;
       const nova =
         tipo === "entrada"
-          ? await produtoService.registrarEntrada(produto.id!, quantidade)
-          : await produtoService.registrarSaida(produto.id!, quantidade);
+          ? await produtoService.registrarEntrada(produto, quantidade, autor)
+          : await produtoService.registrarSaida(produto, quantidade, autor);
       notificar(t("sucesso", { nome: produto.nome, quantidade: formatarQuantidade(nova, produto.unidade) }));
       aoFechar();
     } catch (falha) {

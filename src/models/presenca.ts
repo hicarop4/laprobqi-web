@@ -54,11 +54,7 @@ export function ordenarPorEntradaDesc(presencas: PresencaLab[]): PresencaLab[] {
   return [...presencas].sort((a, b) => tempo(b) - tempo(a));
 }
 
-/** Período aberto por padrão no relatório: os últimos 30 dias, como no Android. */
-export const DIAS_PADRAO_RELATORIO = 30;
-
-/** Maior período do relatório (RF-14): um ano, para não ler o banco inteiro. */
-export const MAXIMO_DIAS_RELATORIO = 366;
+export { DIAS_PADRAO_RELATORIO, MAXIMO_DIAS_RELATORIO } from "@/models/relatorio";
 
 /** Estatísticas agregadas do relatório (RF-14), calculadas como no Android. */
 export function estatisticasPresencas(presencas: PresencaLab[]): {

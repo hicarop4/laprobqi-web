@@ -83,7 +83,7 @@ export const DIAS_HISTORICO_RESERVAS = 30;
 export class ReservaService {
   constructor(
     private readonly reservas: ReservaRepository = repositorios.reservas,
-    private readonly logs: LogReservaRepository = repositorios.logsReservas,
+    private readonly logs: Pick<LogReservaRepository, "registrar"> = repositorios.logsReservas,
   ) {}
 
   /** Reservas ativas de todos que ainda não terminaram (RF-06, RNF-05). */

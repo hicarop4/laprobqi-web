@@ -69,7 +69,6 @@ const ESTADOS: [AcaoBarra, string, Record<string, unknown>?][] = [
   ["numerada", "orderedList"],
   ["tarefas", "taskList"],
   ["citacao", "blockquote"],
-  ["blocoCodigo", "codeBlock"],
   ["link", "link"],
 ];
 
@@ -210,7 +209,6 @@ export function EditorAviso({
       numerada: () => c.toggleOrderedList().run(),
       tarefas: () => c.toggleTaskList().run(),
       citacao: () => c.toggleBlockquote().run(),
-      blocoCodigo: () => c.toggleCodeBlock().run(),
       tabela: () => c.insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run(),
       linha: () => c.setHorizontalRule().run(),
       desfazer: () => c.undo().run(),
@@ -288,7 +286,7 @@ export function EditorAviso({
 
         <div
           className={cn(
-            "rounded-b-campo border-[1.5px] border-contorno-forte bg-white focus-within:border-vinho",
+            "rounded-b-campo border-[1.5px] border-contorno-forte bg-white",
             modo !== "visual" && "hidden",
           )}
         >
@@ -309,7 +307,7 @@ export function EditorAviso({
             }}
             placeholder={placeholder}
             rows={10}
-            className="block w-full resize-y rounded-b-campo border-[1.5px] border-contorno-forte bg-white px-3.5 py-3 font-mono text-[13.5px] text-tinta outline-none placeholder:text-tinta-suave focus:border-vinho"
+            className="block w-full resize-y rounded-b-campo border-[1.5px] border-contorno-forte bg-white px-3.5 py-3 font-mono text-[13.5px] text-tinta outline-none placeholder:text-tinta-suave"
           />
         )}
       </div>

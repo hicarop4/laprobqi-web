@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { aplicarEdicao, aplicarFormato, type Formato } from "./markdown-edicao";
 
-const EXEMPLOS = { texto: "texto", link: "link", imagem: "descrição", codigo: "código", coluna: "Coluna" };
+const EXEMPLOS = { texto: "texto", link: "link", imagem: "descrição", coluna: "Coluna" };
 
 /** Aplica o formato e devolve o texto final e o trecho selecionado. */
 function formatar(texto: string, inicio: number, fim: number, formato: Formato) {
@@ -83,9 +83,8 @@ describe("aplicarFormato — links, imagens e blocos", () => {
     expect(aplicarEdicao("- dois", edicao)).toBe("- dois\n\n![descrição](https://ufv.br/a.png)");
   });
 
-  it("bloco de código, linha e tabela ficam em parágrafo próprio", () => {
+  it("linha e tabela ficam em parágrafo próprio", () => {
     expect(formatar("antes", 5, 5, "linha").final).toBe("antes\n\n---");
-    expect(formatar("x = 1", 0, 5, "blocoCodigo")).toEqual({ final: "```\nx = 1\n```", selecionado: "x = 1" });
     const tabela = formatar("Tabela:", 7, 7, "tabela");
     expect(tabela.final).toBe("Tabela:\n\n| Coluna 1 | Coluna 2 |\n| --- | --- |\n|  |  |");
     expect(tabela.selecionado).toBe("Coluna 1");

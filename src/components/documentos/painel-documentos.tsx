@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink, FileText, FolderOpen, Link2, Settings2 } from "lucide-react";
 
@@ -159,12 +159,17 @@ function FormularioPasta({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!aberto) return;
-    setUrl(atual?.urlPastaGoogleDrive ?? "");
-    setInstrucoes(atual?.instrucoes ?? "");
-    setErro(null);
-  }, [aberto, atual]);
+  // Preenche só quando a janela abre: `atual` vem de uma escuta em tempo real,
+  // e reiniciar a cada mudança apagaria o que estava sendo digitado.
+  const [estavaAberto, setEstavaAberto] = useState(false);
+  if (aberto !== estavaAberto) {
+    setEstavaAberto(aberto);
+    if (aberto) {
+      setUrl(atual?.urlPastaGoogleDrive ?? "");
+      setInstrucoes(atual?.instrucoes ?? "");
+      setErro(null);
+    }
+  }
 
   function fechar() {
     if (!salvando) aoFechar();

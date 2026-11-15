@@ -12,6 +12,7 @@ import { isCoordenador } from "@/models/usuario";
 import { IDIOMAS, ehIdioma, gravarCookieIdioma, type Idioma } from "@/i18n/idiomas";
 import { Avatar, SeloPerfil } from "@/components/layout/selo-perfil";
 import { EditorChecklist } from "@/components/configuracoes/editor-checklist";
+import { EditorModulos } from "@/components/configuracoes/editor-modulos";
 import { Botao } from "@/components/ui/botao";
 import { Cartao, TituloCartao } from "@/components/ui/cartao";
 import { Alerta } from "@/components/ui/alerta";
@@ -68,9 +69,11 @@ export function PainelConfiguracoes() {
     if (!usuario) return;
     setErro(null);
     setSalvando(true);
+    let gravouNoPerfil = true;
     try {
       await usuarioService.definirIdioma(usuario.id, idioma);
     } catch {
+      gravouNoPerfil = false;
       setErro(t("falhaSalvarPerfil"));
     } finally {
       // Atualiza o store antes do refresh para o AuthProvider não "corrigir"
@@ -80,7 +83,9 @@ export function PainelConfiguracoes() {
       router.refresh();
       setSalvando(false);
     }
-    notificar(MENSAGEM_SALVAS[idioma]);
+    // Com falha no perfil, o alerta acima já explica; um "salvo com sucesso"
+    // junto seria contraditório.
+    if (gravouNoPerfil) notificar(MENSAGEM_SALVAS[idioma]);
   }
 
   if (carregando) return <Esqueleto className="h-64 max-w-[680px]" />;
@@ -125,18 +130,18 @@ export function PainelConfiguracoes() {
                 lang={codigo}
                 onClick={() => setIdioma(codigo)}
                 className={cn(
-                  "flex flex-1 flex-col items-start gap-2.5 rounded-[14px] border-[1.5px] p-[18px] text-left transition-colors",
+                  "flex flex-1 items-center gap-3 rounded-[14px] border-[1.5px] p-[18px] text-left transition-colors",
                   ativo
                     ? "border-ouro bg-ouro-tint/50"
                     : "border-contorno-forte bg-white hover:border-ouro-borda",
                 )}
               >
-                <Globe aria-hidden className="h-[22px] w-[22px] text-tinta-media" />
-                <span className="text-sm font-extrabold text-tinta">{tIdiomas(codigo)}</span>
+                <Globe aria-hidden className="h-[22px] w-[22px] shrink-0 text-tinta-media" />
+                <span className="flex-1 text-sm font-extrabold text-tinta">{tIdiomas(codigo)}</span>
                 <span
                   aria-hidden
                   className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full border-2",
+                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
                     ativo ? "border-ouro-escuro" : "border-tinta-tenue bg-white",
                   )}
                 >
@@ -169,6 +174,7 @@ export function PainelConfiguracoes() {
       </Cartao>
 
       {/* Configuração do laboratório, não da conta: só o Coordenador vê. */}
+      {isCoordenador(usuario) && <EditorModulos />}
       {isCoordenador(usuario) && <EditorChecklist />}
 
       {erro && <Alerta>{erro}</Alerta>}

@@ -9,6 +9,7 @@ import { produtoService } from "@/services/produto.service";
 import { presencaService } from "@/services/presenca.service";
 import { solicitacaoService } from "@/services/solicitacao.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
+import { useAgora } from "@/hooks/use-agora";
 import { useAuthStore } from "@/stores/auth.store";
 import { isCoordenador } from "@/models/usuario";
 import { statusExibido } from "@/models/equipamento";
@@ -45,7 +46,9 @@ export function PainelEstatisticas() {
   const { dados: equipamentos, erro } = useTempoReal(equipamentoService.escutar, []);
   const { dados: reservas } = useTempoReal(reservaService.escutarAtivas, []);
   const { dados: produtos, erro: erroProdutos } = useTempoReal(produtoService.escutar, []);
-  const hoje = dataNoLaboratorio(new Date());
+  // Muda à meia-noite: a escuta de presenças passa para o dia novo.
+  const agora = useAgora();
+  const hoje = dataNoLaboratorio(agora);
   const { dados: presencasHoje, erro: erroPresencas } = useTempoReal<PresencaLab[]>(
     (aoReceber, aoFalhar) => presencaService.escutarPeriodo(hoje, hoje, aoReceber, aoFalhar),
     [hoje],
@@ -64,7 +67,7 @@ export function PainelEstatisticas() {
 
   // Mesmo cálculo da tela de equipamentos: o status gravado não muda a cada
   // reserva (ver `statusExibido`).
-  const status = equipamentos?.map((e) => statusExibido(e, reservas ?? []));
+  const status = equipamentos?.map((e) => statusExibido(e, reservas ?? [], agora));
   const emUso = status?.filter((s) => s === "EM_USO").length ?? null;
   const reservados = status?.filter((s) => s === "RESERVADO").length ?? 0;
 

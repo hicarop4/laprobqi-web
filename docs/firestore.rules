@@ -265,6 +265,65 @@ service cloud.firestore {
       allow write: if isCoordinator();
     }
 
+    // Coleção NOVA da versão web: histórico das quantidades do estoque.
+    // Qualquer membro grava (todos movimentam o estoque), mas só em nome
+    // próprio, com o nome do perfil e o horário do servidor. Ninguém edita
+    // nem apaga: é um registro de auditoria. Só o Coordenador lê (relatório).
+    match /movimentacoes_estoque/{movimentacaoId} {
+      allow read: if isCoordinator();
+      allow create: if ehMembro() &&
+                       request.resource.data.keys().hasOnly([
+                         'produtoId', 'produtoNome', 'unidade', 'tipo',
+                         'quantidadeAnterior', 'quantidadeNova',
+                         'usuarioId', 'usuarioNome', 'dataHora'
+                       ]) &&
+                       request.resource.data.usuarioId == request.auth.uid &&
+                       request.resource.data.usuarioNome ==
+                         get(caminhoPerfil()).data.nome &&
+                       request.resource.data.dataHora == request.time &&
+                       request.resource.data.tipo in
+                         ['CADASTRO', 'ENTRADA', 'SAIDA', 'AJUSTE', 'EXCLUSAO'];
+      allow update, delete: if false;
+    }
+
+    // Coleção NOVA da versão web: mural de avisos. O Coordenador publica,
+    // edita, fixa e apaga; os outros membros só leem. O texto é markdown e
+    // só vira HTML na tela, por um renderizador que não aceita HTML cru.
+    function textoValido(valor, maximo) {
+      return valor is string && valor.size() > 0 && valor.size() <= maximo;
+    }
+
+    function nomeDoPerfil() {
+      return get(caminhoPerfil()).data.nome;
+    }
+
+    match /avisos/{avisoId} {
+      allow read: if ehMembro();
+
+      allow create: if isCoordinator() &&
+                       request.resource.data.keys().hasOnly([
+                         'titulo', 'conteudo', 'fixado', 'autorId', 'autorNome',
+                         'criadoEm'
+                       ]) &&
+                       textoValido(request.resource.data.titulo, 150) &&
+                       textoValido(request.resource.data.conteudo, 20000) &&
+                       request.resource.data.fixado is bool &&
+                       request.resource.data.autorId == request.auth.uid &&
+                       request.resource.data.autorNome == nomeDoPerfil() &&
+                       request.resource.data.criadoEm == request.time;
+
+      // Edição: só texto, fixação e a marca de editado.
+      allow update: if isCoordinator() &&
+                       request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['titulo', 'conteudo', 'fixado', 'editadoEm']) &&
+                       textoValido(request.resource.data.titulo, 150) &&
+                       textoValido(request.resource.data.conteudo, 20000) &&
+                       request.resource.data.fixado is bool &&
+                       request.resource.data.editadoEm == request.time;
+
+      allow delete: if isCoordinator();
+    }
+
     match /logs_reservas/{logId} {
       // Membros podem ler
       allow read: if ehMembro();

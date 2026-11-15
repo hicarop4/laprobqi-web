@@ -28,10 +28,6 @@
     "seloCOORDENADOR": "COORDINATOR",
     "seloALUNO": "STUDENT"
   },
-  "inicioPublico": {
-    "laboratorio": "Biochemical and Fermentative Processes Laboratory",
-    "texto": "Attendance control, reagent inventory, equipment booking and technical documentation — from the Department of Food Technology at UFV."
-  },
   "login": {
     "titulo": "Sign in",
     "subtitulo": "Access your account to continue.",
@@ -134,6 +130,11 @@
       "nav": "SOPs and Guides",
       "descricao": "Technical documents and manuals"
     },
+    "avisos": {
+      "titulo": "Notices",
+      "nav": "Notices",
+      "descricao": "Messages from the coordination"
+    },
     "pontos": {
       "titulo": "Points",
       "nav": "Points",
@@ -155,9 +156,9 @@
       "descricao": "Pending access requests"
     },
     "relatorio": {
-      "titulo": "Attendance Report",
+      "titulo": "Reports",
       "nav": "Reports",
-      "descricao": "Statistics and CSV export"
+      "descricao": "Stock and booking history"
     }
   },
   "inicio": {
@@ -210,7 +211,7 @@
       }
     },
     "modulos": {
-      "titulo": "Visible modules",
+      "titulo": "Hide modules",
       "descricao": "Tick the modules that should disappear from every member’s menu and home panel, such as the ones still coming soon.",
       "salvar": "Save modules",
       "salvo": "Modules updated.",
@@ -431,38 +432,69 @@
     }
   },
   "relatorio": {
-    "titulo": "Attendance report",
-    "descricao": "Check-ins and check-outs made in the Android app, by period and by member.",
+    "titulo": "Reports",
+    "descricao": "Stock history and equipment bookings and usage, by period and by member.",
+    "abas": {
+      "rotulo": "Report type",
+      "estoque": "Stock",
+      "reservas": "Bookings and usage"
+    },
     "de": "From",
     "ate": "To",
     "membro": "Member",
     "todos": "All members",
     "exportar": "Export CSV",
     "exportado": "Report exported.",
-    "exportarVazio": "There is no attendance to export.",
-    "totalVisitas": "Total visits",
-    "membrosUnicos": "Unique members",
-    "vazio": "No attendance recorded in this period.",
-    "erroCarregar": "Failed to load attendance.",
-    "periodoInvalido": "Choose a period of up to {maximo} days, ending after it starts.",
-    "horario": "{entrada} – {saida}",
-    "presente": "In the lab",
-    "duracao": "{horas} h {minutos} min",
-    "duracaoMinutos": "{minutos} min",
-    "csv": {
-      "arquivo": "attendance_report",
-      "cabecalho": [
-        "Entry date",
-        "Entry time",
-        "Exit date",
-        "Exit time",
-        "Duration (min)",
-        "Name",
-        "E-mail",
-        "Status"
-      ]
+    "exportarVazio": "There are no records to export.",
+    "vazio": {
+      "estoque": "No stock movements in this period.",
+      "reservas": "No bookings or usage in this period."
     },
-    "semSaida": "No exit recorded"
+    "erroCarregar": "Could not load the report.",
+    "periodoInvalido": "Choose a period of up to {maximo} days, with the end after the start.",
+    "avisoAndroid": "Only movements made in the web version are listed; the Android app keeps no history.",
+    "tipo": {
+      "CADASTRO": "Created",
+      "ENTRADA": "In",
+      "SAIDA": "Out",
+      "AJUSTE": "Adjustment",
+      "EXCLUSAO": "Deleted"
+    },
+    "status": {
+      "ATIVA": "Booking",
+      "CONCLUIDA": "Completed",
+      "CANCELADA": "Cancelled"
+    },
+    "deAte": "{antes} → {depois}",
+    "motivo": "reason: {motivo}",
+    "periodoReservado": "{inicio} – {fim}",
+    "csv": {
+      "arquivo": {
+        "estoque": "stock_history",
+        "reservas": "booking_history"
+      },
+      "estoque": [
+        "Date and time",
+        "Product",
+        "Type",
+        "Before",
+        "After",
+        "Change",
+        "Unit",
+        "Member"
+      ],
+      "reservas": [
+        "Date and time",
+        "Equipment",
+        "Status",
+        "Note",
+        "Booked start",
+        "Booked end",
+        "Member",
+        "E-mail",
+        "Cancellation reason"
+      ]
+    }
   },
   "aprovacoes": {
     "titulo": "Approve requests",
@@ -511,7 +543,8 @@
     "pops": {
       "titulo": "Equipment SOPs",
       "vazio": "No equipment has an SOP yet.",
-      "abreEmNovaAba": "(opens in a new tab)"
+      "abreEmNovaAba": "(opens in a new tab)",
+      "editar": "Edit equipment {nome}"
     },
     "form": {
       "titulo": "Set up documents folder",
@@ -811,6 +844,94 @@
       "ATIVA": "Active",
       "CANCELADA": "Cancelled",
       "FINALIZADA": "Finished"
+    }
+  },
+  "avisos": {
+    "titulo": "Notices",
+    "descricao": "Messages from the coordination to the lab.",
+    "novo": "New notice",
+    "vazio": "No notices published.",
+    "vazioCoordenador": "Publish the first message for the lab.",
+    "fixado": "Pinned",
+    "editado": "edited",
+    "editar": "Edit notice",
+    "excluir": "Delete",
+    "cancelar": "Cancel",
+    "excluido": "Notice deleted.",
+    "excluirConfirmar": {
+      "titulo": "Delete notice?",
+      "descricao": "“{titulo}” will be deleted."
+    },
+    "form": {
+      "tituloNovo": "New notice",
+      "tituloEditar": "Edit notice",
+      "titulo": "Title",
+      "tituloPlaceholder": "E.g.: General cleaning on Friday",
+      "conteudo": "Text",
+      "conteudoPlaceholder": "Write the notice…",
+      "ajudaMarkdown": "Format with the toolbar. Images need an https address.",
+      "fixar": "Pin to the top",
+      "publicar": "Publish",
+      "salvar": "Save",
+      "publicado": "Notice published.",
+      "salvo": "Notice updated.",
+      "modo": {
+        "visual": "Visual",
+        "markdown": "Markdown"
+      }
+    },
+    "erros": {
+      "carregar": "Could not load the notices.",
+      "salvar": "Could not save. Make sure the new Firebase rules are published.",
+      "excluir": "Could not delete the notice.",
+      "titulo-vazio": "Give the notice a title.",
+      "titulo-longo": "The title can have at most {titulo} characters.",
+      "conteudo-vazio": "Write the notice text.",
+      "conteudo-longo": "The text can have at most {conteudo} characters."
+    },
+    "barra": {
+      "rotulo": "Formatting",
+      "desfazer": "Undo (Ctrl+Z)",
+      "refazer": "Redo (Ctrl+Y)",
+      "formatos": {
+        "negrito": "Bold (Ctrl+B)",
+        "italico": "Italic (Ctrl+I)",
+        "tachado": "Strikethrough",
+        "titulo": "Heading",
+        "subtitulo": "Subheading",
+        "lista": "Bulleted list",
+        "numerada": "Numbered list",
+        "tarefas": "Task list",
+        "citacao": "Quote",
+        "link": "Insert link (Ctrl+K)",
+        "imagem": "Insert image (https address)",
+        "codigo": "Code",
+        "blocoCodigo": "Code block",
+        "tabela": "Table",
+        "linha": "Horizontal line"
+      },
+      "exemplos": {
+        "texto": "text",
+        "link": "link text",
+        "imagem": "image description",
+        "codigo": "code",
+        "coluna": "Column"
+      }
+    },
+    "insercao": {
+      "titulo": {
+        "link": "Insert link",
+        "imagem": "Insert image"
+      },
+      "rotulo": {
+        "link": "Link text",
+        "imagem": "Caption"
+      },
+      "endereco": "Address",
+      "inserir": "Insert",
+      "cancelar": "Cancel",
+      "erroImagem": "Use an https image address.",
+      "erroLink": "Use an http(s) or mailto address."
     }
   }
 }

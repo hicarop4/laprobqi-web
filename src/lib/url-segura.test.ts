@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { urlExternaSegura } from "./url-segura";
+import { urlExternaSegura, urlMarkdownSegura } from "./url-segura";
 
 describe("urlExternaSegura", () => {
   it("aceita links http e https, como os do Google Drive", () => {
@@ -27,5 +27,21 @@ describe("urlExternaSegura", () => {
     expect(urlExternaSegura("")).toBeUndefined();
     expect(urlExternaSegura(undefined)).toBeUndefined();
     expect(urlExternaSegura(42)).toBeUndefined();
+  });
+});
+
+describe("urlMarkdownSegura", () => {
+  it("aceita links http(s) e mailto, e imagens só https", () => {
+    expect(urlMarkdownSegura("https://ufv.br", "link")).toBe("https://ufv.br/");
+    expect(urlMarkdownSegura("mailto:lab@ufv.br", "link")).toBe("mailto:lab@ufv.br");
+    expect(urlMarkdownSegura("https://ufv.br/a.png", "imagem")).toBe("https://ufv.br/a.png");
+    expect(urlMarkdownSegura("http://ufv.br/a.png", "imagem")).toBeUndefined();
+    expect(urlMarkdownSegura("mailto:lab@ufv.br", "imagem")).toBeUndefined();
+  });
+
+  it("recusa javascript:, data:, relativos e lixo", () => {
+    for (const url of ["javascript:alert(1)", " JAVASCRIPT:alert(1)", "data:text/html,x", "/inicio", "", "nada"]) {
+      expect(urlMarkdownSegura(url, "link")).toBeUndefined();
+    }
   });
 });

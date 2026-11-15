@@ -23,3 +23,25 @@ export function urlExternaSegura(valor: unknown): string | undefined {
     return undefined;
   }
 }
+
+const ESQUEMAS_LINK_MARKDOWN = new Set(["http:", "https:", "mailto:"]);
+
+/**
+ * Endereço de um link ou imagem escrito em markdown (avisos e comentários),
+ * ou `undefined` se recusado. Links aceitam `http(s)` e `mailto`; imagens,
+ * só `https` — uma imagem `http` seria bloqueada como conteúdo misto, e
+ * `data:` permitiria embutir qualquer coisa. Endereços relativos também são
+ * recusados: não há página interna que um aviso precise apontar sem o
+ * endereço completo.
+ */
+export function urlMarkdownSegura(valor: string, tipo: "link" | "imagem"): string | undefined {
+  const texto = valor.trim();
+  if (!texto) return undefined;
+  try {
+    const url = new URL(texto);
+    if (tipo === "imagem") return url.protocol === "https:" ? url.href : undefined;
+    return ESQUEMAS_LINK_MARKDOWN.has(url.protocol) ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}

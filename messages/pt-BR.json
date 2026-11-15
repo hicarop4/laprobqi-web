@@ -28,10 +28,6 @@
     "seloCOORDENADOR": "COORDENADOR",
     "seloALUNO": "ALUNO"
   },
-  "inicioPublico": {
-    "laboratorio": "Laboratório de Processos Bioquímicos e Fermentativos",
-    "texto": "Controle de presença, estoque de reagentes, reservas de equipamentos e documentação técnica — do Departamento de Tecnologia de Alimentos da UFV."
-  },
   "login": {
     "titulo": "Entrar",
     "subtitulo": "Acesse sua conta para continuar.",
@@ -134,6 +130,11 @@
       "nav": "POPs e Guias",
       "descricao": "Documentos técnicos e manuais"
     },
+    "avisos": {
+      "titulo": "Avisos",
+      "nav": "Avisos",
+      "descricao": "Recados da coordenação"
+    },
     "pontos": {
       "titulo": "Pontos",
       "nav": "Pontos",
@@ -155,9 +156,9 @@
       "descricao": "Solicitações de acesso pendentes"
     },
     "relatorio": {
-      "titulo": "Relatório de Presenças",
+      "titulo": "Relatórios",
       "nav": "Relatórios",
-      "descricao": "Estatísticas e exportação CSV"
+      "descricao": "Histórico do estoque e das reservas"
     }
   },
   "inicio": {
@@ -210,7 +211,7 @@
       }
     },
     "modulos": {
-      "titulo": "Módulos visíveis",
+      "titulo": "Esconder módulos",
       "descricao": "Marque os módulos que devem sumir do menu e do painel inicial de todos os membros, como os que ainda estão em breve.",
       "salvar": "Salvar módulos",
       "salvo": "Módulos atualizados.",
@@ -431,38 +432,69 @@
     }
   },
   "relatorio": {
-    "titulo": "Relatório de presenças",
-    "descricao": "Check-ins e check-outs feitos pelo app Android, por período e por membro.",
+    "titulo": "Relatórios",
+    "descricao": "Histórico do estoque e das reservas e usos de equipamentos, por período e por membro.",
+    "abas": {
+      "rotulo": "Tipo de relatório",
+      "estoque": "Estoque",
+      "reservas": "Reservas e uso"
+    },
     "de": "De",
     "ate": "Até",
     "membro": "Membro",
     "todos": "Todos os membros",
     "exportar": "Exportar CSV",
     "exportado": "Relatório exportado.",
-    "exportarVazio": "Não há presenças para exportar.",
-    "totalVisitas": "Total de visitas",
-    "membrosUnicos": "Membros únicos",
-    "vazio": "Nenhuma presença registrada no período.",
-    "erroCarregar": "Erro ao carregar as presenças.",
-    "periodoInvalido": "Escolha um período de até {maximo} dias, com o fim depois do início.",
-    "horario": "{entrada} – {saida}",
-    "presente": "No laboratório",
-    "duracao": "{horas} h {minutos} min",
-    "duracaoMinutos": "{minutos} min",
-    "csv": {
-      "arquivo": "relatorio_presencas",
-      "cabecalho": [
-        "Data de entrada",
-        "Hora de entrada",
-        "Data de saída",
-        "Hora de saída",
-        "Duração (min)",
-        "Nome",
-        "E-mail",
-        "Status"
-      ]
+    "exportarVazio": "Não há registros para exportar.",
+    "vazio": {
+      "estoque": "Nenhuma movimentação de estoque no período.",
+      "reservas": "Nenhuma reserva ou uso no período."
     },
-    "semSaida": "Sem saída registrada"
+    "erroCarregar": "Erro ao carregar o relatório.",
+    "periodoInvalido": "Escolha um período de até {maximo} dias, com o fim depois do início.",
+    "avisoAndroid": "Só aparecem as movimentações feitas pela versão web; as do app Android não deixam histórico.",
+    "tipo": {
+      "CADASTRO": "Cadastro",
+      "ENTRADA": "Entrada",
+      "SAIDA": "Saída",
+      "AJUSTE": "Ajuste",
+      "EXCLUSAO": "Exclusão"
+    },
+    "status": {
+      "ATIVA": "Reserva",
+      "CONCLUIDA": "Concluída",
+      "CANCELADA": "Cancelada"
+    },
+    "deAte": "{antes} → {depois}",
+    "motivo": "motivo: {motivo}",
+    "periodoReservado": "{inicio} – {fim}",
+    "csv": {
+      "arquivo": {
+        "estoque": "historico_estoque",
+        "reservas": "historico_reservas"
+      },
+      "estoque": [
+        "Data e hora",
+        "Produto",
+        "Tipo",
+        "Antes",
+        "Depois",
+        "Variação",
+        "Unidade",
+        "Membro"
+      ],
+      "reservas": [
+        "Data e hora",
+        "Equipamento",
+        "Status",
+        "Observação",
+        "Início reservado",
+        "Fim reservado",
+        "Membro",
+        "E-mail",
+        "Motivo do cancelamento"
+      ]
+    }
   },
   "aprovacoes": {
     "titulo": "Aprovar solicitações",
@@ -511,7 +543,8 @@
     "pops": {
       "titulo": "POPs dos equipamentos",
       "vazio": "Nenhum equipamento tem POP cadastrado.",
-      "abreEmNovaAba": "(abre em nova aba)"
+      "abreEmNovaAba": "(abre em nova aba)",
+      "editar": "Editar o equipamento {nome}"
     },
     "form": {
       "titulo": "Configurar pasta de documentos",
@@ -811,6 +844,94 @@
       "ATIVA": "Ativa",
       "CANCELADA": "Cancelada",
       "FINALIZADA": "Finalizada"
+    }
+  },
+  "avisos": {
+    "titulo": "Avisos",
+    "descricao": "Recados da coordenação para o laboratório.",
+    "novo": "Novo aviso",
+    "vazio": "Nenhum aviso publicado.",
+    "vazioCoordenador": "Publique o primeiro recado para o laboratório.",
+    "fixado": "Fixado",
+    "editado": "editado",
+    "editar": "Editar aviso",
+    "excluir": "Excluir",
+    "cancelar": "Cancelar",
+    "excluido": "Aviso excluído.",
+    "excluirConfirmar": {
+      "titulo": "Excluir aviso?",
+      "descricao": "“{titulo}” será apagado."
+    },
+    "form": {
+      "tituloNovo": "Novo aviso",
+      "tituloEditar": "Editar aviso",
+      "titulo": "Título",
+      "tituloPlaceholder": "Ex.: Limpeza geral na sexta",
+      "conteudo": "Texto",
+      "conteudoPlaceholder": "Escreva o aviso…",
+      "ajudaMarkdown": "Formate pela barra de ícones. Imagens precisam de endereço https.",
+      "fixar": "Fixar no topo do mural",
+      "publicar": "Publicar",
+      "salvar": "Salvar",
+      "publicado": "Aviso publicado.",
+      "salvo": "Aviso atualizado.",
+      "modo": {
+        "visual": "Visual",
+        "markdown": "Markdown"
+      }
+    },
+    "erros": {
+      "carregar": "Erro ao carregar os avisos.",
+      "salvar": "Não foi possível salvar. Confirme que as regras novas do Firebase estão publicadas.",
+      "excluir": "Não foi possível excluir o aviso.",
+      "titulo-vazio": "Dê um título ao aviso.",
+      "titulo-longo": "O título pode ter no máximo {titulo} caracteres.",
+      "conteudo-vazio": "Escreva o texto do aviso.",
+      "conteudo-longo": "O texto pode ter no máximo {conteudo} caracteres."
+    },
+    "barra": {
+      "rotulo": "Formatação",
+      "desfazer": "Desfazer (Ctrl+Z)",
+      "refazer": "Refazer (Ctrl+Y)",
+      "formatos": {
+        "negrito": "Negrito (Ctrl+B)",
+        "italico": "Itálico (Ctrl+I)",
+        "tachado": "Tachado",
+        "titulo": "Título",
+        "subtitulo": "Subtítulo",
+        "lista": "Lista com marcadores",
+        "numerada": "Lista numerada",
+        "tarefas": "Lista de tarefas",
+        "citacao": "Citação",
+        "link": "Inserir link (Ctrl+K)",
+        "imagem": "Inserir imagem (endereço https)",
+        "codigo": "Código",
+        "blocoCodigo": "Bloco de código",
+        "tabela": "Tabela",
+        "linha": "Linha horizontal"
+      },
+      "exemplos": {
+        "texto": "texto",
+        "link": "texto do link",
+        "imagem": "descrição da imagem",
+        "codigo": "código",
+        "coluna": "Coluna"
+      }
+    },
+    "insercao": {
+      "titulo": {
+        "link": "Inserir link",
+        "imagem": "Inserir imagem"
+      },
+      "rotulo": {
+        "link": "Texto do link",
+        "imagem": "Legenda"
+      },
+      "endereco": "Endereço",
+      "inserir": "Inserir",
+      "cancelar": "Cancelar",
+      "erroImagem": "Use um endereço https da imagem.",
+      "erroLink": "Use um endereço http(s) ou mailto."
     }
   }
 }

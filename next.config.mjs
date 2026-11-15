@@ -23,7 +23,9 @@ const politicaDeConteudo = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${desenvolvimento ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // `https:`: imagens que os avisos do mural apontam (markdown). Só https —
+  // o renderizador recusa http e data: nos avisos.
+  "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   `connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com${desenvolvimento ? " ws:" : ""}`,
   "frame-src https://*.firebaseapp.com https://*.web.app",

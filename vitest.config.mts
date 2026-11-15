@@ -7,6 +7,8 @@ import { defineConfig } from "vitest/config";
  * pelo construtor, e os modelos são funções puras.
  */
 export default defineConfig({
+  // Componentes testados com renderToStaticMarkup (ex.: o markdown seguro).
+  esbuild: { jsx: "automatic" },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

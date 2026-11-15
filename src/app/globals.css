@@ -28,6 +28,16 @@
   textarea:focus-visible {
     @apply outline-none ring-0;
   }
+
+  /* O editor visual dos avisos (área editável com tabindex) também fica sem
+     anel: nele o navegador ativa :focus-visible até com clique de mouse, e o
+     cursor piscando já mostra onde está o foco. A sombra é zerada inteira —
+     só ring-0 deixaria o ring-offset-2 da regra acima desenhando o anel. */
+  [contenteditable="true"]:focus,
+  [contenteditable="true"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 @layer components {

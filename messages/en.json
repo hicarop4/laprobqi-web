@@ -906,7 +906,6 @@
         "link": "Insert link (Ctrl+K)",
         "imagem": "Insert image (https address)",
         "codigo": "Code",
-        "blocoCodigo": "Code block",
         "tabela": "Table",
         "linha": "Horizontal line"
       },
@@ -914,7 +913,6 @@
         "texto": "text",
         "link": "link text",
         "imagem": "image description",
-        "codigo": "code",
         "coluna": "Column"
       }
     },

@@ -15,7 +15,6 @@ import {
   ListOrdered,
   Redo2,
   SeparatorHorizontal,
-  SquareCode,
   Strikethrough,
   Table,
   TextQuote,
@@ -52,7 +51,6 @@ const GRUPOS: { acao: AcaoBarra; icone: LucideIcon }[][] = [
   ],
   [
     { acao: "codigo", icone: Code },
-    { acao: "blocoCodigo", icone: SquareCode },
     { acao: "tabela", icone: Table },
     { acao: "linha", icone: SeparatorHorizontal },
   ],
@@ -147,7 +145,6 @@ export function useEditorMarkdown(
           texto: t("texto"),
           link: t("link"),
           imagem: t("imagem"),
-          codigo: t("codigo"),
           coluna: t("coluna"),
         },
         dados,

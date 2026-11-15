@@ -18,7 +18,6 @@ export type Formato =
   | "citacao"
   | "link"
   | "imagem"
-  | "blocoCodigo"
   | "linha"
   | "tabela";
 
@@ -35,7 +34,6 @@ export interface Exemplos {
   texto: string;
   link: string;
   imagem: string;
-  codigo: string;
   coluna: string;
 }
 
@@ -104,7 +102,7 @@ function prefixar(texto: string, inicio: number, fim: number, formato: Formato):
   return { inicio: comeco, fim: final, insercao, selecao: [comeco, comeco + insercao.length] };
 }
 
-/** Garante que um bloco (tabela, linha, código) fique em parágrafo próprio. */
+/** Garante que um bloco (tabela, linha, imagem) fique em parágrafo próprio. */
 function emBloco(texto: string, inicio: number, fim: number, bloco: string, selecaoNoBloco: [number, number]): Edicao {
   const antes = texto.slice(0, inicio);
   const depois = texto.slice(fim);
@@ -168,10 +166,6 @@ export function aplicarFormato(
       // Sem endereço, seleciona o "https://" para a pessoa colar por cima.
       const comecoUrl = inicio + abre.length + rotulo.length + 2;
       return { inicio, fim, insercao, selecao: [comecoUrl, comecoUrl + url.length] };
-    }
-    case "blocoCodigo": {
-      const codigo = selecionado || exemplos.codigo;
-      return emBloco(texto, inicio, fim, "```\n" + codigo + "\n```", [4, 4 + codigo.length]);
     }
     case "linha":
       return emBloco(texto, fim, fim, "---", [3, 3]);

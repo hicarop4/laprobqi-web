@@ -906,7 +906,6 @@
         "link": "Inserir link (Ctrl+K)",
         "imagem": "Inserir imagem (endereço https)",
         "codigo": "Código",
-        "blocoCodigo": "Bloco de código",
         "tabela": "Tabela",
         "linha": "Linha horizontal"
       },
@@ -914,7 +913,6 @@
         "texto": "texto",
         "link": "texto do link",
         "imagem": "descrição da imagem",
-        "codigo": "código",
         "coluna": "Coluna"
       }
     },

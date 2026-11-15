@@ -77,7 +77,7 @@ export function EditorModulos() {
                 <li key={modulo.chave}>
                   <label
                     className={cn(
-                      "flex cursor-pointer items-center gap-3 rounded-[13px] border-[1.5px] px-4 py-3 transition-colors",
+                      "flex cursor-pointer items-center gap-3 rounded-[13px] border-[1.5px] px-4 py-3",
                       marcado
                         ? "border-ouro bg-ouro-tint/50"
                         : "border-contorno bg-white hover:border-ouro-borda",

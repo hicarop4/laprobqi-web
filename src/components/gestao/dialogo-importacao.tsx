@@ -122,7 +122,7 @@ export function DialogoImportacao<T>({
     >
       <label
         htmlFor={idArquivo}
-        className="flex cursor-pointer items-center justify-center gap-2.5 rounded-campo border-[1.5px] border-dashed border-contorno-forte bg-white px-4 py-5 text-[14px] font-bold text-tinta-media transition-colors hover:border-vinho hover:text-vinho"
+        className="flex cursor-pointer items-center justify-center gap-2.5 rounded-campo border-[1.5px] border-dashed border-contorno-forte bg-white px-4 py-5 text-[14px] font-bold text-tinta-media hover:border-vinho hover:text-vinho"
       >
         <FileUp aria-hidden className="h-5 w-5" />
         {t("escolher")}

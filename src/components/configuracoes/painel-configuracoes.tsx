@@ -130,7 +130,7 @@ export function PainelConfiguracoes() {
                 lang={codigo}
                 onClick={() => setIdioma(codigo)}
                 className={cn(
-                  "flex flex-1 items-center gap-3 rounded-[14px] border-[1.5px] p-[18px] text-left transition-colors",
+                  "flex flex-1 items-center gap-3 rounded-[14px] border-[1.5px] p-[18px] text-left",
                   ativo
                     ? "border-ouro bg-ouro-tint/50"
                     : "border-contorno-forte bg-white hover:border-ouro-borda",

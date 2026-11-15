@@ -154,7 +154,7 @@ export function FormularioMembro({ aberto, aoFechar }: { aberto: boolean; aoFech
                   aria-checked={ativo}
                   onClick={() => setValue("nivelAcesso", valor)}
                   className={cn(
-                    "flex flex-col items-start gap-1 rounded-[13px] border-[1.5px] px-4 py-3 text-left transition-colors",
+                    "flex flex-col items-start gap-1 rounded-[13px] border-[1.5px] px-4 py-3 text-left",
                     ativo
                       ? "border-ouro bg-ouro-tint/50"
                       : "border-contorno-forte bg-white hover:border-ouro-borda",

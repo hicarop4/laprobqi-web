@@ -66,7 +66,7 @@ export function Abas<C extends string>({
             onClick={() => aoTrocar(aba.chave)}
             onKeyDown={(e) => aoTeclar(e, indice)}
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-[13.5px] font-bold transition-colors",
+              "flex flex-1 items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-[13.5px] font-bold",
               selecionada ? "bg-white text-vinho shadow-cartao" : "text-tinta-media hover:text-vinho",
             )}
           >

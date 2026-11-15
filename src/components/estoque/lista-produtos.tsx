@@ -36,7 +36,7 @@ export function Pilula({
       onClick={onClick}
       title={title}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1.5 text-[12.5px] font-bold transition-colors",
+        "inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1.5 text-[12.5px] font-bold",
         ativa
           ? "border-vinho bg-vinho text-white"
           : "border-contorno-forte bg-white text-tinta-media hover:border-vinho/40",

@@ -84,7 +84,7 @@ export function FormularioChecklist({ usuario }: { usuario: Usuario }) {
                 <li key={item}>
                   <label
                     className={cn(
-                      "flex cursor-pointer items-center gap-3 rounded-[13px] border-[1.5px] px-4 py-3 transition-colors",
+                      "flex cursor-pointer items-center gap-3 rounded-[13px] border-[1.5px] px-4 py-3",
                       marcado
                         ? "border-positivo/40 bg-positivo/5"
                         : "border-contorno-forte bg-white hover:border-ouro-borda",

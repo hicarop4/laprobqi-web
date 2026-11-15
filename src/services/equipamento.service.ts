@@ -1,7 +1,10 @@
 import { repositorios } from "@/repositories";
 import type { DadosEquipamento, Equipamento } from "@/models/equipamento";
+import { agruparReservas } from "@/models/reserva";
 import { urlExternaSegura } from "@/lib/url-segura";
 import type { EquipamentoRepository } from "@/repositories/equipamento.repository";
+import type { LinhaPlano } from "@/models/importacao";
+import type { ResultadoImportacao } from "@/services/produto.service";
 import type { ReservaRepository } from "@/repositories/reserva.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
@@ -90,6 +93,25 @@ export class EquipamentoService {
     await this.repo.atualizarDados(id, validar(dados));
   }
 
+  /**
+   * Grava as linhas válidas de uma importação por CSV (ver
+   * `models/importacao.ts`), uma a uma; as que falharem ficam no resultado.
+   */
+  async importar(linhas: LinhaPlano<DadosEquipamento>[]): Promise<ResultadoImportacao> {
+    const resultado: ResultadoImportacao = { gravados: 0, falhas: [] };
+    for (const linha of linhas) {
+      if (!linha.dados || (linha.situacao !== "novo" && linha.situacao !== "atualizar")) continue;
+      try {
+        if (linha.situacao === "novo") await this.cadastrar(linha.dados);
+        else await this.editar(linha.alvoId!, linha.dados);
+        resultado.gravados++;
+      } catch {
+        resultado.falhas.push({ linha: linha.linha, nome: linha.nome });
+      }
+    }
+    return resultado;
+  }
+
   /** Coloca/retira o equipamento de manutenção (RF-10, exclusivo do Coordenador). */
   alternarManutencao(id: string, emManutencao: boolean): Promise<void> {
     return this.repo.bloquearParaManutencao(id, emManutencao);
@@ -111,7 +133,8 @@ export class EquipamentoService {
   async excluir(id: string, confirmado: boolean, agora: Date = new Date()): Promise<void> {
     const pendentes = await this.pendentes(id, agora);
     if (pendentes.length > 0 && !confirmado) {
-      throw new EquipamentoComReservasError(pendentes.length);
+      // Uma reserva de vários dias conta uma vez, não um por dia.
+      throw new EquipamentoComReservasError(agruparReservas(pendentes).length);
     }
     await Promise.all(pendentes.map((r) => this.reservas.cancelar(r.id!)));
     await this.repo.excluirEquipamento(id);

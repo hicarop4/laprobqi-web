@@ -73,7 +73,12 @@ function montar({
     emManutencao,
   };
   const servico = new UsoService(
-    { buscarAtivasDoUsuario: async () => ativas },
+    {
+      buscarAtivasDoUsuario: async () => ativas,
+      async cancelar(id) {
+        chamadas.push(`cancelar:${id}`);
+      },
+    },
     usos,
     { obterEquipamento: async () => equipamento },
     { registrar: async (log) => void logs.push(log) },
@@ -160,5 +165,19 @@ describe("UsoService.finalizar (RF-09, ação explícita)", () => {
     await expect(servico.finalizar(ana, reserva("r2", -2, -1), agora)).rejects.toBeInstanceOf(
       UsoNaoIniciadoError,
     );
+  });
+});
+
+describe("UsoService.finalizar — reserva de vários dias", () => {
+  it("encerra o dia atual e cancela os dias seguintes", async () => {
+    const grupo = { grupoId: "g1", grupoInicio: h(-2), grupoFim: h(30) };
+    const segmentos = [
+      { ...reserva("g1", -2, 6), ...grupo },
+      { ...reserva("g1b", 6, 30), ...grupo },
+    ];
+    const agrupada = { ...reserva("g1", -2, 30), ...grupo, segmentos };
+    const { servico, chamadas } = montar({ abertos: { g1: registroAberto("g1") }, usoAtual: "uso-g1" });
+    await servico.finalizar(ana, agrupada, agora);
+    expect(chamadas).toEqual([`encerrar:g1:${agora.toISOString()}:true`, "cancelar:g1b"]);
   });
 });

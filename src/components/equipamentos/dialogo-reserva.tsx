@@ -10,13 +10,21 @@ import {
   ForaDoPrazoError,
   PeriodoReservaInvalidoError,
   ReservaDeOutroUsuarioError,
+  ReservaIniciadaError,
   reservaService,
 } from "@/services/reserva.service";
 import { useAuthStore } from "@/stores/auth.store";
 import { useFormatarPeriodo } from "@/hooks/use-formatar-periodo";
 import { deCampoDataHora, paraCampoDataHora } from "@/models/fuso-laboratorio";
-import { StatusReserva, type Periodo, type Reserva } from "@/models/reserva";
+import {
+  MAXIMO_DIAS_RESERVA,
+  StatusReserva,
+  agruparReservas,
+  type Periodo,
+  type Reserva,
+} from "@/models/reserva";
 import type { Equipamento } from "@/models/equipamento";
+import type { Usuario } from "@/models/usuario";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Botao } from "@/components/ui/botao";
 import { Campo } from "@/components/ui/campo";
@@ -24,7 +32,13 @@ import { Alerta } from "@/components/ui/alerta";
 import { notificar } from "@/components/ui/toast";
 
 export type AlvoReserva =
-  | { modo: "nova"; equipamento: Equipamento; periodo?: Periodo }
+  | {
+      modo: "nova";
+      equipamento: Equipamento;
+      periodo?: Periodo;
+      /** Membro dono da reserva, quando o Coordenador reserva em nome de alguém. */
+      para?: Pick<Usuario, "id" | "nome">;
+    }
   | { modo: "alterar"; reserva: Reserva };
 
 const HORA_MS = 60 * 60 * 1000;
@@ -62,7 +76,8 @@ export function DialogoReserva({
   const [erro, setErro] = useState<string | null>(null);
 
   const equipamentoId = alvo?.modo === "nova" ? alvo.equipamento.id : alvo?.reserva.equipamentoId;
-  const equipamentoNome = alvo?.modo === "nova" ? alvo.equipamento.nome : alvo?.reserva.equipamentoNome;
+  const equipamentoNome =
+    alvo?.modo === "nova" ? alvo.equipamento.nome : alvo?.reserva.equipamentoNome;
   const proprioId = alvo?.modo === "alterar" ? alvo.reserva.id : undefined;
 
   // Cada abertura começa do período da reserva, do período buscado ou da sugestão.
@@ -79,7 +94,7 @@ export function DialogoReserva({
 
   const ocupados = useMemo(
     () =>
-      reservasAtivas
+      agruparReservas(reservasAtivas)
         .filter(
           (r) =>
             r.equipamentoId === equipamentoId &&
@@ -97,6 +112,7 @@ export function DialogoReserva({
 
   function traduzirErro(e: unknown): string {
     if (e instanceof PeriodoReservaInvalidoError) {
+      if (e.motivo === "longo-demais") return t("erros.longoDemais", { maximo: MAXIMO_DIAS_RESERVA });
       return e.motivo === "inicio-no-passado" ? t("erros.inicioPassado") : t("erros.fimAntes");
     }
     if (e instanceof ConflitoReservaError) {
@@ -110,6 +126,7 @@ export function DialogoReserva({
     }
     if (e instanceof EquipamentoEmManutencaoError) return t("erros.manutencao");
     if (e instanceof ForaDoPrazoError) return t("erros.prazo");
+    if (e instanceof ReservaIniciadaError) return t("erros.iniciada");
     if (e instanceof ReservaDeOutroUsuarioError) return t("erros.outro");
     return t("erros.inesperado");
   }
@@ -126,7 +143,7 @@ export function DialogoReserva({
     try {
       const escolhido = { inicio: periodo.inicio, fim: periodo.fim };
       if (alvo.modo === "nova") {
-        await reservaService.reservar(usuario, alvo.equipamento, escolhido);
+        await reservaService.reservar(usuario, alvo.equipamento, escolhido, undefined, alvo.para);
         notificar(t("dialogo.sucesso"));
       } else {
         await reservaService.alterar(usuario, alvo.reserva, escolhido);
@@ -147,7 +164,12 @@ export function DialogoReserva({
       titulo={
         alvo?.modo === "alterar"
           ? t("dialogo.tituloAlterar", { equipamento: equipamentoNome ?? "" })
-          : t("dialogo.tituloNova", { equipamento: equipamentoNome ?? "" })
+          : alvo?.para
+            ? t("dialogo.tituloNovaPara", {
+                equipamento: equipamentoNome ?? "",
+                nome: alvo.para.nome,
+              })
+            : t("dialogo.tituloNova", { equipamento: equipamentoNome ?? "" })
       }
       descricao={t("dialogo.descricao")}
       rodape={

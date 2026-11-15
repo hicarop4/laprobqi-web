@@ -10,6 +10,14 @@
     "erroInesperado": "Ocorreu um erro inesperado.",
     "visitante": "Visitante"
   },
+  "erroPagina": {
+    "titulo": "Algo deu errado nesta tela",
+    "texto": "Tente de novo. Se o problema continuar, volte ao início e avise o Coordenador do laboratório.",
+    "tentarNovamente": "Tentar novamente",
+    "voltarInicio": "Voltar ao início",
+    "naoEncontradaTitulo": "Página não encontrada",
+    "naoEncontradaTexto": "O endereço pode estar errado, ou a página não existe mais."
+  },
   "idiomas": {
     "pt-BR": "Português (Brasil)",
     "en": "English"
@@ -136,6 +144,11 @@
       "nav": "Membros",
       "descricao": "Cadastro de alunos e coordenadores"
     },
+    "gestao": {
+      "titulo": "Gestão",
+      "nav": "Gestão",
+      "descricao": "Estoque, equipamentos e reservas em tabelas"
+    },
     "aprovar": {
       "titulo": "Aprovar Cadastros",
       "nav": "Aprovações",
@@ -194,6 +207,16 @@
         "itemLongo": "Cada item pode ter no máximo {maximo} caracteres.",
         "salvar": "Não foi possível salvar o checklist.",
         "carregar": "Não foi possível carregar o checklist."
+      }
+    },
+    "modulos": {
+      "titulo": "Módulos visíveis",
+      "descricao": "Marque os módulos que devem sumir do menu e do painel inicial de todos os membros, como os que ainda estão em breve.",
+      "salvar": "Salvar módulos",
+      "salvo": "Módulos atualizados.",
+      "erros": {
+        "carregar": "Não foi possível carregar os módulos ocultos.",
+        "salvar": "Não foi possível salvar. Confirme que as regras novas do Firebase estão publicadas."
       }
     }
   },
@@ -452,11 +475,13 @@
     "aprovar": {
       "botao": "Aprovar",
       "titulo": "Aprovar solicitação?",
-      "descricao": "{nome} passa a ter perfil Coordenador.",
+      "descricao": "{nome} passa a ter perfil Coordenador. Se ainda não tiver conta, o cadastro é criado e o link para definir a senha vai para {email}.",
       "confirmar": "Aprovar",
       "promovido": "{nome} agora é Coordenador.",
       "jaCoordenador": "Solicitação aprovada. {nome} já era Coordenador.",
-      "semConta": "Solicitação aprovada. {nome} ainda não tem conta: faça o cadastro em Membros, com o perfil Coordenador."
+      "semConta": "Solicitação aprovada, mas não foi possível criar o cadastro de {nome}. Faça o cadastro em Membros, com o perfil Coordenador.",
+      "cadastrado": "Solicitação aprovada. O cadastro de {nome} foi criado em Membros, como Coordenador, e o link para definir a senha foi enviado para {email}.",
+      "cadastradoSemEmail": "Solicitação aprovada e cadastro de {nome} criado em Membros, mas o e-mail não foi enviado. Use “Reenviar acesso”."
     },
     "rejeitar": {
       "botao": "Rejeitar",
@@ -503,6 +528,141 @@
       }
     }
   },
+  "gestao": {
+    "titulo": "Gestão",
+    "descricao": "Edite estoque, equipamentos e reservas em tabelas e importe planilhas CSV.",
+    "abas": {
+      "rotulo": "Áreas da gestão",
+      "estoque": "Estoque",
+      "equipamentos": "Equipamentos",
+      "reservas": "Reservas"
+    },
+    "buscarProduto": "Buscar produto",
+    "buscarEquipamento": "Buscar equipamento",
+    "importarCsv": "Importar CSV",
+    "novoProduto": "Novo produto",
+    "novoEquipamento": "Novo equipamento",
+    "erroCarregar": "Não foi possível carregar os dados.",
+    "vazioBusca": "Nada encontrado para “{termo}”.",
+    "vazioEstoque": "Nenhum produto cadastrado.",
+    "vazioEquipamentos": "Nenhum equipamento cadastrado.",
+    "colunas": {
+      "nome": "Nome",
+      "categoria": "Categoria",
+      "quantidade": "Quantidade",
+      "unidade": "Unidade",
+      "validade": "Validade",
+      "minimo": "Mínimo",
+      "acoes": "Ações",
+      "descricao": "Descrição",
+      "pop": "Link do POP",
+      "manutencao": "Em manutenção"
+    },
+    "celula": "{campo} de {nome}",
+    "salvarLinha": "Salvar {nome}",
+    "desfazer": "Desfazer as mudanças em {nome}",
+    "excluirItem": "Excluir {nome}",
+    "salvo": "Alterações em {nome} salvas.",
+    "excluido": "Excluído.",
+    "excluir": "Excluir",
+    "cancelar": "Cancelar",
+    "sim": "Sim",
+    "nao": "Não",
+    "excluirProduto": {
+      "titulo": "Excluir produto?",
+      "descricao": "“{nome}” sai do inventário de todos os membros. Isso não pode ser desfeito."
+    },
+    "excluirEquipamento": {
+      "titulo": "Excluir equipamento?",
+      "descricao": "“{nome}” sai da lista de todos os membros. Isso não pode ser desfeito.",
+      "comReservas": "“{nome}” tem {n, plural, one {# reserva ativa, que será cancelada} other {# reservas ativas, que serão canceladas}}. Isso não pode ser desfeito."
+    },
+    "erros": {
+      "quantidade": "Quantidade inválida.",
+      "salvar": "Não foi possível salvar.",
+      "excluir": "Não foi possível excluir.",
+      "nomeVazio": "Informe o nome do equipamento.",
+      "popInvalido": "O POP precisa ser um link começando com http:// ou https://.",
+      "produto": {
+        "nome-vazio": "Informe o nome do produto.",
+        "categoria-invalida": "Escolha a categoria.",
+        "unidade-invalida": "Escolha a unidade de medida.",
+        "quantidade-invalida": "A quantidade deve ser zero ou mais.",
+        "minimo-invalido": "O estoque mínimo deve ser um número, zero ou mais.",
+        "validade-invalida": "Data de validade inválida."
+      }
+    },
+    "importacao": {
+      "tituloEstoque": "Importar estoque",
+      "colunasEstoque": "Colunas reconhecidas: Nome (obrigatória), Categoria ou Código, Quantidade, Unidade (mg, g, kg, mL, L, un), Validade (dd/mm/aaaa), Observações e Estoque mínimo — as mesmas do “Exportar CSV”. Produto com o mesmo nome e categoria é atualizado, inclusive a quantidade.",
+      "tituloEquipamentos": "Importar equipamentos",
+      "colunasEquipamentos": "Colunas reconhecidas: Nome (obrigatória), Descrição e Link do POP. Equipamento com o mesmo nome é atualizado; os demais entram disponíveis.",
+      "escolher": "Escolher arquivo CSV",
+      "cancelar": "Cancelar",
+      "confirmar": "{n, plural, =0 {Nada a importar} one {Importar # linha} other {Importar # linhas}}",
+      "sucesso": "{n, plural, one {# linha importada.} other {# linhas importadas.}}",
+      "falhas": "{n, plural, one {# linha não foi gravada (linha {linhas})} other {# linhas não foram gravadas (linhas {linhas})}}. As demais foram importadas.",
+      "resumo": "{novos} novos · {atualizar} a atualizar · {iguais} sem mudanças · {erros} com erro",
+      "situacao": {
+        "novo": "Novo",
+        "atualizar": "Atualizar",
+        "igual": "Igual",
+        "erro": "Erro"
+      },
+      "campos": {
+        "nome": "nome",
+        "unidade": "unidade",
+        "quantidade": "quantidade",
+        "validade": "validade",
+        "observacoes": "observações",
+        "minimo": "mínimo",
+        "descricao": "descrição",
+        "pop": "POP"
+      },
+      "erros": {
+        "ler": "Não foi possível ler o arquivo.",
+        "vazio": "O arquivo está vazio ou só tem o cabeçalho.",
+        "semColunaNome": "O arquivo precisa de uma coluna “Nome”.",
+        "linha": {
+          "sem-nome": "sem nome",
+          "unidade-invalida": "unidade fora da lista",
+          "quantidade-invalida": "quantidade inválida",
+          "minimo-invalido": "mínimo inválido",
+          "validade-invalida": "validade inválida",
+          "pop-invalido": "POP não é link http(s)",
+          "repetido": "repetido no arquivo"
+        },
+        "excel": "Este arquivo é uma planilha do Excel. No Excel, use Arquivo › Salvar como › CSV e escolha o arquivo salvo.",
+        "aspas": "O arquivo tem aspas abertas na linha {linha} que nunca fecham. Confira essa linha na planilha.",
+        "importar": "Não foi possível importar. Verifique a conexão e tente de novo."
+      }
+    },
+    "reservas": {
+      "nova": "Reservar em nome de um membro",
+      "membro": "Membro",
+      "escolherMembro": "Escolha o membro…",
+      "equipamento": "Equipamento",
+      "escolherEquipamento": "Escolha o equipamento…",
+      "emManutencao": "em manutenção",
+      "escolherHorario": "Escolher horário",
+      "buscarMembro": "Buscar por membro",
+      "filtroEquipamento": "Filtrar por equipamento",
+      "todosEquipamentos": "Todos os equipamentos",
+      "erroCarregar": "Não foi possível carregar as reservas.",
+      "vazio": "Nenhuma reserva ativa.",
+      "alterar": "Alterar",
+      "cancelar": "Cancelar",
+      "cancelada": "Reserva cancelada.",
+      "erroCancelar": "Não foi possível cancelar a reserva.",
+      "cancelarTitulo": "Cancelar a reserva?",
+      "cancelarTexto": "{equipamento}, {quando}, reservado por {nome}. O horário fica livre na hora.",
+      "cancelarConfirmar": "Cancelar reserva",
+      "manter": "Manter",
+      "emAndamento": "Em andamento",
+      "encerrada": "Encerrada",
+      "iniciadaDica": "A reserva já começou: não pode mais ser alterada nem cancelada. O membro encerra o uso pela tela do equipamento."
+    }
+  },
   "membros": {
     "titulo": "Membros do laboratório",
     "descricao": "Cadastre alunos e coordenadores. Cada membro recebe um e-mail para definir a própria senha.",
@@ -517,13 +677,7 @@
     "reenviar": "Reenviar acesso",
     "reenviado": "E-mail de acesso enviado para {email}. Se não chegar, peça para olhar o spam.",
     "falhaReenviar": "Não foi possível enviar o e-mail para {email}.",
-    "cancelarCadastro": "Cancelar cadastro",
-    "cancelarTitulo": "Cancelar o cadastro de {nome}?",
-    "cancelarTexto": "{email} ainda não entrou no sistema. O membro sai da lista e o link de acesso que recebeu deixa de funcionar. Você pode cadastrá-lo de novo quando quiser.",
     "manter": "Manter cadastro",
-    "cadastroCancelado": "Cadastro de {nome} cancelado.",
-    "erroCancelar": "Não foi possível cancelar o cadastro.",
-    "erroCancelarPermissao": "O banco recusou o cancelamento. O membro pode ter acabado de entrar; se não, confirme que as regras do Firebase estão publicadas.",
     "status": {
       "PENDENTE": "Pendente",
       "REJEITADO": "Recusado"
@@ -551,7 +705,14 @@
       }
     },
     "sucesso": "Conta criada. {email} vai receber o e-mail para definir a senha. Se não chegar, peça para olhar o spam.",
-    "sucessoSemEmail": "Conta criada, mas o e-mail não foi enviado. Use “Reenviar acesso”."
+    "sucessoSemEmail": "Conta criada, mas o e-mail não foi enviado. Use “Reenviar acesso”.",
+    "excluir": "Excluir",
+    "excluirTitulo": "Excluir {nome}?",
+    "excluirTextoConvite": "{email} ainda não entrou no sistema. O cadastro sai da lista e o link de acesso enviado deixa de funcionar. Você pode cadastrar o mesmo e-mail de novo quando quiser.",
+    "excluirTexto": "{email} perde o acesso ao LaProBqi, na web e no app Android, e as reservas que ainda não começaram são canceladas. O histórico de uso fica. Você pode cadastrar o mesmo e-mail de novo depois.",
+    "membroExcluido": "Cadastro de {nome} excluído.",
+    "erroExcluir": "Não foi possível excluir o membro.",
+    "erroExcluirPermissao": "O banco recusou a exclusão. Confirme que as regras novas do Firebase estão publicadas."
   },
   "checklist": {
     "titulo": "Checklist de limpeza",
@@ -587,7 +748,14 @@
       "enviar": "Não foi possível enviar o checklist. Tente novamente.",
       "carregarEnvios": "Não foi possível carregar os envios.",
       "periodoInvalido": "Escolha um período válido, de até {maximo} dias."
-    }
+    },
+    "padrao": [
+      "Bancada limpa e desinfetada",
+      "Vidrarias lavadas e guardadas",
+      "Reagentes guardados nos locais corretos",
+      "Equipamentos usados desligados",
+      "Resíduos descartados nos recipientes corretos"
+    ]
   },
   "reservas": {
     "dialogo": {
@@ -602,7 +770,8 @@
       "ocupados": "Horários já reservados",
       "nenhumOcupado": "Nenhum horário reservado à frente.",
       "sucesso": "Reserva confirmada.",
-      "alterada": "Reserva alterada."
+      "alterada": "Reserva alterada.",
+      "tituloNovaPara": "Reservar {equipamento} para {nome}"
     },
     "erros": {
       "fimAntes": "O fim precisa ser depois do início.",
@@ -614,7 +783,9 @@
       "outro": "Esta reserva é de outra pessoa.",
       "naoIniciado": "Esta reserva não está em andamento.",
       "inesperado": "Não foi possível concluir. Tente novamente.",
-      "carregar": "Não foi possível carregar suas reservas."
+      "carregar": "Não foi possível carregar suas reservas.",
+      "iniciada": "A reserva já começou e não pode mais ser alterada.",
+      "longoDemais": "Uma reserva pode ter no máximo {maximo} dias."
     },
     "minhas": {
       "emAndamento": "Em andamento",

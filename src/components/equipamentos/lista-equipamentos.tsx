@@ -8,6 +8,7 @@ import { CalendarPlus, ChevronRight, ExternalLink, Search, Wrench, X } from "luc
 import { equipamentoService } from "@/services/equipamento.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { useFormatarPeriodo } from "@/hooks/use-formatar-periodo";
+import { useAgora } from "@/hooks/use-agora";
 import {
   disponivelNoPeriodo,
   filtrarPorNome,
@@ -17,7 +18,7 @@ import {
   type StatusExibido,
 } from "@/models/equipamento";
 import { deCampoDataHora } from "@/models/fuso-laboratorio";
-import type { Periodo, Reserva } from "@/models/reserva";
+import { agruparReservas, type Periodo, type Reserva } from "@/models/reserva";
 import { urlExternaSegura } from "@/lib/url-segura";
 import { Botao } from "@/components/ui/botao";
 import { Campo } from "@/components/ui/campo";
@@ -60,20 +61,23 @@ export function ListaEquipamentos({
   const [fimBusca, setFimBusca] = useState("");
   const { dados, carregando, erro } = useTempoReal(equipamentoService.escutar, []);
 
-  const agora = new Date();
+  const agora = useAgora();
   const periodoBusca = useMemo((): Periodo | null => {
     const inicio = deCampoDataHora(inicioBusca);
     const fim = deCampoDataHora(fimBusca);
     return inicio && fim && fim > inicio ? { inicio, fim } : null;
   }, [inicioBusca, fimBusca]);
   const periodoIncompleto = Boolean(inicioBusca || fimBusca) && !periodoBusca;
+  // Status e disponibilidade são conferidos dia a dia; o que se exibe
+  // ("próxima reserva", "em uso até") é a reserva inteira.
+  const agrupadas = useMemo(() => agruparReservas(reservas), [reservas]);
 
   const equipamentos = useMemo(() => {
     let lista = filtrarPorNome(dados ?? [], busca);
     if (periodoBusca) lista = lista.filter((e) => disponivelNoPeriodo(e, reservas, periodoBusca));
-    if (filtro !== "TODOS") lista = lista.filter((e) => statusExibido(e, reservas) === filtro);
+    if (filtro !== "TODOS") lista = lista.filter((e) => statusExibido(e, reservas, agora) === filtro);
     return lista;
-  }, [dados, busca, filtro, periodoBusca, reservas]);
+  }, [dados, busca, filtro, periodoBusca, reservas, agora]);
 
   function limparPeriodo() {
     setInicioBusca("");
@@ -178,7 +182,7 @@ export function ListaEquipamentos({
         <ul className="grid gap-4 sm:grid-cols-2">
           {equipamentos.map((eq) => {
             const status = statusExibido(eq, reservas, agora);
-            const proxima = proximaReserva(eq, reservas, agora);
+            const proxima = proximaReserva(eq, agrupadas, agora);
             const pop = urlExternaSegura(eq.linkPop);
             const emUsoAgora =
               proxima && proxima.horaInicio.getTime() <= agora.getTime() ? proxima : undefined;

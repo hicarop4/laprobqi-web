@@ -6,6 +6,7 @@ import {
   ForaDoPrazoError,
   PeriodoReservaInvalidoError,
   ReservaDeOutroUsuarioError,
+  ReservaIniciadaError,
   ReservaService,
 } from "./reserva.service";
 import { StatusEquipamento, type Equipamento } from "@/models/equipamento";
@@ -45,6 +46,7 @@ function montar(ativas: Reserva[] = [], { logFalha = false } = {}) {
   const criadas: NovaReservaDados[] = [];
   const alteradas: { id: string; periodo: Periodo }[] = [];
   const canceladas: string[] = [];
+  const substituidas: { antiga: string; nova: NovaReservaDados }[] = [];
   const logs: LogReserva[] = [];
   const repo: ReservaRepository = {
     escutarAtivasAPartirDe: () => () => {},
@@ -53,13 +55,23 @@ function montar(ativas: Reserva[] = [], { logFalha = false } = {}) {
     buscarAtivasDoUsuario: async () => ativas,
     async criar(dados) {
       criadas.push(dados);
-      return reserva("nova", 0, 1, { horaInicio: dados.periodo.inicio, horaFim: dados.periodo.fim });
+      return reserva("nova", 0, 1, {
+        horaInicio: dados.periodo.inicio,
+        horaFim: dados.periodo.fim,
+      });
     },
     async alterarPeriodo(id, periodo) {
       alteradas.push({ id, periodo });
     },
+    async substituir(antiga, nova) {
+      substituidas.push({ antiga: antiga.id!, nova });
+      return reserva("nova", 0, 1, { horaInicio: nova.periodo.inicio, horaFim: nova.periodo.fim });
+    },
     async cancelar(id) {
       canceladas.push(id);
+    },
+    async cancelarReserva(r) {
+      canceladas.push(r.id!);
     },
   };
   const logRepo = {
@@ -68,7 +80,7 @@ function montar(ativas: Reserva[] = [], { logFalha = false } = {}) {
       logs.push(log);
     },
   };
-  return { servico: new ReservaService(repo, logRepo), criadas, alteradas, canceladas, logs };
+  return { servico: new ReservaService(repo, logRepo), criadas, alteradas, canceladas, substituidas, logs };
 }
 
 describe("ReservaService.reservar (RF-07)", () => {
@@ -109,7 +121,12 @@ describe("ReservaService.reservar (RF-07)", () => {
   it("recusa equipamento em manutenção", async () => {
     const { servico } = montar();
     await expect(
-      servico.reservar(ana, { ...autoclave, emManutencao: true }, { inicio: h(3), fim: h(5) }, agora),
+      servico.reservar(
+        ana,
+        { ...autoclave, emManutencao: true },
+        { inicio: h(3), fim: h(5) },
+        agora,
+      ),
     ).rejects.toBeInstanceOf(EquipamentoEmManutencaoError);
   });
 
@@ -120,7 +137,10 @@ describe("ReservaService.reservar (RF-07)", () => {
       .reservar(ana, autoclave, { inicio: h(3), fim: h(5) }, agora)
       .catch((e: unknown) => e);
     expect(erro).toBeInstanceOf(ConflitoReservaError);
-    expect((erro as ConflitoReservaError).conflitos).toEqual([existente]);
+    // Os conflitos vêm agrupados (com `segmentos`); a reserva é a mesma.
+    expect((erro as ConflitoReservaError).conflitos).toEqual([
+      { ...existente, segmentos: [existente] },
+    ]);
     expect(criadas).toHaveLength(0);
   });
 
@@ -185,5 +205,111 @@ describe("ReservaService.alterar e cancelar (RF-08)", () => {
       motivoCancelamento: "Cancelada pelo usuário",
       dataHoraCancelamento: agora,
     });
+  });
+});
+
+describe("ReservaService — Coordenador gerencia as reservas de todos", () => {
+  const coordenadora: Usuario = {
+    id: "c1",
+    nome: "Coordenadora",
+    email: "coord@ufv.br",
+    nivelAcesso: NivelAcesso.COORDENADOR,
+  };
+
+  it("reserva em nome de um membro", async () => {
+    const { servico, criadas, logs } = montar();
+    await servico.reservar(coordenadora, autoclave, { inicio: h(3), fim: h(5) }, agora, ana);
+    expect(criadas[0]).toMatchObject({ usuarioId: "u1", usuarioNome: "Ana" });
+    expect(logs[0]).toMatchObject({ usuarioId: "c1", observacao: expect.stringContaining("Ana") });
+  });
+
+  it("não deixa um Aluno reservar em nome de outra pessoa", async () => {
+    const { servico, criadas } = montar();
+    const bruno = { id: "u2", nome: "Bruno" };
+    await expect(
+      servico.reservar(ana, autoclave, { inicio: h(3), fim: h(5) }, agora, bruno),
+    ).rejects.toBeInstanceOf(ReservaDeOutroUsuarioError);
+    expect(criadas).toHaveLength(0);
+  });
+
+  it("altera e cancela reserva de outra pessoa, mesmo perto do início", async () => {
+    const perto = reserva("r1", 1, 2);
+    const { servico, alteradas, canceladas, logs } = montar([perto]);
+    await servico.alterar(coordenadora, perto, { inicio: h(4), fim: h(5) }, agora);
+    await servico.cancelar(coordenadora, perto, agora);
+    expect(alteradas).toHaveLength(1);
+    expect(canceladas).toEqual(["r1"]);
+    expect(logs.at(-1)).toMatchObject({ motivoCancelamento: "Cancelada pelo Coordenador" });
+  });
+
+  it.each([
+    ["em andamento", reserva("r2", -1, 1)],
+    ["já encerrada, ainda não fechada", reserva("r3", -3, -1)],
+    ["começando agora", reserva("r4", 0, 1)],
+  ])("não altera nem cancela reserva %s", async (_caso, iniciada) => {
+    const { servico, alteradas, canceladas } = montar([iniciada]);
+    await expect(
+      servico.alterar(coordenadora, iniciada, { inicio: h(4), fim: h(5) }, agora),
+    ).rejects.toBeInstanceOf(ReservaIniciadaError);
+    await expect(servico.cancelar(coordenadora, iniciada, agora)).rejects.toBeInstanceOf(
+      ReservaIniciadaError,
+    );
+    expect(alteradas).toHaveLength(0);
+    expect(canceladas).toHaveLength(0);
+  });
+});
+
+describe("ReservaService — reservas de vários dias", () => {
+  /** Reserva agrupada de dois dias (h(30)→h(40)), com os segmentos `g1` e `g1b`. */
+  function deDoisDias(): Reserva {
+    const grupo = { grupoId: "g1", grupoInicio: h(30), grupoFim: h(40) };
+    const segmentos = [reserva("g1", 30, 36, grupo), reserva("g1b", 36, 40, grupo)];
+    return { ...reserva("g1", 30, 40, grupo), segmentos };
+  }
+
+  it("mostra o conflito com uma reserva de vários dias inteira, não só o dia que bateu", async () => {
+    const grupo = { grupoId: "g1", grupoInicio: h(30), grupoFim: h(40) };
+    const { servico } = montar([reserva("g1", 30, 36, grupo), reserva("g1b", 36, 40, grupo)]);
+    const erro = await servico
+      .reservar(ana, autoclave, { inicio: h(37), fim: h(38) }, agora)
+      .catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(ConflitoReservaError);
+    expect((erro as ConflitoReservaError).conflitos).toEqual([
+      expect.objectContaining({ id: "g1", horaInicio: h(30), horaFim: h(40) }),
+    ]);
+  });
+
+  it("altera uma reserva de vários dias substituindo-a, sem conflitar consigo mesma", async () => {
+    const atual = deDoisDias();
+    const { servico, alteradas, substituidas } = montar(atual.segmentos);
+    await servico.alterar(ana, atual, { inicio: h(32), fim: h(42) }, agora);
+    expect(alteradas).toEqual([]);
+    expect(substituidas).toEqual([
+      {
+        antiga: "g1",
+        nova: {
+          equipamentoId: "e1",
+          equipamentoNome: "Autoclave",
+          usuarioId: "u1",
+          usuarioNome: "Ana",
+          periodo: { inicio: h(32), fim: h(42) },
+        },
+      },
+    ]);
+  });
+
+  it("substitui também a reserva de um dia que passa a atravessar a meia-noite", async () => {
+    // agora = 10/10 09:00 em Brasília; h(14) = 23:00 do mesmo dia.
+    const propria = reserva("r1", 13, 14);
+    const { servico, alteradas, substituidas } = montar([propria]);
+    await servico.alterar(ana, propria, { inicio: h(13), fim: h(16) }, agora);
+    expect(alteradas).toEqual([]);
+    expect(substituidas.map((s) => s.antiga)).toEqual(["r1"]);
+  });
+
+  it("cancela a reserva inteira de uma vez", async () => {
+    const { servico, canceladas } = montar();
+    await servico.cancelar(ana, deDoisDias(), agora);
+    expect(canceladas).toEqual(["g1"]);
   });
 });

@@ -19,7 +19,8 @@ import { ROTA_DEFINIR_SENHA } from "@/lib/link-senha";
  * Rules (RNF-03).
  */
 // `/definir-senha` é aberta por quem ainda não tem senha (link do e-mail).
-const ROTAS_PUBLICAS = new Set(["/", ROTA_DEFINIR_SENHA]);
+const ROTAS_PUBLICAS = new Set([ROTA_DEFINIR_SENHA]);
+const ROTA_RAIZ = "/";
 const PREFIXO_API = "/api/";
 
 export async function middleware(request: NextRequest) {
@@ -30,6 +31,14 @@ export async function middleware(request: NextRequest) {
   const sessao = token
     ? await verificarTokenFirebase(token, process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID)
     : null;
+
+  // A raiz não tem tela própria: leva direto ao início, ou ao login sem sessão.
+  // O login, por sua vez, renova sozinho a sessão de quem já entrou antes
+  // (o Firebase guarda o usuário no navegador), então quem volta depois de
+  // dias também cai no início sem digitar nada.
+  if (pathname === ROTA_RAIZ) {
+    return NextResponse.redirect(new URL(sessao ? ROTA_INICIAL : ROTA_LOGIN, request.url));
+  }
 
   // Quem já está autenticado não precisa ver o login.
   if (pathname === ROTA_LOGIN) {

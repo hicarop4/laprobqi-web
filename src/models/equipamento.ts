@@ -48,6 +48,13 @@ export type NovoEquipamento = DadosEquipamento;
  */
 export type StatusExibido = "DISPONIVEL" | "RESERVADO" | "EM_USO" | "MANUTENCAO";
 
+const STATUS_EXIBIDOS: readonly string[] = ["DISPONIVEL", "RESERVADO", "EM_USO", "MANUTENCAO"];
+
+/** Valida um status vindo de fora (ex.: `?status=` na URL). */
+export function ehStatusExibido(valor: string): valor is StatusExibido {
+  return STATUS_EXIBIDOS.includes(valor);
+}
+
 /** Reservas ativas do equipamento, na ordem de início. */
 function reservasAtivasDo(equipamento: Equipamento, reservas: Reserva[]): Reserva[] {
   return reservas

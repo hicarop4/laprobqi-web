@@ -1,35 +1,12 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 
-import { Logo } from "@/components/layout/logo";
+import { ROTA_LOGIN } from "@/lib/redirecionamento";
 
 /**
- * Página inicial (Server Component). Ponto de entrada público da aplicação:
- * apresenta o sistema e encaminha para a autenticação. As telas internas ficam
- * atrás do login, no grupo de rotas `(app)`.
+ * A raiz não tem tela própria. O middleware já manda para o início (com
+ * sessão) ou para o login (sem sessão); este redirecionamento só cobre o caso
+ * de a página ser renderizada sem passar por ele.
  */
-export default async function HomePage() {
-  const t = await getTranslations("inicioPublico");
-  const tComum = await getTranslations("comum");
-
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-br from-vinho to-vinho-profundo p-8 text-center text-white">
-      <Logo tamanho={112} placa prioridade />
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-[0.1em] sm:text-4xl">LAPROBQI</h1>
-        <p className="mt-2 text-sm font-semibold text-vinho-tint sm:text-base">
-          {t("laboratorio")}
-        </p>
-      </div>
-      <p className="max-w-md text-[14.5px] font-medium leading-relaxed text-vinho-tint/90">
-        {t("texto")}
-      </p>
-      <Link
-        href="/login"
-        className="mt-2 flex h-[52px] items-center rounded-botao bg-white px-8 text-[15px] font-extrabold text-vinho transition-colors hover:bg-areia-superficie"
-      >
-        {tComum("entrar")}
-      </Link>
-    </main>
-  );
+export default function PaginaRaiz() {
+  redirect(ROTA_LOGIN);
 }

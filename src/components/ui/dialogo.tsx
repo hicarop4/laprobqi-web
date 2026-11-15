@@ -34,6 +34,7 @@ export function Dialogo({
 }) {
   const t = useTranslations("comum");
   const ref = useRef<HTMLDialogElement>(null);
+  const pressionouNoFundo = useRef(false);
   const idTitulo = useId();
   const idDescricao = useId();
 
@@ -54,9 +55,17 @@ export function Dialogo({
         e.preventDefault();
         aoFechar();
       }}
-      // Clique no fundo escurecido (fora da caixa) fecha a janela.
+      // Clique no fundo escurecido (fora da caixa) fecha a janela — mas só se
+      // o botão foi PRESSIONADO lá fora também. Quem seleciona texto dentro e
+      // solta o mouse fora gera um `click` no próprio <dialog> (o ancestral
+      // comum), que sem essa conferência fecharia a janela sem querer.
+      onPointerDown={(e) => {
+        pressionouNoFundo.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) aoFechar();
+        const noFundo = pressionouNoFundo.current && e.target === e.currentTarget;
+        pressionouNoFundo.current = false;
+        if (noFundo) aoFechar();
       }}
       className={cn(
         "w-[calc(100%-32px)] max-w-lg rounded-cartao border border-contorno bg-white p-0 text-tinta shadow-painel backdrop:bg-tinta/40 open:animate-entrada",

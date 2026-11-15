@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { PainelDocumentos } from "@/components/documentos/painel-documentos";
 import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
+import { metadadosDaPagina } from "@/lib/metadados";
 
 // Dados ao vivo do Firestore (RNF-05) — renderização dinâmica, sem pré-render estático.
 export const dynamic = "force-dynamic";
@@ -16,3 +17,5 @@ export default async function DocumentosPage() {
     </section>
   );
 }
+
+export const generateMetadata = () => metadadosDaPagina("modulos.pops.nav");

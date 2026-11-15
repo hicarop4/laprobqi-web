@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { PainelConfiguracoes } from "@/components/configuracoes/painel-configuracoes";
 import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
+import { metadadosDaPagina } from "@/lib/metadados";
 
 export const dynamic = "force-dynamic";
 
@@ -18,3 +19,5 @@ export default async function ConfiguracoesPage() {
     </section>
   );
 }
+
+export const generateMetadata = () => metadadosDaPagina("navegacao.configuracoes");

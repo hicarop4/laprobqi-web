@@ -1,4 +1,5 @@
 import { DetalheEquipamento } from "@/components/equipamentos/detalhe-equipamento";
+import { metadadosDaPagina } from "@/lib/metadados";
 
 export const dynamic = "force-dynamic";
 
@@ -18,3 +19,5 @@ export default async function DetalheEquipamentoPage({
     </section>
   );
 }
+
+export const generateMetadata = () => metadadosDaPagina("equipamentos.titulo");

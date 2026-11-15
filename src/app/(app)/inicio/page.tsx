@@ -1,6 +1,7 @@
 import { PainelEstatisticas } from "@/components/inicio/painel-estatisticas";
 import { GradeModulos } from "@/components/inicio/grade-modulos";
 import { SaudacaoUsuario } from "@/components/inicio/saudacao-usuario";
+import { metadadosDaPagina } from "@/lib/metadados";
 
 // Dados ao vivo do Firestore — renderização dinâmica, sem pré-render estático.
 export const dynamic = "force-dynamic";
@@ -19,3 +20,5 @@ export default function InicioPage() {
     </section>
   );
 }
+
+export const generateMetadata = () => metadadosDaPagina("navegacao.inicio");

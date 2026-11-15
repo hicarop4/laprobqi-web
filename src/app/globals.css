@@ -28,6 +28,16 @@
   textarea:focus-visible {
     @apply outline-none ring-0;
   }
+
+  /* O editor visual dos avisos (área editável com tabindex) também fica sem
+     anel: nele o navegador ativa :focus-visible até com clique de mouse, e o
+     cursor piscando já mostra onde está o foco. A sombra é zerada inteira —
+     só ring-0 deixaria o ring-offset-2 da regra acima desenhando o anel. */
+  [contenteditable="true"]:focus,
+  [contenteditable="true"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 @layer components {
@@ -42,5 +52,84 @@
     border-radius: 8px;
     border: 2px solid transparent;
     background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* Conteúdo do editor visual de avisos: o mesmo visual do aviso publicado
+     (ver components/avisos/markdown.tsx), para o que se vê ao escrever ser
+     o que vai para o mural. */
+  .editor-aviso {
+    @apply break-words text-[14.5px] leading-relaxed text-tinta-media;
+  }
+  .editor-aviso > * + * {
+    @apply mt-2;
+  }
+  .editor-aviso h2 {
+    @apply mt-4 text-[16px] font-extrabold text-tinta;
+  }
+  .editor-aviso h3 {
+    @apply mt-3 text-[15px] font-extrabold text-tinta;
+  }
+  .editor-aviso ul {
+    @apply list-disc pl-5;
+  }
+  .editor-aviso ol {
+    @apply list-decimal pl-5;
+  }
+  .editor-aviso ul[data-type="taskList"] {
+    @apply list-none pl-1;
+  }
+  .editor-aviso ul[data-type="taskList"] li {
+    @apply flex items-start gap-2;
+  }
+  .editor-aviso ul[data-type="taskList"] li > label {
+    @apply mt-[3px];
+  }
+  .editor-aviso ul[data-type="taskList"] input {
+    @apply accent-vinho;
+  }
+  .editor-aviso blockquote {
+    @apply border-l-4 border-contorno-forte pl-3 text-tinta-suave;
+  }
+  .editor-aviso code {
+    @apply rounded bg-areia-cartao px-1 py-0.5 font-mono text-[0.9em];
+  }
+  .editor-aviso pre {
+    @apply overflow-x-auto rounded-campo bg-areia-cartao p-3 text-[13px];
+  }
+  .editor-aviso pre code {
+    @apply bg-transparent p-0;
+  }
+  .editor-aviso a {
+    @apply font-bold text-vinho underline underline-offset-2;
+  }
+  .editor-aviso img {
+    @apply my-2 max-h-[480px] max-w-full rounded-campo border border-contorno;
+  }
+  .editor-aviso img.ProseMirror-selectednode {
+    @apply ring-2 ring-vinho/60;
+  }
+  .editor-aviso hr {
+    @apply my-4 border-contorno;
+  }
+  .editor-aviso table {
+    @apply w-full border-collapse text-[13.5px];
+  }
+  .editor-aviso th,
+  .editor-aviso td {
+    @apply border border-contorno px-2 py-1 text-left align-top;
+  }
+  .editor-aviso th {
+    @apply bg-areia-cartao font-bold;
+  }
+  .editor-aviso del,
+  .editor-aviso s {
+    @apply text-tinta-suave;
+  }
+  /* Texto de exemplo quando o editor está vazio. */
+  .editor-aviso p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    @apply pointer-events-none float-left h-0 text-tinta-suave;
   }
 }

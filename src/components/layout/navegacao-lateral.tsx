@@ -1,12 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LogOut, Settings } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { ITEM_INICIO, modulosVisiveis } from "@/lib/modulos";
+import { Logo } from "@/components/layout/logo";
+import { IndicadorNavegacao } from "@/components/layout/indicador-navegacao";
+import { useModulosOcultos } from "@/hooks/use-modulos-ocultos";
 
 /**
  * Navegação lateral do protótipo (256 px). Marca o item da rota atual e oculta
@@ -26,18 +29,21 @@ export function NavegacaoLateral({
   aoNavegar?: () => void;
   aoSair: () => void;
 }) {
+  const t = useTranslations("navegacao");
+  const tModulos = useTranslations("modulos");
+  const tComum = useTranslations("comum");
   const caminho = usePathname();
-  const modulos = modulosVisiveis(ehCoordenador);
+  const modulos = modulosVisiveis(ehCoordenador, useModulosOcultos());
 
   const estiloItem = (ativo: boolean) =>
     cn(
-      "flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold transition-colors",
+      "flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold",
       ativo ? "bg-vinho text-white" : "text-tinta-media hover:bg-vinho-tint",
     );
 
   return (
     <nav
-      aria-label="Navegação principal"
+      aria-label={t("principal")}
       className="flex h-full flex-col border-r border-contorno-suave bg-areia-cartao px-3.5 py-5"
     >
       <Link
@@ -45,13 +51,13 @@ export function NavegacaoLateral({
         onClick={aoNavegar}
         className="flex items-center gap-3 px-2 pb-4 pt-1.5"
       >
-        <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+        <Logo tamanho={36} />
         <span className="leading-none">
           <span className="block text-base font-extrabold tracking-wider text-vinho">
             LAPROBQI
           </span>
           <span className="mt-0.5 block text-[10px] font-bold tracking-wide text-tinta-fraca">
-            {ehCoordenador ? "Painel do coordenador" : "Painel do laboratório"}
+            {t(ehCoordenador ? "painelCoordenador" : "painelLaboratorio")}
           </span>
         </span>
       </Link>
@@ -64,7 +70,8 @@ export function NavegacaoLateral({
           className={estiloItem(caminho === ITEM_INICIO.href)}
         >
           <ITEM_INICIO.icone aria-hidden className="h-[19px] w-[19px] shrink-0" />
-          <span className="flex-1">{ITEM_INICIO.rotuloNav}</span>
+          <span className="flex-1">{t("inicio")}</span>
+          <IndicadorNavegacao />
         </Link>
 
         {modulos.map((modulo) => {
@@ -79,9 +86,9 @@ export function NavegacaoLateral({
                 className="flex w-full cursor-not-allowed items-center gap-3 rounded-[11px] px-3 py-2.5 text-[13.5px] font-bold text-tinta-fraca/70"
               >
                 <Icone aria-hidden className="h-[19px] w-[19px] shrink-0" />
-                <span className="flex-1 text-left">{modulo.rotuloNav}</span>
+                <span className="flex-1 text-left">{tModulos(`${modulo.chave}.nav`)}</span>
                 <span className="rounded-md bg-contorno px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide text-tinta-fraca">
-                  EM BREVE
+                  {tComum("emBreve")}
                 </span>
               </span>
             );
@@ -96,7 +103,8 @@ export function NavegacaoLateral({
               className={estiloItem(ativo)}
             >
               <Icone aria-hidden className="h-[19px] w-[19px] shrink-0" />
-              <span className="flex-1">{modulo.rotuloNav}</span>
+              <span className="flex-1">{tModulos(`${modulo.chave}.nav`)}</span>
+              <IndicadorNavegacao />
             </Link>
           );
         })}
@@ -110,15 +118,16 @@ export function NavegacaoLateral({
           className={estiloItem(caminho === "/configuracoes")}
         >
           <Settings aria-hidden className="h-[19px] w-[19px] shrink-0" />
-          <span className="flex-1">Configurações</span>
+          <span className="flex-1">{t("configuracoes")}</span>
+          <IndicadorNavegacao />
         </Link>
         <button
           type="button"
           onClick={aoSair}
-          className="flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold text-tinta-suave transition-colors hover:bg-vinho-tint hover:text-vinho"
+          className="flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold text-tinta-suave hover:bg-vinho-tint hover:text-vinho"
         >
           <LogOut aria-hidden className="h-[19px] w-[19px] shrink-0" />
-          <span className="flex-1">Sair</span>
+          <span className="flex-1">{tComum("sair")}</span>
         </button>
       </div>
     </nav>

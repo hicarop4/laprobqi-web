@@ -6,7 +6,7 @@ não da documentação — em vários pontos os dois divergem, e o código é a 
 verdade sobre o que realmente está gravado no banco. As divergências encontradas
 estão listadas na seção final.
 
-> **RNF-11** — a versão web deve conectar-se ao **mesmo projeto Firebase já em
+> **RNF-10** — a versão web deve conectar-se ao **mesmo projeto Firebase já em
 > produção**, reaproveitando coleções e Security Rules, **sem migração de
 > dados**. Portanto, no cenário normal você **não cria coleção nenhuma**: apenas
 > aponta a aplicação para o projeto existente.
@@ -28,7 +28,7 @@ descartável para testar escrita.
 ### Cenário B — você não tem acesso e precisa de um projeto próprio
 
 Crie um projeto novo e replique a estrutura das seções 4 a 7. Serve para
-desenvolver, mas **não cumpre o RNF-11** — na monografia isso precisa ser
+desenvolver, mas **não cumpre o RNF-10** — na monografia isso precisa ser
 declarado como limitação, ou o acesso à produção precisa ser obtido antes da
 avaliação com usuários reais.
 
@@ -70,6 +70,45 @@ Quem protege os dados são as Security Rules (seção 6). É o mesmo modelo do
 
 *Authentication* → *Sign-in method* → **E-mail/senha** deve estar **ativado**.
 No cenário A já está, pois o app Android usa esse método.
+
+### E-mail de senha (convite e "Esqueci minha senha")
+
+O cadastro de membro e o "Esqueci minha senha" mandam um **link de acesso por
+e-mail** (login sem senha do Firebase), que abre a tela do próprio sistema,
+`/definir-senha`. Lá a pessoa confirma o e-mail e escolhe a senha; o sistema
+entra pelo link e grava a senha (`updatePassword`). Depois disso ela entra
+normalmente com e-mail e senha, na web e no Android.
+
+**Ativar, uma vez por projeto:** *Authentication* → *Método de login* →
+*E-mail/senha* → ligar **Link do e-mail (login sem senha)**. Sem isso, o envio
+falha com `auth/operation-not-allowed`. O login com senha continua igual.
+
+**Por que não o e-mail de redefinição de senha.** O link dele sempre abre a
+página genérica do Firebase (`<projeto>.firebaseapp.com/__/auth/action`), e
+trocá-la pela do sistema exige a "URL de ação personalizada" no modelo de
+e-mail. No projeto de teste, editar modelos não é permitido: o console mostra
+"Ocorreu um erro ao atualizar o URL acionável", e a API de configuração
+responde `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`. O link de acesso, ao contrário,
+é feito para abrir no app (`handleCodeInApp`) e redireciona para a URL que a
+web informa a cada envio.
+
+**Idioma.** A web define o idioma a cada envio (convite em português,
+recuperação no idioma da tela). Deixe também o **idioma do modelo** em
+**Português (Brasil)** (*Authentication* → *Modelos* → lápis em "Idioma do
+modelo") — isso é permitido e vale para os envios sem idioma, como os do
+Android. O texto do e-mail é o modelo padrão de login por link ("Fazer login
+em %APP_NAME%"), com o nome público do projeto: *Configurações do projeto* →
+*Geral* → **Nome público**.
+
+**Conta sem perfil.** Um link pedido para um e-mail sem conta faz o Firebase
+criar a conta ao entrar. Sem perfil em `usuarios`, a tela apaga essa conta e
+mostra que o e-mail não tem cadastro. Não é brecha nova: com E-mail/senha
+ativado, qualquer cliente com a chave do app já consegue criar conta.
+
+O domínio em que o sistema roda precisa estar em *Authentication* →
+*Configurações* → *Domínios autorizados* (`localhost` já vem); sem ele, o
+envio é recusado com `UNAUTHORIZED_DOMAIN`. O remetente padrão
+(`noreply@<projeto>.firebaseapp.com`) pode cair no spam.
 
 ---
 
@@ -148,6 +187,10 @@ renomeados** — o app Android em produção depende deles.
 | `horaFim`         | **Timestamp**  | ⚠️ idem                                        |
 | `status`          | string         | `ATIVA` \| `CANCELADA` \| `FINALIZADA`        |
 | `dataCriacao`     | **Timestamp**  |                                               |
+| `dataFim`         | **Timestamp**  | NOVO da web: meia-noite do dia em que o documento termina |
+| `grupoId`         | string         | NOVO da web, só em reservas de vários dias: id do primeiro dia (ver seção 9, item 5) |
+| `grupoInicio`     | **Timestamp**  | NOVO da web: início da reserva inteira        |
+| `grupoFim`        | **Timestamp**  | NOVO da web: fim da reserva inteira           |
 
 ### `registros_uso/{id}` — uso efetivo de um equipamento reservado
 
@@ -194,9 +237,10 @@ todas as outras. Ver seção 5.
 | `cor`         | string           | derivado do código                        |
 | `hexColor`    | string           | derivado do código                        |
 | `quantidade`  | **number**       | `double` — aceita fração                  |
-| `unidade`     | string           |                                           |
+| `unidade`     | string           | texto livre no Android; a web grava só `mg`, `g`, `kg`, `mL`, `L` ou `un` (RF-11) |
 | `validade`    | **Timestamp** ou `null` | `null` quando não se aplica        |
 | `observacoes` | string           |                                           |
+| `quantidadeMinima` | number (opcional) | campo novo da web (RF-12); ausente = sem mínimo |
 
 > O campo `id` do `Produto` Java é `int` e serve só ao SQLite legado — **não vai
 > para o Firestore**.
@@ -232,6 +276,41 @@ todas as outras. Ver seção 5.
 | `observacao`           | string         |                                     |
 | `dataHoraCancelamento` | **Timestamp**  |                                     |
 | `motivoCancelamento`   | string         |                                     |
+
+### `movimentacoes_estoque/{id}` — histórico do estoque (NOVA, só web)
+
+Uma entrada por mudança de quantidade feita pela web: cadastro, entrada,
+saída, ajuste de inventário (Gestão) e exclusão. O app Android não grava aqui.
+Qualquer membro cria (em nome próprio, com o horário do servidor); só o
+Coordenador lê, no relatório; ninguém edita nem apaga.
+
+| Campo                | Tipo Firestore | Observação                                             |
+| -------------------- | -------------- | ------------------------------------------------------ |
+| `produtoId`          | string         |                                                        |
+| `produtoNome`        | string         | nome no momento da movimentação                        |
+| `unidade`            | string         |                                                        |
+| `tipo`               | string         | `CADASTRO` \| `ENTRADA` \| `SAIDA` \| `AJUSTE` \| `EXCLUSAO` |
+| `quantidadeAnterior` | number \| null | `null` no cadastro                                     |
+| `quantidadeNova`     | number \| null | `null` na exclusão                                     |
+| `usuarioId`          | string         | = `request.auth.uid`                                   |
+| `usuarioNome`        | string         | = nome do perfil                                       |
+| `dataHora`           | **Timestamp**  | `serverTimestamp()`                                    |
+
+### `avisos/{id}` — mural de avisos (NOVA, só web)
+
+O Coordenador publica, edita, fixa e apaga avisos; os outros membros leem.
+Texto em markdown, exibido sem HTML cru e com links e imagens filtrados (só
+`https` em imagens).
+
+| Campo       | Tipo Firestore | Observação                             |
+| ----------- | -------------- | -------------------------------------- |
+| `titulo`    | string         | até 150 caracteres                     |
+| `conteudo`  | string         | markdown, até 20.000 caracteres        |
+| `fixado`    | boolean        | fixados ficam no topo                  |
+| `autorId`   | string         | = `request.auth.uid` (Coordenador)     |
+| `autorNome` | string         | = nome do perfil                       |
+| `criadoEm`  | **Timestamp**  | `serverTimestamp()`                    |
+| `editadoEm` | **Timestamp**  | presente depois da primeira edição     |
 
 ### `configuracoes/documentos` — documento único, ID fixo `documentos`
 
@@ -272,14 +351,14 @@ usa `yyyy-MM-dd` + `HH:mm`.
 
 - `horaInicio` e `horaFim` de `reservas` **não são horários isolados**: são
   instantes completos (data + hora). A validação de conflito (RF-07) pode
-  compará-los diretamente, sem remontar data + hora. É também o que permite
-  reservas de vários dias sem campo adicional.
+  compará-los diretamente, sem remontar data + hora. Mesmo assim, uma reserva
+  de vários dias é gravada como um documento por dia — ver seção 9, item 5.
 - O filtro por período do relatório de presenças (RF-14) **não pode** usar
   `where` com Timestamp em `presencas_lab` — as datas são strings. Como o
   formato é `yyyy-MM-dd`, a ordem lexicográfica coincide com a cronológica, então
   comparação de strings funciona.
 - **Escrever `serverTimestamp()` onde o Android espera string (ou vice-versa)
-  quebra o app Android em produção.** É o risco mais concreto do RNF-11. Toda
+  quebra o app Android em produção.** É o risco mais concreto do RNF-10. Toda
   escrita nova pela web deve respeitar a tabela acima.
 
 ---
@@ -291,7 +370,14 @@ As regras vigentes estão em
 publicadas** no projeto de produção. No cenário B, copie o arquivo inteiro para
 *Firestore Database* → *Regras*.
 
-Resumo do que elas garantem (RNF-04):
+> A web precisa de regras além das de produção — perfis criados só pelo
+> Coordenador, leitura de todos os perfis por ele, checklist de limpeza. A versão
+> esperada está em [`firestore.rules`](firestore.rules), e cada diferença,
+> com o motivo e o efeito no Android, em
+> [`REGRAS_PENDENTES.md`](REGRAS_PENDENTES.md). No cenário B, publique
+> `firestore.rules` no projeto de teste.
+
+Resumo do que as regras de produção garantem (RNF-03):
 
 | Coleção                    | Aluno                              | Coordenador          |
 | -------------------------- | ---------------------------------- | -------------------- |
@@ -310,7 +396,7 @@ Resumo do que elas garantem (RNF-04):
 1. **Nada é legível sem login.** Toda regra começa com `request.auth != null`.
    A tela `/equipamentos` hoje carrega sem autenticação e vai receber
    `permission-denied` assim que as credenciais forem preenchidas — o que reforça
-   que a proteção de rota (RNF-03) precisa ser resolvida.
+   que a proteção de rota (RNF-02) precisa ser resolvida.
 
 2. **`configuracoes/documentos` permite escrita por qualquer autenticado**, o
    que **viola o RF-16** ("o Coordenador configura o link da pasta"). É
@@ -327,14 +413,22 @@ para consultas que filtram por um campo e ordenam por outro.
 
 | Consulta                                              | Índice necessário            | Onde |
 | ----------------------------------------------------- | ---------------------------- | ---- |
-| equipamentos disponíveis, ordenados por nome           | `equipamentos`: `status` ASC + `nome` ASC | [`equipamento.firestore.ts`](../src/repositories/firestore/equipamento.firestore.ts) `obterEquipamentosDisponiveis` |
+| reservas ativas que ainda não terminaram               | `reservas`: `status` ASC + `horaFim` ASC | [`reserva.firestore.ts`](../src/repositories/firestore/reserva.firestore.ts) `escutarAtivasAPartirDe` |
+| reservas do usuário dos últimos 30 dias em diante      | `reservas`: `usuarioId` ASC + `horaFim` ASC | [`reserva.firestore.ts`](../src/repositories/firestore/reserva.firestore.ts) `escutarDoUsuarioAPartirDe` |
+| envios de checklist do próprio membro, últimos 30 dias | `checklists_limpeza`: `usuarioId` ASC + `enviadoEm` DESC | [`envio-checklist.firestore.ts`](../src/repositories/firestore/envio-checklist.firestore.ts) `escutarDoUsuario` |
 
-Esse índice **provavelmente não existe** — a consulta é nova, o app Android não
-faz nada equivalente. A chamada vai falhar com *"The query requires an index"*, e
-a mensagem de erro traz um **link direto** que cria o índice com um clique. Mais
-simples esperar o erro do que criar à mão.
+Os índices de `reservas` **provavelmente não existem na produção** — as
+consultas são novas. Sem eles a chamada falha com *"The query requires an
+index"*, e a mensagem de erro traz um **link direto** que cria o índice com um
+clique. As demais consultas da web usam só igualdades ou um único campo e não
+precisam de índice composto.
 
-Cada módulo novo pode exigir índices próprios; o mesmo procedimento vale.
+Cada módulo novo pode exigir índices próprios; o mesmo procedimento vale. Os
+índices que a web usa ficam declarados em
+[`firestore.indexes.json`](firestore.indexes.json); no projeto de teste,
+`npm run indices:publicar-teste` cria todos de uma vez. Não use esse comando
+na produção: ele oferece apagar os índices que não estão no arquivo, como os
+do app Android.
 
 ---
 
@@ -361,7 +455,7 @@ app Android. O TCC web (`Texto Parcial/UFV-modelo-TCC.tex`) especifica
 funcionalidades que o Android não tem, e algumas exigem campos ou coleções
 novas. Esta seção é a diferença entre os dois.
 
-> ⚠️ Toda mudança aqui esbarra na **RNF-11** (mesmo Firebase de produção, sem
+> ⚠️ Toda mudança aqui esbarra na **RNF-10** (mesmo Firebase de produção, sem
 > migração de dados). A regra prática: **adicionar** campos é seguro — o Android
 > ignora o que não conhece; **alterar o tipo** de um campo existente quebra o
 > Android, que lê com `getString`/`getTimestamp` tipados e recebe `null`.
@@ -369,11 +463,14 @@ novas. Esta seção é a diferença entre os dois.
 | # | Mudança | Origem | Tipo | Situação |
 | - | ------- | ------ | ---- | -------- |
 | 1 | `equipamentos.linkPop` | RF-10 | string (URL) | ✅ implementado no modelo e no seed |
-| 2 | `presencas_lab` com horários precisos | RF-04 | Timestamp | ⚠️ conflita com RNF-11 — ver abaixo |
-| 3 | `presencas_lab.checklistLimpeza` | Caso de uso *Registrar presença* | a definir | ⚠️ itens do checklist não especificados |
-| 4 | `produtos` com estoque mínimo | RF-12 | number | ⚠️ nome do campo a definir |
-| 5 | Coleção `projetos` | Caso de uso *Gerenciar projetos* | nova coleção | ⚠️ sem RF correspondente no texto |
-| 6 | `reservas` abrangendo vários dias | RF-07 | — | ✅ já representável, ver abaixo |
+| 2 | `presencas_lab` com horários precisos | RF-04 | — | ❌ fora do escopo da web: o registro de presença fica no Android — ver abaixo |
+| 3 | Checklist de limpeza: `configuracoes/checklist` e coleção `checklists_limpeza` | Caso de uso *Registrar presença* | ver abaixo | ✅ tela própria com registro, desvinculada do check-out |
+| 4 | `produtos.quantidadeMinima` | RF-12 | number | ✅ implementado — ver abaixo (o Android apaga ao movimentar) |
+| 5 | `reservas` abrangendo vários dias | RF-07 | um documento por dia + `grupoId`, `grupoInicio`, `grupoFim` | ✅ ver abaixo |
+| 6 | `usuarios.idioma` | RF-17, RNF-09 | string (`"pt-BR"` \| `"en"`) | ✅ implementado — ver abaixo |
+| 7 | `usuarios.status`, `dataCriacao`, `criadoPorId` | RF-02 | string, Timestamp, string | ✅ gravados pela web no cadastro feito pelo Coordenador |
+| 8 | `equipamentos.usoAtualId` | RF-09 | string | ✅ registro de uso que colocou o equipamento EM_USO; conferido pelas regras |
+| 9 | `reservas.dataFim` e `registros_uso` gravados pela web | RF-07, RF-09 | Timestamp | ✅ ver abaixo |
 
 ### 1. `equipamentos.linkPop` — campo novo, seguro
 
@@ -381,68 +478,116 @@ RF-10 exige que o Coordenador cadastre "o link para o POP específico de cada
 equipamento". Não existe no Android. Como é aditivo, o app Android continua
 funcionando: ele simplesmente não lê esse campo.
 
-### 2. `presencas_lab` — o único conflito real
+### 2 e 3. `presencas_lab` — o registro de presença fica no Android
 
-RF-04 pede "armazenamento de **timestamps precisos**"; o caso de uso repete
-"horários **precisos** de entrada e saída". Mas em produção esses campos são
-strings de precisão de minuto, sem fuso:
+A web **não registra presença**. Check-in e check-out continuam só no app
+Android, que confirma a proximidade pelo GPS do celular. Num navegador, a
+posição de um computador vem da rede, com centenas de metros de erro, e não
+comprova que a pessoa esteve no laboratório; um registro que não comprova
+presença não tem valor para o laboratório. Com isso saem também os campos
+novos que a web gravaria (`dataHoraEntrada`, `dataHoraSaida`,
+`localizacaoEntrada`, `checklistLimpeza`).
 
-```
-dataEntrada: "2026-08-25"   horaEntrada: "08:45"
-```
+O **checklist de limpeza permanece**, desvinculado do check-out: é uma
+autodeclaração de quem usou o laboratório e não depende de localização. Os
+itens ficam em `configuracoes/checklist` (`itens: string[]`, `atualizadoEm`,
+`atualizadoPorId`), editados pelo Coordenador em Configurações; enquanto o
+documento não existe, vale a lista provisória `CHECKLIST_PADRAO`, em
+`src/models/checklist.ts`.
 
-Gravar Timestamp nesses mesmos campos faz o `getString("dataEntrada")` do
-Android devolver `null` — o histórico de presenças quebra no app em produção.
+Cada envio vai para a coleção **nova** `checklists_limpeza`, que o Android não
+conhece:
 
-**Solução recomendada — escrita dupla, aditiva:**
+| Campo          | Tipo Firestore | Observação |
+| -------------- | -------------- | ---------- |
+| `id`           | string         | repete o ID do documento |
+| `usuarioId`    | string         | quem enviou; as regras exigem que seja o próprio autor |
+| `usuarioNome`  | string         | desnormalizado, como nas outras coleções |
+| `usuarioEmail` | string         | |
+| `itens`        | array          | `[{ item: string, feito: boolean }]` — a lista em vigor no envio, toda marcada |
+| `enviadoEm`    | Timestamp      | horário do servidor; as regras recusam outro valor |
 
-| Campo | Tipo | Para quem |
-| ----- | ---- | --------- |
-| `dataEntrada`, `horaEntrada`, `dataSaida`, `horaSaida` | string (mantidos) | compatibilidade com o Android |
-| `dataHoraEntrada`, `dataHoraSaida` | **Timestamp** (novos) | precisão exigida pelo RF-04 |
+O envio é imutável. O membro lê os próprios envios dos últimos 30 dias
+(`usuarioId` + intervalo de `enviadoEm`, com índice composto — seção 7); o
+Coordenador consulta por intervalo de `enviadoEm`, sem índice. Nome e e-mail
+gravados no envio são conferidos pelas regras, e a tela do Coordenador exibe o
+nome do perfil.
 
-A web grava os dois e lê o Timestamp quando existe, caindo para as strings em
-documentos legados — o mesmo padrão defensivo já usado em
-[`equipamento.firestore.ts`](../src/repositories/firestore/equipamento.firestore.ts).
-Atende RF-04 e RNF-11 ao mesmo tempo, e rende um achado concreto para o capítulo
-comparativo: *a portabilidade sem migração obriga a conviver com o schema legado
-em vez de corrigi-lo*.
-
-### 3. `presencas_lab.checklistLimpeza` — falta especificação
-
-O caso de uso torna o checklist **obrigatório** no check-out ("Checklist
-incompleto: o sistema exibe aviso e não permite o check-out"), mas não lista
-quais itens o compõem. É conteúdo que depende do laboratório, não decisão
-técnica — precisa vir da coordenadora.
+A web **lê** `presencas_lab` para o relatório de presenças do Coordenador
+(RF-14). As strings do Android (`yyyy-MM-dd` + `HH:mm`) são interpretadas no
+horário de Brasília (`America/Sao_Paulo`), e as datas são exibidas nesse fuso,
+qualquer que seja o do computador — ver `src/models/presenca.ts`.
 
 ### 4. `produtos` — estoque mínimo
 
 RF-12 fala em "produtos com estoque **abaixo do mínimo**". O `Produto` do Android
-não tem esse campo; hoje o alerta é só por validade. Campo novo, numérico,
-por produto.
+não tem esse campo; hoje o alerta é só por validade. Campo novo,
+`quantidadeMinima` (number), por produto; ausente significa "sem mínimo".
 
-### 5. Coleção `projetos` — sem RF
+⚠️ **O Android apaga o campo ao movimentar o produto.** Ao registrar entrada
+ou saída, `ProdutoRepositoryFirestore.atualizarProduto` grava o documento
+inteiro com `set()` sem `merge`, e o mapa dele não tem `quantidadeMinima`.
+Depois de uma movimentação pelo celular, o produto fica sem mínimo até alguém
+editá-lo pela web. Não quebra nada, só some o alerta de estoque baixo
+daquele produto. Corrigir exige trocar o `set()` por `set(..., merge)` no app.
 
-O caso de uso *Gerenciar projetos* prevê criar, editar, excluir projetos de
-pesquisa e associar alunos a eles. No Android era um botão desabilitado. Campos
-sugeridos: `nome`, `descricao`, `alunos` (array de UIDs). Coleção nova, sem
-impacto no Android.
+A web, por sua vez, só muda a quantidade numa transação que lê o total do
+banco antes de gravar: duas saídas simultâneas não se sobrescrevem, e a saída
+maior que o disponível é recusada com o valor atual, não o da tela.
 
-### 6. Reservas de múltiplos dias — já representável
+### 5. Reservas de múltiplos dias — um documento por dia
 
-RF-07 permite reservas que "abrangem dias diferentes". Isso **não exige campo
-novo**: `horaInicio` e `horaFim` já são Timestamps completos (data + hora), então
-uma reserva de três dias é `horaInicio` no dia 1 e `horaFim` no dia 3.
+RF-07 permite reservas que "abrangem dias diferentes". Um documento só, com
+`horaInicio` no dia 1 e `horaFim` no dia 3, seria o caminho natural — e
+**quebraria o Android**: ele procura conflito só entre reservas com o mesmo
+`dataReserva` (o dia de início), então nos dias 2 e 3 a reserva ficaria
+invisível para ele, e o app deixaria outra pessoa reservar o mesmo horário.
 
-Detalhe de compatibilidade: o `Reserva.java` tem um campo `dataFim`, mas o
-repositório Android **nunca o grava nem o lê**. Ao exibir uma reserva de vários
-dias criada pela web, o app Android mostrará apenas o dia inicial — degradação
-graciosa, não quebra. Vale citar no comparativo.
+Por isso a web grava **um documento por dia do laboratório** (Brasília). Cada
+um tem o formato de sempre — `dataReserva` à meia-noite do seu dia, e
+`horaInicio`/`horaFim` limitados a esse dia (o primeiro termina à meia-noite
+seguinte; os do meio vão de meia-noite a meia-noite) — mais três campos novos,
+iguais em todos os dias: `grupoId` (o id do primeiro dia), `grupoInicio` e
+`grupoFim` (o período inteiro). Reservas de um dia só continuam sem esses
+campos. Ver `dividirPorDia` e `agruparReservas` em `src/models/reserva.ts`.
 
-### Lacunas no próprio texto do TCC
+- **Na web**, a tela reagrupa os dias e mostra a reserva inteira; conflitos e o
+  status do equipamento são conferidos dia a dia. Alterar uma reserva dessas
+  cancela os dias antigos e grava os novos numa escrita única; cancelar
+  cancela todos os dias; encerrar antes da hora finaliza o dia atual e
+  cancela os seguintes. Cada dia ganha o próprio registro de uso. O limite é
+  de 180 dias, para a alteração caber no lote de 500 escritas do Firestore.
+- **No Android**, cada dia aparece como uma reserva separada, com o horário
+  daquele dia — o primeiro termina às 00:00. Cancelar um dia pelo app cancela
+  só aquele dia; a web passa a mostrar a reserva sem ele nos conflitos.
+- **As regras** conferem os campos do grupo (item 15 de
+  [`REGRAS_PENDENTES.md`](REGRAS_PENDENTES.md)).
 
-Encontradas ao conferir o `.tex`, para correção na monografia:
+### 6. `usuarios.idioma` — campo novo, seguro
 
-- **RNF-02 não existe** — a numeração salta de RNF-01 para RNF-03.
-- **"Gerenciar projetos" e o "checklist de limpeza"** aparecem nos casos de uso
-  mas **não têm RF correspondente** nas tabelas de requisitos.
+A tela de Configurações guarda aqui o idioma escolhido, para que ele acompanhe
+o usuário em outro navegador. Quem decide o idioma de cada requisição é o
+cookie `NEXT_LOCALE`; o campo só serve para restaurar o cookie depois do login.
+As regras atuais já permitem que o próprio usuário altere o campo, porque a
+alteração não mexe em `nivelAcesso` nem em `status`. O Android ignora o campo.
+
+### 8 e 9. Reservas e uso de equipamentos
+
+A web grava `reservas` no formato do Android: `dataReserva` à meia-noite de
+Brasília (o Android procura conflitos por igualdade nesse campo),
+`horaInicio`/`horaFim` como instantes completos e `dataCriacao` em Timestamp.
+Reservas de vários dias viram um documento por dia (item 5 acima).
+
+**O status gravado do equipamento não muda ao reservar.** O Android só deixa
+reservar equipamentos `DISPONIVEL`; se a web gravasse `RESERVADO`, outros
+horários do mesmo equipamento ficariam bloqueados no app. Na web, "Reservado"
+e "Em uso" são calculados a partir das reservas (`statusExibido`, em
+`src/models/equipamento.ts`).
+
+O Android nunca criou `registros_uso`. A web cria quando o horário da reserva
+começa e encerra ao fim dele ou quando o usuário finaliza, sempre numa escrita
+única com a reserva e o equipamento (`status` + `usoAtualId`). Sem servidor
+próprio, quem faz isso é o navegador do dono da reserva enquanto ele está com
+o sistema aberto; se ele não abrir no período, o registro é gravado já
+encerrado na próxima vez. Logs de `logs_reservas` são gravados a cada criação,
+alteração, cancelamento e encerramento.

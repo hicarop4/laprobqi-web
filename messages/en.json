@@ -1,19 +1,935 @@
 {
   "comum": {
     "app": "LaProBqi",
-    "carregando": "Loading...",
+    "carregando": "Loading…",
     "entrar": "Sign in",
-    "sair": "Sign out"
+    "sair": "Sign out",
+    "fechar": "Close",
+    "emBreve": "COMING SOON",
+    "coord": "COORD",
+    "erroInesperado": "An unexpected error occurred.",
+    "visitante": "Guest"
+  },
+  "erroPagina": {
+    "titulo": "Something went wrong on this screen",
+    "texto": "Try again. If the problem continues, go back to the home page and let the lab Coordinator know.",
+    "tentarNovamente": "Try again",
+    "voltarInicio": "Back to home",
+    "naoEncontradaTitulo": "Page not found",
+    "naoEncontradaTexto": "The address may be wrong, or the page no longer exists."
+  },
+  "idiomas": {
+    "pt-BR": "Português (Brasil)",
+    "en": "English"
+  },
+  "perfil": {
+    "COORDENADOR": "Coordinator",
+    "ALUNO": "Student",
+    "seloCOORDENADOR": "COORDINATOR",
+    "seloALUNO": "STUDENT"
+  },
+  "login": {
+    "titulo": "Sign in",
+    "subtitulo": "Access your account to continue.",
+    "laboratorioLinha1": "Biochemical and Fermentative",
+    "laboratorioLinha2": "Processes Laboratory",
+    "heroiLinha1": "Laboratory management,",
+    "heroiLinha2": "now on the web.",
+    "heroiTexto": "Attendance control, reagent inventory, equipment booking and documentation — available on any device.",
+    "departamento": "Department of Food Technology · UFV",
+    "email": "Email",
+    "emailPlaceholder": "your.email@ufv.br",
+    "senha": "Password",
+    "entrando": "Signing in…",
+    "esqueci": "Forgot my password",
+    "enviando": "Sending…",
+    "recuperacaoEnviada": "Recovery email sent. If it does not arrive, check spam.",
+    "informeEmail": "Enter your email above before recovering your password.",
+    "semConta": "Don't have an account?",
+    "pecaAoCoordenador": "Ask the laboratory Coordinator.",
+    "tentarNovamente": "Try again",
+    "usarOutraConta": "Use another account",
+    "erros": {
+      "emailInvalido": "Invalid email",
+      "senhaCurta": "At least 6 characters",
+      "credenciais": "Invalid email or password.",
+      "muitasTentativas": "Too many attempts. Please try again later.",
+      "conexao": "Connection error. Check your internet.",
+      "perfilAusente": "Your account has no profile in the system. Contact the laboratory Coordinator.",
+      "sessaoRecusada": "The server did not accept your session. Check that this computer's date and time are correct and try again. If the problem persists, tell the Coordinator."
+    }
+  },
+  "definirSenha": {
+    "titulo": "Set your password",
+    "subtitulo": "Confirm your e-mail and choose the password you will use to sign in to LaProBqi.",
+    "email": "Your e-mail",
+    "senha": "New password",
+    "confirmacao": "Repeat the password",
+    "salvar": "Save password",
+    "invalidoTitulo": "This link is no longer valid",
+    "expiradoTexto": "The link has expired: it is valid for one hour. Ask the Coordinator to resend access or use “Forgot my password” on the sign-in screen.",
+    "invalidoTexto": "The link has already been used or is incomplete. Ask the Coordinator to resend access or use “Forgot my password” on the sign-in screen.",
+    "irParaLogin": "Go to sign-in",
+    "erros": {
+      "senhaCurta": "At least 6 characters",
+      "naoConferem": "The passwords do not match.",
+      "salvar": "Could not save the password. Check your connection and try again.",
+      "emailInvalido": "Invalid e-mail",
+      "emailDiferente": "This is not the e-mail the link was sent to.",
+      "semPerfil": "This e-mail is not registered in LaProBqi. Talk to the lab Coordinator."
+    }
+  },
+  "acesso": {
+    "pendenteTitulo": "Registration awaiting approval",
+    "pendenteTexto": "A laboratory Coordinator needs to grant your access. You will be able to sign in as soon as that happens.",
+    "rejeitadoTitulo": "Access not granted",
+    "rejeitadoTexto": "Your registration was not approved. If in doubt, contact the laboratory Coordinator.",
+    "motivo": "Reason: {motivo}",
+    "verificar": "Check again",
+    "restritoTitulo": "Restricted access",
+    "restritoTexto": "This area is exclusive to the Coordinator profile.",
+    "voltarInicio": "Back to home"
+  },
+  "navegacao": {
+    "principal": "Main navigation",
+    "inicio": "Home",
+    "configuracoes": "Settings",
+    "painelCoordenador": "Coordinator panel",
+    "painelLaboratorio": "Laboratory panel",
+    "abrirMenu": "Open menu",
+    "fecharMenu": "Close menu",
+    "buscar": "Search the system",
+    "buscarPlaceholder": "Search equipment, reagents…",
+    "buscaVazia": "Nothing found for “{termo}”.",
+    "buscaEquipamentos": "Equipment",
+    "buscaProdutos": "Reagents"
+  },
+  "modulos": {
+    "checklist": {
+      "titulo": "Cleaning Checklist",
+      "nav": "Checklist",
+      "descricao": "Confirm the cleaning when leaving the laboratory"
+    },
+    "estoque": {
+      "titulo": "Reagent Inventory",
+      "nav": "Inventory",
+      "descricao": "Stock, entries and expiry alerts"
+    },
+    "reserva": {
+      "titulo": "Book Equipment",
+      "nav": "Bookings",
+      "descricao": "Schedule and manage bookings"
+    },
+    "registros": {
+      "titulo": "Usage Logs",
+      "nav": "Usage logs",
+      "descricao": "Equipment usage history"
+    },
+    "pops": {
+      "titulo": "SOPs and Guides",
+      "nav": "SOPs and Guides",
+      "descricao": "Technical documents and manuals"
+    },
+    "avisos": {
+      "titulo": "Notices",
+      "nav": "Notices",
+      "descricao": "Messages from the coordination"
+    },
+    "pontos": {
+      "titulo": "Points",
+      "nav": "Points",
+      "descricao": "Your score and the LaProBqi challenge"
+    },
+    "membros": {
+      "titulo": "Manage Members",
+      "nav": "Members",
+      "descricao": "Register students and coordinators"
+    },
+    "gestao": {
+      "titulo": "Management",
+      "nav": "Management",
+      "descricao": "Stock, equipment and bookings in tables"
+    },
+    "aprovar": {
+      "titulo": "Approve Registrations",
+      "nav": "Approvals",
+      "descricao": "Pending access requests"
+    },
+    "relatorio": {
+      "titulo": "Reports",
+      "nav": "Reports",
+      "descricao": "Stock and booking history"
+    }
+  },
+  "inicio": {
+    "saudacao": "Hello, {nome} 👋",
+    "panorama": "Here is today's overview of the laboratory.",
+    "bemVindo": "Welcome to LaProBqi",
+    "entreParaAcessar": "Sign in to access the laboratory modules.",
+    "modulos": "Modules",
+    "estatisticas": {
+      "presentes": "Present now",
+      "equipEmUso": "Equipment in use",
+      "reservados": "{n, plural, =0 {none booked} one {# booked} other {# booked}}",
+      "falhaCarregar": "failed to load",
+      "estoqueBaixo": "Low stock",
+      "cadastrosPendentes": "Pending sign-ups",
+      "vencendo": "{n, plural, =0 {none expired or expiring in 30 days} other {# expired or expiring in 30 days}}",
+      "presentesHoje": "{n, plural, =0 {no entries today} one {# entry today} other {# entries today}}",
+      "pendentes": "Coordinator role requests"
+    }
+  },
+  "configuracoes": {
+    "titulo": "Settings",
+    "perfil": "User profile",
+    "idioma": "Interface language",
+    "seguranca": "Security & account",
+    "alterarSenha": "Change password",
+    "enviando": "Sending…",
+    "encerrarSessao": "Sign out",
+    "emailRedefinicao": "We sent you an email to reset your password.",
+    "falhaEmail": "The email could not be sent.",
+    "sessaoAusente": "Session not found. Sign in again to see your settings.",
+    "salvar": "Save settings",
+    "falhaSalvarPerfil": "The language was applied in this browser, but it could not be saved to your profile.",
+    "checklist": {
+      "titulo": "Laboratory cleaning checklist",
+      "descricao": "Items that students and coordinators confirm when checking out.",
+      "provisorio": "This is a provisional list. Adjust the items to the laboratory routine and save.",
+      "novoItem": "New item",
+      "novoItemPlaceholder": "E.g. Fume hood turned off",
+      "adicionar": "Add",
+      "remover": "Remove {item}",
+      "salvar": "Save checklist",
+      "salvo": "Checklist saved",
+      "erros": {
+        "vazio": "The checklist needs at least one item.",
+        "itensDemais": "The checklist can have at most {maximo} items.",
+        "itemLongo": "Each item can have at most {maximo} characters.",
+        "salvar": "The checklist could not be saved.",
+        "carregar": "The checklist could not be loaded."
+      }
+    },
+    "modulos": {
+      "titulo": "Hide modules",
+      "descricao": "Tick the modules that should disappear from every member’s menu and home panel, such as the ones still coming soon.",
+      "salvar": "Save modules",
+      "salvo": "Modules updated.",
+      "erros": {
+        "carregar": "Could not load the hidden modules.",
+        "salvar": "Could not save. Make sure the new Firebase rules are published."
+      }
+    }
   },
   "equipamentos": {
     "titulo": "Equipment",
+    "descricao": "Check availability, book and follow your bookings.",
     "buscar": "Search by name",
-    "vazio": "No equipment found.",
+    "buscarRotulo": "Search equipment by name",
+    "vazio": "No equipment registered.",
+    "vazioBusca": "No equipment found for “{termo}”.",
+    "vazioFiltro": "No equipment with this status.",
+    "erroCarregar": "Failed to load equipment.",
+    "verPop": "View equipment SOP",
     "status": {
       "DISPONIVEL": "Available",
-      "RESERVADO": "Reserved",
-      "EM_USO": "In Use"
+      "RESERVADO": "Booked",
+      "EM_USO": "In use",
+      "MANUTENCAO": "Under maintenance"
     },
-    "emManutencao": "Under Maintenance"
+    "abas": {
+      "rotulo": "Equipment views",
+      "equipamentos": "Equipment",
+      "minhas": "My bookings"
+    },
+    "filtros": {
+      "rotulo": "Filter by status",
+      "todos": "All"
+    },
+    "periodo": {
+      "titulo": "Find a free slot",
+      "de": "From",
+      "ate": "To",
+      "limpar": "Clear period",
+      "livres": "{n, plural, =0 {No equipment free} one {# piece of equipment free} other {# pieces of equipment free}} in the period",
+      "invalido": "Enter a period whose end is after its start."
+    },
+    "proxima": "Next booking: {quando}",
+    "emUsoAte": "In use until {quando}",
+    "reservar": "Book",
+    "detalhes": "View details",
+    "novo": "New equipment",
+    "form": {
+      "tituloNovo": "New equipment",
+      "tituloEditar": "Edit equipment",
+      "descricaoDialogo": "Name is required. The SOP is the link to the operating procedure of this equipment.",
+      "nome": "Name",
+      "nomePlaceholder": "E.g. Vertical autoclave 75 L",
+      "descricaoCampo": "Description",
+      "descricaoPlaceholder": "Model, capacity, usage notes…",
+      "linkPop": "SOP link",
+      "linkPopPlaceholder": "https://drive.google.com/…",
+      "salvar": "Save",
+      "cancelar": "Cancel",
+      "salvo": "Equipment saved.",
+      "erros": {
+        "nomeVazio": "Enter the equipment name.",
+        "popInvalido": "The SOP must be a link starting with http:// or https://.",
+        "salvar": "The equipment could not be saved."
+      }
+    },
+    "detalhe": {
+      "voltar": "Back to equipment",
+      "agenda": "Upcoming bookings",
+      "agendaVazia": "No bookings scheduled.",
+      "naoEncontrado": "Equipment not found. It may have been deleted.",
+      "editar": "Edit",
+      "manutencaoAtivar": "Put under maintenance",
+      "manutencaoDesativar": "End maintenance",
+      "manutencaoAtivada": "Equipment under maintenance.",
+      "manutencaoDesativada": "Equipment released.",
+      "emManutencaoAviso": "Under maintenance: cannot be booked.",
+      "excluir": "Delete",
+      "excluirTitulo": "Delete {nome}?",
+      "excluirTexto": "This action cannot be undone.",
+      "excluirComReservas": "{n, plural, one {There is # active booking} other {There are # active bookings}} for this equipment. Deleting will cancel {n, plural, one {it} other {them}}.",
+      "excluirConfirmar": "Delete equipment",
+      "manter": "Keep",
+      "excluido": "Equipment deleted.",
+      "erroAcao": "The action could not be completed. Please try again."
+    }
+  },
+  "estoque": {
+    "titulo": "Reagent inventory",
+    "descricao": "Browse the inventory, record entries and exits, and follow the alerts.",
+    "abas": {
+      "rotulo": "Inventory views",
+      "inventario": "Inventory",
+      "alertas": "Alerts"
+    },
+    "novo": "New product",
+    "exportar": "Export CSV",
+    "exportado": "Inventory exported.",
+    "exportarVazio": "There are no products to export.",
+    "buscar": "Search by name",
+    "buscarRotulo": "Search product by name",
+    "vazio": "No products yet.",
+    "vazioBusca": "No product found for “{termo}”.",
+    "vazioFiltro": "No products in this category.",
+    "erroCarregar": "Failed to load the inventory.",
+    "filtroCategoria": "Filter by category",
+    "todas": "All",
+    "categorias": {
+      "COM": "Controlled reagents",
+      "PAA": "Proteins and amino acids",
+      "RGF": "Fridge/freezer reagents",
+      "COR": "Dyes",
+      "SAIS": "Salts",
+      "ENZ": "Enzymes",
+      "MDC": "Culture media",
+      "ACU": "Sugars",
+      "FFT": "Phosphates",
+      "BASE": "Bases",
+      "IND": "Unclassified"
+    },
+    "unidades": {
+      "mg": "mg (milligram)",
+      "g": "g (gram)",
+      "kg": "kg (kilogram)",
+      "mL": "mL (millilitre)",
+      "L": "L (litre)",
+      "un": "un (unit)"
+    },
+    "unidadeForaPadrao": "Unit “{unidade}” is not in the standard list. Edit the product to pick one.",
+    "semValidade": "No expiry date",
+    "validade": "Expires: {data}",
+    "minimo": "Minimum: {quantidade}",
+    "selos": {
+      "abaixoMinimo": "Below minimum",
+      "vencido": "Expired",
+      "venceEm": "{dias, plural, =0 {Expires today} one {Expires tomorrow} other {Expires in # days}}"
+    },
+    "acoes": {
+      "entrada": "Entry",
+      "saida": "Exit",
+      "editar": "Edit",
+      "excluir": "Delete {nome}"
+    },
+    "alertas": {
+      "periodo": "Expiring in the next",
+      "dias": "{n} days",
+      "qualquer": "Any date",
+      "validadeTitulo": "Expiry",
+      "validadeVazio": "No product expires in this period.",
+      "minimoTitulo": "Below minimum stock",
+      "minimoVazio": "No product below its minimum."
+    },
+    "movimentacao": {
+      "tituloEntrada": "Record entry",
+      "tituloSaida": "Record exit",
+      "descricao": "{nome}. In stock: {quantidade}.",
+      "quantidade": "Quantity",
+      "placeholder": "E.g. 10.5",
+      "cancelar": "Cancel",
+      "sucesso": "New total for {nome}: {quantidade}.",
+      "erros": {
+        "invalida": "Enter a quantity greater than zero.",
+        "insuficiente": "The exit is larger than the stock: there is {quantidade}.",
+        "naoEncontrado": "This product was deleted.",
+        "salvar": "Could not record the movement."
+      }
+    },
+    "form": {
+      "tituloNovo": "New product",
+      "tituloEditar": "Edit product",
+      "descricaoDialogo": "The unit applies to every entry and exit. After registration, the quantity only changes through them.",
+      "nome": "Name",
+      "nomePlaceholder": "E.g. Bacteriological agar",
+      "categoria": "Category",
+      "quantidade": "Initial quantity",
+      "unidade": "Unit of measure",
+      "unidadeEscolha": "Choose…",
+      "validade": "Expiry date (optional)",
+      "minimo": "Minimum stock (optional)",
+      "minimoAjuda": "Below it, the product shows up in the alerts.",
+      "observacoes": "Notes",
+      "observacoesPlaceholder": "Storage, supplier, handling…",
+      "salvar": "Save",
+      "cancelar": "Cancel",
+      "salvo": "Product saved.",
+      "erros": {
+        "nomeVazio": "Enter the product name.",
+        "categoriaInvalida": "Choose the category.",
+        "unidadeInvalida": "Choose the unit of measure.",
+        "quantidadeInvalida": "Enter the initial quantity (zero or more).",
+        "minimoInvalido": "The minimum stock must be a number, zero or more.",
+        "validadeInvalida": "Invalid expiry date.",
+        "salvar": "Could not save the product."
+      }
+    },
+    "excluir": {
+      "titulo": "Delete product?",
+      "descricao": "“{nome}” will leave everyone's inventory. This cannot be undone.",
+      "confirmar": "Delete",
+      "cancelar": "Cancel",
+      "excluido": "Product deleted.",
+      "erro": "Could not delete the product."
+    },
+    "csv": {
+      "arquivo": "product_inventory",
+      "cabecalho": [
+        "Name",
+        "Category",
+        "Type",
+        "Quantity",
+        "Unit",
+        "Expiry",
+        "Notes",
+        "Code",
+        "Colour",
+        "Minimum stock"
+      ]
+    }
+  },
+  "relatorio": {
+    "titulo": "Reports",
+    "descricao": "Stock history and equipment bookings and usage, by period and by member.",
+    "abas": {
+      "rotulo": "Report type",
+      "estoque": "Stock",
+      "reservas": "Bookings and usage"
+    },
+    "de": "From",
+    "ate": "To",
+    "membro": "Member",
+    "todos": "All members",
+    "exportar": "Export CSV",
+    "exportado": "Report exported.",
+    "exportarVazio": "There are no records to export.",
+    "vazio": {
+      "estoque": "No stock movements in this period.",
+      "reservas": "No bookings or usage in this period."
+    },
+    "erroCarregar": "Could not load the report.",
+    "periodoInvalido": "Choose a period of up to {maximo} days, with the end after the start.",
+    "avisoAndroid": "Only movements made in the web version are listed; the Android app keeps no history.",
+    "tipo": {
+      "CADASTRO": "Created",
+      "ENTRADA": "In",
+      "SAIDA": "Out",
+      "AJUSTE": "Adjustment",
+      "EXCLUSAO": "Deleted"
+    },
+    "status": {
+      "ATIVA": "Booking",
+      "CONCLUIDA": "Completed",
+      "CANCELADA": "Cancelled"
+    },
+    "deAte": "{antes} → {depois}",
+    "motivo": "reason: {motivo}",
+    "periodoReservado": "{inicio} – {fim}",
+    "csv": {
+      "arquivo": {
+        "estoque": "stock_history",
+        "reservas": "booking_history"
+      },
+      "estoque": [
+        "Date and time",
+        "Product",
+        "Type",
+        "Before",
+        "After",
+        "Change",
+        "Unit",
+        "Member"
+      ],
+      "reservas": [
+        "Date and time",
+        "Equipment",
+        "Status",
+        "Note",
+        "Booked start",
+        "Booked end",
+        "Member",
+        "E-mail",
+        "Cancellation reason"
+      ]
+    }
+  },
+  "aprovacoes": {
+    "titulo": "Approve requests",
+    "descricao": "Coordinator role requests made in the Android app.",
+    "vazio": "No pending requests.",
+    "erroCarregar": "Failed to load the requests.",
+    "erroDecidir": "Could not record the decision.",
+    "solicitadaEm": "Requested on {quando}",
+    "cancelar": "Cancel",
+    "aprovar": {
+      "botao": "Approve",
+      "titulo": "Approve request?",
+      "descricao": "{nome} will have the Coordinator role. If they have no account yet, one is created and the link to set the password goes to {email}.",
+      "confirmar": "Approve",
+      "promovido": "{nome} is now a Coordinator.",
+      "jaCoordenador": "Request approved. {nome} was already a Coordinator.",
+      "semConta": "Request approved, but {nome}'s account could not be created. Add them in Members as a Coordinator.",
+      "cadastrado": "Request approved. {nome} was added to Members as a Coordinator, and the link to set the password was sent to {email}.",
+      "cadastradoSemEmail": "Request approved and {nome} added to Members, but the email was not sent. Use “Resend access”."
+    },
+    "rejeitar": {
+      "botao": "Reject",
+      "titulo": "Reject request?",
+      "descricao": "{nome}'s role does not change. The reason is recorded.",
+      "confirmar": "Reject",
+      "motivo": "Reason for rejection",
+      "motivoPlaceholder": "E.g. not part of the lab team.",
+      "motivoObrigatorio": "Enter the reason for rejection.",
+      "rejeitada": "Request rejected."
+    }
+  },
+  "documentos": {
+    "titulo": "SOPs and guides",
+    "descricao": "The lab's standard operating procedures and manuals.",
+    "erroCarregar": "Could not load the documents.",
+    "pasta": {
+      "titulo": "Documents folder",
+      "configurar": "Set up folder",
+      "vazia": "The documents folder has not been set up yet.",
+      "vaziaCoordenador": "Use “Set up folder” to enter the Google Drive link.",
+      "vaziaAluno": "Ask the Coordinator to set it up.",
+      "abrir": "Open in Google Drive",
+      "atualizado": "Updated on {quando}",
+      "atualizadoPor": "Updated on {quando} by {quem}"
+    },
+    "pops": {
+      "titulo": "Equipment SOPs",
+      "vazio": "No equipment has an SOP yet.",
+      "abreEmNovaAba": "(opens in a new tab)",
+      "editar": "Edit equipment {nome}"
+    },
+    "form": {
+      "titulo": "Set up documents folder",
+      "descricao": "The link applies to every member, on the web and in the Android app.",
+      "link": "Google Drive folder link",
+      "instrucoes": "Instructions (optional)",
+      "instrucoesPlaceholder": "E.g. ask the Coordinator for access if the folder does not open.",
+      "salvar": "Save",
+      "cancelar": "Cancel",
+      "salvo": "Documents folder saved.",
+      "erros": {
+        "linkInvalido": "The link must start with http:// or https://.",
+        "salvar": "Could not save the documents folder."
+      }
+    }
+  },
+  "gestao": {
+    "titulo": "Management",
+    "descricao": "Edit stock, equipment and bookings in tables and import CSV spreadsheets.",
+    "abas": {
+      "rotulo": "Management areas",
+      "estoque": "Stock",
+      "equipamentos": "Equipment",
+      "reservas": "Bookings"
+    },
+    "buscarProduto": "Search product",
+    "buscarEquipamento": "Search equipment",
+    "importarCsv": "Import CSV",
+    "novoProduto": "New product",
+    "novoEquipamento": "New equipment",
+    "erroCarregar": "Could not load the data.",
+    "vazioBusca": "Nothing found for “{termo}”.",
+    "vazioEstoque": "No products yet.",
+    "vazioEquipamentos": "No equipment yet.",
+    "colunas": {
+      "nome": "Name",
+      "categoria": "Category",
+      "quantidade": "Quantity",
+      "unidade": "Unit",
+      "validade": "Expiry",
+      "minimo": "Minimum",
+      "acoes": "Actions",
+      "descricao": "Description",
+      "pop": "SOP link",
+      "manutencao": "Under maintenance"
+    },
+    "celula": "{campo} of {nome}",
+    "salvarLinha": "Save {nome}",
+    "desfazer": "Undo the changes to {nome}",
+    "excluirItem": "Delete {nome}",
+    "salvo": "Changes to {nome} saved.",
+    "excluido": "Deleted.",
+    "excluir": "Delete",
+    "cancelar": "Cancel",
+    "sim": "Yes",
+    "nao": "No",
+    "excluirProduto": {
+      "titulo": "Delete product?",
+      "descricao": "“{nome}” will leave everyone's inventory. This cannot be undone."
+    },
+    "excluirEquipamento": {
+      "titulo": "Delete equipment?",
+      "descricao": "“{nome}” will leave everyone's list. This cannot be undone.",
+      "comReservas": "“{nome}” has {n, plural, one {# active booking, which will be cancelled} other {# active bookings, which will be cancelled}}. This cannot be undone."
+    },
+    "erros": {
+      "quantidade": "Invalid quantity.",
+      "salvar": "Could not save.",
+      "excluir": "Could not delete.",
+      "nomeVazio": "Enter the equipment name.",
+      "popInvalido": "The SOP must be a link starting with http:// or https://.",
+      "produto": {
+        "nome-vazio": "Enter the product name.",
+        "categoria-invalida": "Choose the category.",
+        "unidade-invalida": "Choose the unit of measure.",
+        "quantidade-invalida": "The quantity must be zero or more.",
+        "minimo-invalido": "The minimum stock must be a number, zero or more.",
+        "validade-invalida": "Invalid expiry date."
+      }
+    },
+    "importacao": {
+      "tituloEstoque": "Import stock",
+      "colunasEstoque": "Recognised columns: Name (required), Category or Code, Quantity, Unit (mg, g, kg, mL, L, un), Expiry (dd/mm/yyyy), Notes and Minimum stock — the same as “Export CSV”. A product with the same name and category is updated, quantity included.",
+      "tituloEquipamentos": "Import equipment",
+      "colunasEquipamentos": "Recognised columns: Name (required), Description and SOP link. Equipment with the same name is updated; the rest are added as available.",
+      "escolher": "Choose CSV file",
+      "cancelar": "Cancel",
+      "confirmar": "{n, plural, =0 {Nothing to import} one {Import # row} other {Import # rows}}",
+      "sucesso": "{n, plural, one {# row imported.} other {# rows imported.}}",
+      "falhas": "{n, plural, one {# row was not saved} other {# rows were not saved}} (rows {linhas}). The rest were imported.",
+      "resumo": "{novos} new · {atualizar} to update · {iguais} unchanged · {erros} with errors",
+      "situacao": {
+        "novo": "New",
+        "atualizar": "Update",
+        "igual": "Same",
+        "erro": "Error"
+      },
+      "campos": {
+        "nome": "name",
+        "unidade": "unit",
+        "quantidade": "quantity",
+        "validade": "expiry",
+        "observacoes": "notes",
+        "minimo": "minimum",
+        "descricao": "description",
+        "pop": "SOP"
+      },
+      "erros": {
+        "ler": "Could not read the file.",
+        "vazio": "The file is empty or has only the header.",
+        "semColunaNome": "The file needs a “Name” column.",
+        "linha": {
+          "sem-nome": "no name",
+          "unidade-invalida": "unit not in the list",
+          "quantidade-invalida": "invalid quantity",
+          "minimo-invalido": "invalid minimum",
+          "validade-invalida": "invalid expiry",
+          "pop-invalido": "SOP is not an http(s) link",
+          "repetido": "repeated in the file"
+        },
+        "excel": "This file is an Excel workbook. In Excel, use File › Save As › CSV and choose the saved file.",
+        "aspas": "The file has an opening quote on line {linha} that is never closed. Check that line in the spreadsheet.",
+        "importar": "The import failed. Check your connection and try again."
+      }
+    },
+    "reservas": {
+      "nova": "Book on behalf of a member",
+      "membro": "Member",
+      "escolherMembro": "Choose the member…",
+      "equipamento": "Equipment",
+      "escolherEquipamento": "Choose the equipment…",
+      "emManutencao": "under maintenance",
+      "escolherHorario": "Choose time",
+      "buscarMembro": "Search by member",
+      "filtroEquipamento": "Filter by equipment",
+      "todosEquipamentos": "All equipment",
+      "erroCarregar": "Could not load the bookings.",
+      "vazio": "No active bookings.",
+      "alterar": "Change",
+      "cancelar": "Cancel",
+      "cancelada": "Booking cancelled.",
+      "erroCancelar": "Could not cancel the booking.",
+      "cancelarTitulo": "Cancel the booking?",
+      "cancelarTexto": "{equipamento}, {quando}, booked by {nome}. The slot becomes free right away.",
+      "cancelarConfirmar": "Cancel booking",
+      "manter": "Keep",
+      "emAndamento": "In progress",
+      "encerrada": "Ended",
+      "iniciadaDica": "This booking has already started and can no longer be changed or cancelled. The member ends the session from the equipment page."
+    }
+  },
+  "membros": {
+    "titulo": "Laboratory members",
+    "descricao": "Register students and coordinators. Each member receives an email to set their own password.",
+    "cadastrar": "Register member",
+    "buscar": "Search by name or email",
+    "buscarRotulo": "Search member",
+    "total": "{n, plural, one {# member} other {# members}}",
+    "vazio": "No members registered.",
+    "vazioBusca": "No member found for “{termo}”.",
+    "erroCarregar": "Members could not be loaded.",
+    "voce": "you",
+    "reenviar": "Resend access",
+    "reenviado": "Access email sent to {email}. If it does not arrive, ask them to check spam.",
+    "falhaReenviar": "The email to {email} could not be sent.",
+    "manter": "Keep registration",
+    "status": {
+      "PENDENTE": "Pending",
+      "REJEITADO": "Declined"
+    },
+    "formulario": {
+      "titulo": "Register member",
+      "descricao": "The account is created already enabled. We will email the member a link to set their password.",
+      "nome": "Full name",
+      "nomePlaceholder": "E.g. Ana Souza",
+      "email": "Email",
+      "emailPlaceholder": "name@ufv.br",
+      "perfil": "Profile",
+      "perfilAluno": "Uses the laboratory modules.",
+      "perfilCoordenador": "Also manages members, equipment and reports.",
+      "cancelar": "Cancel",
+      "salvar": "Register",
+      "salvando": "Registering…",
+      "erros": {
+        "nomeObrigatorio": "Enter the name.",
+        "emailInvalido": "Invalid email.",
+        "emailEmUso": "An account with this email already exists.",
+        "semPermissao": "No permission to register. Make sure your profile is Coordinator.",
+        "conexao": "Connection error. Check your internet.",
+        "inesperado": "The member could not be registered."
+      }
+    },
+    "sucesso": "Account created. {email} will receive the email to set the password. If it does not arrive, ask them to check spam.",
+    "sucessoSemEmail": "Account created, but the email was not sent. Use “Resend access”.",
+    "excluir": "Delete",
+    "excluirTitulo": "Delete {nome}?",
+    "excluirTextoConvite": "{email} has not signed in yet. The member leaves the list and the access link they received stops working. You can add them again whenever you want.",
+    "excluirTexto": "{email} loses access to LaProBqi, on the web and in the Android app, and bookings that have not started are cancelled. Usage history is kept. You can add the same e-mail again later.",
+    "membroExcluido": "{nome} was removed.",
+    "erroExcluir": "Could not delete the member.",
+    "erroExcluirPermissao": "The database refused the deletion. Make sure the new Firebase rules are published."
+  },
+  "checklist": {
+    "titulo": "Cleaning checklist",
+    "descricao": "When you finish using the laboratory, confirm that you left everything in order.",
+    "abas": {
+      "rotulo": "Checklist views",
+      "preencher": "Fill in",
+      "envios": "Laboratory submissions"
+    },
+    "formulario": {
+      "titulo": "Before leaving",
+      "instrucao": "Tick each item after doing it. Sending is enabled only when all are ticked.",
+      "progresso": "{feitos} of {total} items",
+      "enviar": "Send checklist",
+      "enviado": "Checklist sent. Thank you!"
+    },
+    "meus": {
+      "titulo": "Your submissions",
+      "periodo": "Last 30 days",
+      "vazio": "You have not sent any checklist in the last 30 days."
+    },
+    "laboratorio": {
+      "de": "From",
+      "ate": "To",
+      "total": "{n, plural, =0 {No submissions} one {# submission} other {# submissions}} in the period",
+      "vazio": "No checklist sent in the period.",
+      "itens": "{n, plural, one {# item confirmed} other {# items confirmed}}",
+      "parcial": "{feitos} of {total} items ticked"
+    },
+    "erros": {
+      "incompleto": "Tick every item to send. If the list has just changed, check the new items.",
+      "carregar": "The checklist could not be loaded.",
+      "enviar": "The checklist could not be sent. Please try again.",
+      "carregarEnvios": "The submissions could not be loaded.",
+      "periodoInvalido": "Choose a valid period of up to {maximo} days."
+    },
+    "padrao": [
+      "Bench cleaned and disinfected",
+      "Glassware washed and put away",
+      "Reagents stored in the right places",
+      "Used equipment switched off",
+      "Waste discarded in the right containers"
+    ]
+  },
+  "reservas": {
+    "dialogo": {
+      "tituloNova": "Book {equipamento}",
+      "tituloAlterar": "Change booking: {equipamento}",
+      "descricao": "Choose the start and end, in Brasília time. A booking may span several days.",
+      "inicio": "Start",
+      "fim": "End",
+      "confirmar": "Book",
+      "confirmarAlterar": "Save change",
+      "cancelar": "Cancel",
+      "ocupados": "Already booked slots",
+      "nenhumOcupado": "No upcoming bookings.",
+      "sucesso": "Booking confirmed.",
+      "alterada": "Booking changed.",
+      "tituloNovaPara": "Book {equipamento} for {nome}"
+    },
+    "erros": {
+      "fimAntes": "The end must be after the start.",
+      "inicioPassado": "Choose a start in the future.",
+      "campos": "Fill in the start and the end.",
+      "conflito": "There is already a booking in this period: {quem}, {quando}.",
+      "manutencao": "This equipment is under maintenance and cannot be booked.",
+      "prazo": "Bookings can only be changed or cancelled up to 2 hours before the start.",
+      "outro": "This booking belongs to someone else.",
+      "naoIniciado": "This booking is not in progress.",
+      "inesperado": "The action could not be completed. Please try again.",
+      "carregar": "Your bookings could not be loaded.",
+      "iniciada": "This booking has already started and can no longer be changed.",
+      "longoDemais": "A booking can last at most {maximo} days."
+    },
+    "minhas": {
+      "emAndamento": "In progress",
+      "proximas": "Upcoming",
+      "historico": "Last 30 days",
+      "vazio": "You have no bookings in the last 30 days.",
+      "nenhumaProxima": "No bookings scheduled.",
+      "alterar": "Change",
+      "cancelar": "Cancel booking",
+      "finalizar": "Finish use",
+      "prazo": "Changes only up to 2 h before the start",
+      "cancelarTitulo": "Cancel this booking?",
+      "cancelarTexto": "The slot becomes free for others again.",
+      "cancelarConfirmar": "Cancel booking",
+      "manter": "Keep booking",
+      "finalizarTitulo": "Finish using it now?",
+      "finalizarTexto": "The equipment becomes available to others again.",
+      "finalizarConfirmar": "Finish use",
+      "cancelada": "Booking cancelled.",
+      "finalizado": "Use finished. The equipment is free."
+    },
+    "status": {
+      "ATIVA": "Active",
+      "CANCELADA": "Cancelled",
+      "FINALIZADA": "Finished"
+    }
+  },
+  "avisos": {
+    "titulo": "Notices",
+    "descricao": "Messages from the coordination to the lab.",
+    "novo": "New notice",
+    "vazio": "No notices published.",
+    "vazioCoordenador": "Publish the first message for the lab.",
+    "fixado": "Pinned",
+    "editado": "edited",
+    "editar": "Edit notice",
+    "excluir": "Delete",
+    "cancelar": "Cancel",
+    "excluido": "Notice deleted.",
+    "excluirConfirmar": {
+      "titulo": "Delete notice?",
+      "descricao": "“{titulo}” will be deleted."
+    },
+    "form": {
+      "tituloNovo": "New notice",
+      "tituloEditar": "Edit notice",
+      "titulo": "Title",
+      "tituloPlaceholder": "E.g.: General cleaning on Friday",
+      "conteudo": "Text",
+      "conteudoPlaceholder": "Write the notice…",
+      "ajudaMarkdown": "Format with the toolbar. Images need an https address.",
+      "fixar": "Pin to the top",
+      "publicar": "Publish",
+      "salvar": "Save",
+      "publicado": "Notice published.",
+      "salvo": "Notice updated.",
+      "modo": {
+        "visual": "Visual",
+        "markdown": "Markdown"
+      }
+    },
+    "erros": {
+      "carregar": "Could not load the notices.",
+      "salvar": "Could not save. Make sure the new Firebase rules are published.",
+      "excluir": "Could not delete the notice.",
+      "titulo-vazio": "Give the notice a title.",
+      "titulo-longo": "The title can have at most {titulo} characters.",
+      "conteudo-vazio": "Write the notice text.",
+      "conteudo-longo": "The text can have at most {conteudo} characters."
+    },
+    "barra": {
+      "rotulo": "Formatting",
+      "desfazer": "Undo (Ctrl+Z)",
+      "refazer": "Redo (Ctrl+Y)",
+      "formatos": {
+        "negrito": "Bold (Ctrl+B)",
+        "italico": "Italic (Ctrl+I)",
+        "tachado": "Strikethrough",
+        "titulo": "Heading",
+        "subtitulo": "Subheading",
+        "lista": "Bulleted list",
+        "numerada": "Numbered list",
+        "tarefas": "Task list",
+        "citacao": "Quote",
+        "link": "Insert link (Ctrl+K)",
+        "imagem": "Insert image (https address)",
+        "codigo": "Code",
+        "tabela": "Table",
+        "linha": "Horizontal line"
+      },
+      "exemplos": {
+        "texto": "text",
+        "link": "link text",
+        "imagem": "image description",
+        "coluna": "Column"
+      }
+    },
+    "insercao": {
+      "titulo": {
+        "link": "Insert link",
+        "imagem": "Insert image"
+      },
+      "rotulo": {
+        "link": "Link text",
+        "imagem": "Caption"
+      },
+      "endereco": "Address",
+      "inserir": "Insert",
+      "cancelar": "Cancel",
+      "erroImagem": "Use an https image address.",
+      "erroLink": "Use an http(s) or mailto address."
+    }
   }
 }

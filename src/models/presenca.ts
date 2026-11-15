@@ -1,15 +1,17 @@
 /**
  * CAMADA DE DOMÍNIO — entidade PresencaLab (coleção Firestore `presencas_lab`).
  *
- * Esta é a coleção com o schema mais delicado do sistema. O Android grava datas
- * e horas como **strings** (`yyyy-MM-dd` e `HH:mm`), com precisão de minuto e
- * sem fuso — enquanto o RF-04 exige "armazenamento de timestamps precisos".
+ * A web NÃO registra presença: check-in e check-out continuam só no app
+ * Android. Um navegador não consegue confirmar que a pessoa estava de fato no
+ * laboratório — em computadores a posição vem da rede, com centenas de metros
+ * de erro —, e um registro que não comprova presença não tem valor. A web só
+ * LÊ estes documentos, para o relatório de presenças do Coordenador (RF-14).
  *
- * Trocar o tipo desses campos quebraria o app Android em produção, que os lê com
- * `getString` (RNF-11). A solução é aditiva: os campos string são mantidos para
- * o Android, e campos Timestamp novos carregam a precisão que o RF-04 pede.
- * Ver `docs/FIREBASE.md`, seção 9.
+ * O Android grava datas e horas como **strings** (`yyyy-MM-dd` e `HH:mm`), no
+ * horário do celular. Ver `docs/FIREBASE.md`, seção 5.
  */
+
+import { instanteNoLaboratorio } from "@/models/fuso-laboratorio";
 
 /** Situação de um registro de presença. */
 export enum StatusPresenca {
@@ -17,25 +19,11 @@ export enum StatusPresenca {
   SAIU = "SAIU",
 }
 
-/**
- * Coordenadas capturadas no check-in (RF-04). Campo NOVO: o Android valida a
- * proximidade mas não persiste onde o usuário estava, o que impede auditar a
- * validação depois. `precisao` é o raio de erro em metros informado pelo
- * navegador — relevante porque em desktops ele costuma ser alto.
- */
-export interface Localizacao {
-  latitude: number;
-  longitude: number;
-  precisao: number;
-}
-
 export interface PresencaLab {
   id?: string;
   usuarioId: string;
   usuarioNome: string;
   usuarioEmail: string;
-
-  // --- Campos legados, mantidos para compatibilidade com o Android ---
   /** `yyyy-MM-dd`. */
   dataEntrada: string;
   /** `HH:mm`. */
@@ -44,46 +32,76 @@ export interface PresencaLab {
   dataSaida: string;
   /** `HH:mm`; vazio enquanto não houve check-out. */
   horaSaida: string;
-
-  // --- Campos novos da versão web (RF-04) ---
-  /** Instante exato do check-in. Ausente em documentos criados pelo Android. */
-  dataHoraEntrada?: Date;
-  /** Instante exato do check-out. */
-  dataHoraSaida?: Date;
-  /** Onde o usuário estava ao fazer check-in. */
-  localizacaoEntrada?: Localizacao;
-
   status: StatusPresenca;
 }
 
-/** Raio máximo, em metros, para o check-in ser aceito (RF-04). */
-export const RAIO_MAXIMO_METROS = 50;
-
 /**
- * Distância em metros entre duas coordenadas (fórmula de Haversine). Usada para
- * validar a proximidade ao laboratório antes do check-in.
+ * Momento da entrada, lendo as strings do Android no horário de Brasília; ou
+ * `undefined` se a data estiver ausente ou malformada.
  */
-export function distanciaEmMetros(
-  a: Pick<Localizacao, "latitude" | "longitude">,
-  b: Pick<Localizacao, "latitude" | "longitude">,
-): number {
-  const RAIO_TERRA_M = 6_371_000;
-  const rad = (graus: number) => (graus * Math.PI) / 180;
-  const dLat = rad(b.latitude - a.latitude);
-  const dLon = rad(b.longitude - a.longitude);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
-  return 2 * RAIO_TERRA_M * Math.asin(Math.sqrt(h));
+export function momentoEntrada(presenca: PresencaLab): Date | undefined {
+  return instanteNoLaboratorio(presenca.dataEntrada, presenca.horaEntrada);
+}
+
+/** Momento da saída, ou `undefined` enquanto não houver check-out. */
+export function momentoSaida(presenca: PresencaLab): Date | undefined {
+  return instanteNoLaboratorio(presenca.dataSaida, presenca.horaSaida);
+}
+
+/** Presenças mais recentes primeiro (sem data vão para o fim). */
+export function ordenarPorEntradaDesc(presencas: PresencaLab[]): PresencaLab[] {
+  const tempo = (p: PresencaLab) => momentoEntrada(p)?.getTime() ?? -Infinity;
+  return [...presencas].sort((a, b) => tempo(b) - tempo(a));
+}
+
+export { DIAS_PADRAO_RELATORIO, MAXIMO_DIAS_RELATORIO } from "@/models/relatorio";
+
+/** Estatísticas agregadas do relatório (RF-14), calculadas como no Android. */
+export function estatisticasPresencas(presencas: PresencaLab[]): {
+  totalVisitas: number;
+  membrosUnicos: number;
+} {
+  return {
+    totalVisitas: presencas.length,
+    membrosUnicos: new Set(presencas.map((p) => p.usuarioId)).size,
+  };
+}
+
+/** Minutos entre entrada e saída; `undefined` sem check-out ou com datas ruins. */
+export function duracaoMinutos(presenca: PresencaLab): number | undefined {
+  const entrada = momentoEntrada(presenca);
+  const saida = momentoSaida(presenca);
+  if (!entrada || !saida || saida < entrada) return undefined;
+  return Math.round((saida.getTime() - entrada.getTime()) / 60000);
+}
+
+/** Membros que aparecem nas presenças, para o filtro por membro, em ordem de nome. */
+export function membrosDasPresencas(
+  presencas: PresencaLab[],
+): { usuarioId: string; nome: string }[] {
+  const membros = new Map<string, string>();
+  for (const p of presencas) {
+    if (!membros.has(p.usuarioId)) membros.set(p.usuarioId, p.usuarioNome || p.usuarioEmail);
+  }
+  return [...membros]
+    .map(([usuarioId, nome]) => ({ usuarioId, nome }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
 /**
- * Momento da entrada, preferindo o Timestamp preciso e caindo para as strings
- * legadas quando ele não existe (documentos criados pelo Android).
+ * Linhas do relatório para exportação (RF-14): as colunas do CSV do Android
+ * (`RelatorioPresencasActivity`) mais a data de saída e a duração, já que a
+ * saída pode cair em outro dia.
  */
-export function momentoEntrada(presenca: PresencaLab): Date | undefined {
-  if (presenca.dataHoraEntrada) return presenca.dataHoraEntrada;
-  if (!presenca.dataEntrada) return undefined;
-  const d = new Date(`${presenca.dataEntrada}T${presenca.horaEntrada || "00:00"}`);
-  return Number.isNaN(d.getTime()) ? undefined : d;
+export function linhasRelatorio(presencas: PresencaLab[]): (string | number)[][] {
+  return presencas.map((p) => [
+    p.dataEntrada,
+    p.horaEntrada,
+    p.dataSaida,
+    p.horaSaida,
+    duracaoMinutos(p) ?? "",
+    p.usuarioNome,
+    p.usuarioEmail,
+    p.status,
+  ]);
 }

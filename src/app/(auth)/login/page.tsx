@@ -7,57 +7,135 @@
  *
  * - a partir de `lg`: painel de marca vinho à esquerda, formulário à direita,
  *   com botão principal em vinho;
- * - abaixo de `lg`: fundo claro, logo e marca centralizados no topo, e botão
- *   principal no gradiente dourado.
+ * - abaixo de `lg`: fundo branco, logo e marca centralizados no topo, e botão
+ *   principal em dourado.
+ *
+ * Não há autocadastro: as contas são criadas pelo Coordenador. No lugar do
+ * "Cadastre-se" do protótipo fica a orientação de procurar a coordenação.
  *
  * Integrada ao Firebase Auth via auth.service; validação client-side com React
  * Hook Form + Zod.
  */
 
-import { useState } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Lock, Mail } from "lucide-react";
 
-import { login, resetarSenha } from "@/services/auth.service";
+import {
+  PerfilNaoEncontradoError,
+  confirmarSessao,
+  login,
+  logout,
+  resetarSenha,
+} from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
+import { destinoSeguro } from "@/lib/redirecionamento";
+import { Botao } from "@/components/ui/botao";
+import { Campo } from "@/components/ui/campo";
+import { Alerta } from "@/components/ui/alerta";
+import { Logo } from "@/components/layout/logo";
 
-const esquema = z.object({
-  email: z.string().email("E-mail inválido"),
-  senha: z.string().min(6, "Mínimo de 6 caracteres"),
-});
-type FormData = z.infer<typeof esquema>;
-
-/** O contêiner é quem indica o foco — ver a nota em globals.css. */
-const CLASSE_CAMPO =
-  "flex h-[52px] items-center gap-2.5 rounded-[13px] border-[1.5px] border-contorno-forte bg-white px-3.5 transition-colors focus-within:border-vinho lg:h-[50px] lg:rounded-campo lg:bg-areia-superficie";
-const CLASSE_INPUT =
-  "w-full border-none bg-transparent text-[14.5px] text-tinta outline-none placeholder:text-tinta-suave";
-const CLASSE_ROTULO = "mb-1.5 text-[12.5px] font-bold tracking-wide text-tinta-media";
+/** No mobile o campo é branco e um pouco mais alto, como no protótipo. */
+const CLASSE_CAMPO_MOBILE = "h-[52px] rounded-[13px] bg-white lg:h-[50px] lg:rounded-campo lg:bg-areia-superficie";
 
 export default function LoginPage() {
+  // `useSearchParams` exige um limite de Suspense para a página poder ser
+  // pré-renderizada.
+  return (
+    <Suspense>
+      <TelaLogin />
+    </Suspense>
+  );
+}
+
+function TelaLogin() {
+  const t = useTranslations("login");
+  const idioma = useLocale();
   const router = useRouter();
+  const parametros = useSearchParams();
+  const destino = destinoSeguro(parametros.get("next"));
+  const usuario = useAuthStore((s) => s.usuario);
+  // O Firebase ainda está restaurando o usuário salvo no navegador.
+  const restaurandoSessao = useAuthStore((s) => s.carregando);
   const definirUsuario = useAuthStore((s) => s.definirUsuario);
   const [erro, setErro] = useState<string | null>(null);
   const [recuperacaoEnviada, setRecuperacaoEnviada] = useState(false);
   const [enviandoRecuperacao, setEnviandoRecuperacao] = useState(false);
+  // "verificando": há usuário e o servidor está sendo consultado; "recusada":
+  // o servidor não aceitou a sessão, e a tela para em vez de redirecionar.
+  const [sessao, setSessao] = useState<"ociosa" | "verificando" | "recusada">("ociosa");
+  const [tentativa, setTentativa] = useState(0);
+
+  const esquema = useMemo(
+    () =>
+      z.object({
+        email: z.string().email(t("erros.emailInvalido")),
+        senha: z.string().min(6, t("erros.senhaCurta")),
+      }),
+    [t],
+  );
+  type FormData = z.infer<typeof esquema>;
 
   const {
     register,
     handleSubmit,
     getValues,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({ resolver: zodResolver(esquema) });
+  } = useForm<FormData>({
+    resolver: zodResolver(esquema),
+    // Vindo da tela de definir senha, o e-mail já chega preenchido.
+    defaultValues: { email: parametros.get("email") ?? "" },
+  });
+
+  // Com sessão ativa — recém-entrou, ou voltou com o token expirado —, segue
+  // para onde a pessoa queria ir (RF-01). Antes, confirma que o SERVIDOR aceita
+  // a sessão: redirecionar só pelo estado do navegador causaria um loop
+  // login → página → login sempre que os dois discordassem.
+  useEffect(() => {
+    if (!usuario) {
+      setSessao("ociosa");
+      return;
+    }
+    let ativo = true;
+    setSessao("verificando");
+    confirmarSessao().then((aceita) => {
+      if (!ativo) return;
+      if (aceita) router.replace(destino);
+      else setSessao("recusada");
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [usuario, destino, router, tentativa]);
+
+  async function sairDaSessaoRecusada() {
+    await logout().catch(() => {});
+    definirUsuario(null);
+  }
+
+  function traduzirErro(e: unknown): string {
+    if (e instanceof PerfilNaoEncontradoError) return t("erros.perfilAusente");
+    if (!(e instanceof Error)) return t("erros.credenciais");
+    if (
+      e.message.includes("invalid-credential") ||
+      e.message.includes("wrong-password") ||
+      e.message.includes("user-not-found") ||
+      e.message.includes("invalid-email")
+    )
+      return t("erros.credenciais");
+    if (e.message.includes("too-many-requests")) return t("erros.muitasTentativas");
+    if (e.message.includes("network-request-failed")) return t("erros.conexao");
+    return e.message;
+  }
 
   async function onSubmit({ email, senha }: FormData) {
     setErro(null);
     try {
-      const usuario = await login(email, senha);
-      definirUsuario(usuario);
-      router.push("/inicio");
+      definirUsuario(await login(email, senha));
     } catch (e) {
       setErro(traduzirErro(e));
     }
@@ -66,13 +144,13 @@ export default function LoginPage() {
   async function handleRecuperarSenha() {
     const email = getValues("email");
     if (!email) {
-      setErro("Informe o e-mail acima antes de recuperar a senha.");
+      setErro(t("informeEmail"));
       return;
     }
     setErro(null);
     setEnviandoRecuperacao(true);
     try {
-      await resetarSenha(email);
+      await resetarSenha(email, idioma);
       setRecuperacaoEnviada(true);
     } catch (e) {
       setErro(traduzirErro(e));
@@ -82,7 +160,7 @@ export default function LoginPage() {
   }
 
   const botaoEsqueci = recuperacaoEnviada ? (
-    <p className="text-[12.5px] font-bold text-positivo">E-mail de recuperação enviado.</p>
+    <p className="text-[12.5px] font-bold text-positivo">{t("recuperacaoEnviada")}</p>
   ) : (
     <button
       type="button"
@@ -90,9 +168,24 @@ export default function LoginPage() {
       disabled={enviandoRecuperacao}
       className="rounded text-[12.5px] font-bold text-tinta-suave hover:underline disabled:opacity-60 lg:text-[13px] lg:text-vinho"
     >
-      {enviandoRecuperacao ? "Enviando…" : "Esqueci minha senha"}
+      {enviandoRecuperacao ? t("enviando") : t("esqueci")}
     </button>
   );
+
+  // Quem já entrou antes volta direto: enquanto o Firebase restaura o usuário
+  // e o servidor confirma a sessão, mostra só "Entrando…", sem o formulário
+  // piscar na tela antes do redirecionamento.
+  if (restaurandoSessao || sessao === "verificando") {
+    return (
+      <main
+        role="status"
+        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white"
+      >
+        <Logo tamanho={72} prioridade />
+        <p className="text-[14.5px] font-bold text-tinta-suave">{t("entrando")}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen lg:flex">
@@ -105,134 +198,107 @@ export default function LoginPage() {
         <div aria-hidden className="absolute -top-16 right-16 h-44 w-44 rounded-full bg-white/5" />
 
         <div className="relative flex items-center gap-3.5">
-          <Image
-            src="/logo.png"
-            alt=""
-            width={54}
-            height={54}
-            className="h-[54px] w-[54px] rounded-[13px] bg-white p-1"
-          />
+          <Logo tamanho={54} placa />
           <span className="text-[26px] font-extrabold tracking-[0.1em]">LAPROBQI</span>
         </div>
 
         <div className="relative">
           <h1 className="text-[38px] font-extrabold leading-tight tracking-tight">
-            Gestão do laboratório,
+            {t("heroiLinha1")}
             <br />
-            agora na web.
+            {t("heroiLinha2")}
           </h1>
           <p className="mt-5 max-w-md text-[15.5px] font-medium leading-relaxed text-vinho-tint">
-            Controle de presença, estoque de reagentes, reservas de equipamentos e
-            documentação — acessível de qualquer dispositivo.
+            {t("heroiTexto")}
           </p>
         </div>
 
         <p className="relative text-[12.5px] font-semibold text-vinho-tint/80">
-          Departamento de Tecnologia de Alimentos · UFV
+          {t("departamento")}
         </p>
       </div>
 
       {/* Coluna do formulário */}
-      <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-areia-superficie px-7 py-12 lg:min-h-0 lg:bg-white lg:p-10">
+      <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-white px-7 py-12 lg:min-h-0 lg:p-10">
         <div className="w-full max-w-[380px]">
           {/* Marca — apenas no mobile */}
           <div className="flex flex-col items-center text-center lg:hidden">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={92}
-              height={92}
-              priority
-              className="h-[92px] w-[92px] object-contain"
-            />
+            <Logo tamanho={92} prioridade />
             <h1 className="mt-4 text-[31px] font-extrabold tracking-[0.12em] text-vinho">
               LAPROBQI
             </h1>
             <p className="mt-2 text-sm font-semibold leading-snug text-ouro-escuro">
-              Laboratório de Processos
+              {t("laboratorioLinha1")}
               <br />
-              Bioquímicos e Fermentativos
+              {t("laboratorioLinha2")}
             </p>
           </div>
 
           {/* Cabeçalho — apenas no desktop */}
           <div className="hidden lg:block">
-            <h2 className="text-[27px] font-extrabold text-tinta">Entrar</h2>
-            <p className="mt-2 text-[14.5px] font-medium text-tinta-suave">
-              Acesse sua conta para continuar.
-            </p>
+            <h2 className="text-[27px] font-extrabold text-tinta">{t("titulo")}</h2>
+            <p className="mt-2 text-[14.5px] font-medium text-tinta-suave">{t("subtitulo")}</p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-10 flex flex-col lg:mt-8" noValidate>
-            <label htmlFor="email" className={CLASSE_ROTULO}>
-              E-mail
-            </label>
-            <div className={CLASSE_CAMPO}>
-              <Mail aria-hidden className="h-[19px] w-[19px] shrink-0 text-tinta-tenue" />
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="seu.email@ufv.br"
-                aria-invalid={!!errors.email}
-                className={CLASSE_INPUT}
-                {...register("email")}
-              />
-            </div>
-            {errors.email && (
-              <p className="mt-1.5 text-xs font-semibold text-negativo">{errors.email.message}</p>
-            )}
+            <Campo
+              id="email"
+              type="email"
+              rotulo={t("email")}
+              icone={Mail}
+              autoComplete="email"
+              placeholder={t("emailPlaceholder")}
+              erro={errors.email?.message}
+              classeContainer={CLASSE_CAMPO_MOBILE}
+              {...register("email")}
+            />
 
-            <label htmlFor="senha" className={`${CLASSE_ROTULO} mt-4`}>
-              Senha
-            </label>
-            <div className={CLASSE_CAMPO}>
-              <Lock aria-hidden className="h-[19px] w-[19px] shrink-0 text-tinta-tenue" />
-              <input
-                id="senha"
-                type="password"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                aria-invalid={!!errors.senha}
-                className={CLASSE_INPUT}
-                {...register("senha")}
-              />
-            </div>
-            {errors.senha && (
-              <p className="mt-1.5 text-xs font-semibold text-negativo">{errors.senha.message}</p>
-            )}
+            <Campo
+              id="senha"
+              type="password"
+              rotulo={t("senha")}
+              icone={Lock}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              erro={errors.senha?.message}
+              classeContainer={CLASSE_CAMPO_MOBILE}
+              className="mt-4"
+              {...register("senha")}
+            />
 
             {/* Recuperação acima do botão — posição do protótipo web */}
             <div className="mt-2.5 hidden justify-end lg:flex">{botaoEsqueci}</div>
 
-            {erro && (
-              <p
-                role="alert"
-                className="mt-5 rounded-campo border border-vinho/20 bg-vinho-tint px-3.5 py-2.5 text-sm font-semibold text-vinho-escuro"
-              >
-                {erro}
-              </p>
+            {erro && <Alerta className="mt-5">{erro}</Alerta>}
+
+            {sessao === "recusada" && (
+              <div className="mt-5 flex flex-col gap-3">
+                <Alerta>{t("erros.sessaoRecusada")}</Alerta>
+                <div className="flex flex-wrap gap-3">
+                  <Botao variante="contorno" onClick={() => setTentativa((n) => n + 1)}>
+                    {t("tentarNovamente")}
+                  </Botao>
+                  <Botao variante="fantasma" onClick={sairDaSessaoRecusada}>
+                    {t("usarOutraConta")}
+                  </Botao>
+                </div>
+              </div>
             )}
 
             {/* Dourado no mobile, vinho no desktop — como no protótipo. */}
-            <button
+            <Botao
               type="submit"
-              disabled={isSubmitting}
-              className="mt-6 h-[54px] rounded-[15px] bg-gradient-to-b from-ouro to-ouro-escuro text-[15.5px] font-extrabold uppercase tracking-[0.06em] text-white transition-opacity hover:opacity-95 disabled:opacity-60 lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:bg-none lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
+              variante="ouro"
+              tamanho="lg"
+              carregando={isSubmitting}
+              className="mt-6 h-[54px] rounded-[15px] text-[15.5px] uppercase tracking-[0.06em] lg:h-[52px] lg:rounded-botao lg:bg-vinho lg:text-[15px] lg:normal-case lg:tracking-wide lg:hover:bg-vinho-escuro"
             >
-              {isSubmitting ? "Entrando…" : "Entrar"}
-            </button>
+              {isSubmitting ? t("entrando") : t("titulo")}
+            </Botao>
 
             <p className="mt-6 text-center text-[13.5px] font-medium text-tinta-suave">
-              <span className="lg:hidden">
-                <span className="font-extrabold uppercase tracking-wide text-tinta-fraca">
-                  Cadastro em breve
-                </span>
-              </span>
-              <span className="hidden lg:inline">
-                Não tem conta?{" "}
-                <span className="font-extrabold text-tinta-fraca">Cadastro em breve</span>
-              </span>
+              {t("semConta")}{" "}
+              <span className="font-extrabold text-vinho">{t("pecaAoCoordenador")}</span>
             </p>
 
             {/* Recuperação abaixo — posição do protótipo mobile */}
@@ -242,19 +308,4 @@ export default function LoginPage() {
       </div>
     </main>
   );
-}
-
-function traduzirErro(e: unknown): string {
-  if (!(e instanceof Error)) return "Ocorreu um erro inesperado.";
-  if (
-    e.message.includes("invalid-credential") ||
-    e.message.includes("wrong-password") ||
-    e.message.includes("user-not-found")
-  )
-    return "E-mail ou senha incorretos.";
-  if (e.message.includes("too-many-requests"))
-    return "Muitas tentativas. Tente novamente mais tarde.";
-  if (e.message.includes("network-request-failed"))
-    return "Erro de conexão. Verifique sua internet.";
-  return e.message;
 }

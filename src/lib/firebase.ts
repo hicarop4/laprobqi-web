@@ -1,6 +1,12 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, inMemoryPersistence, initializeAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from "firebase/firestore";
 
 /**
  * Inicialização única do Firebase (RNF-10 — conecta-se ao mesmo projeto em
@@ -19,8 +25,31 @@ const firebaseConfig = {
 
 export const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-/** Firestore não valida as credenciais ao inicializar; pode ser criado já. */
-export const db: Firestore = getFirestore(app);
+/**
+ * Firestore com cache local no navegador (IndexedDB). As telas abrem na hora
+ * com o último estado conhecido e as escutas em tempo real (RNF-05) só baixam
+ * o que mudou, em vez de tudo a cada página; o gerenciador de várias abas
+ * deixa o cache valer em todas as abas abertas do sistema.
+ *
+ * Os dados ficam guardados no navegador mesmo depois de sair — aceitável
+ * porque o sistema não é usado em computador compartilhado. No servidor (sem
+ * IndexedDB) fica o cache em memória padrão. Se a instância já existir
+ * (hot-reload do Next reavalia este módulo), reaproveita a existente.
+ *
+ * Firestore não valida as credenciais ao inicializar; pode ser criado já.
+ */
+function criarFirestore(): Firestore {
+  if (typeof window === "undefined") return getFirestore(app);
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    return getFirestore(app);
+  }
+}
+
+export const db: Firestore = criarFirestore();
 
 /**
  * Erro de configuração: as variáveis de ambiente do Firebase (RNF-04) não foram

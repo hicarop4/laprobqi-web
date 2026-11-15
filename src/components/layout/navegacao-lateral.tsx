@@ -37,7 +37,7 @@ export function NavegacaoLateral({
 
   const estiloItem = (ativo: boolean) =>
     cn(
-      "flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold transition-colors",
+      "flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold",
       ativo ? "bg-vinho text-white" : "text-tinta-media hover:bg-vinho-tint",
     );
 
@@ -124,7 +124,7 @@ export function NavegacaoLateral({
         <button
           type="button"
           onClick={aoSair}
-          className="flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold text-tinta-suave transition-colors hover:bg-vinho-tint hover:text-vinho"
+          className="flex w-full items-center gap-3 rounded-[11px] px-3 py-2.5 text-left text-[13.5px] font-bold text-tinta-suave hover:bg-vinho-tint hover:text-vinho"
         >
           <LogOut aria-hidden className="h-[19px] w-[19px] shrink-0" />
           <span className="flex-1">{tComum("sair")}</span>

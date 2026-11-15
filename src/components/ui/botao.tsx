@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * para ações secundárias e fantasma para ações discretas (como "Sair").
  */
 const variantesBotao = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2.5 font-extrabold transition disabled:cursor-not-allowed disabled:opacity-60",
+  "inline-flex shrink-0 items-center justify-center gap-2.5 font-extrabold disabled:cursor-not-allowed disabled:opacity-60",
   {
     variants: {
       variante: {

@@ -75,7 +75,6 @@ const config: Config = {
       },
       boxShadow: {
         cartao: "0 6px 16px -12px rgba(90, 40, 20, .3)",
-        "cartao-alto": "0 14px 26px -16px rgba(90, 40, 20, .4)",
         painel: "0 40px 90px -34px rgba(60, 12, 14, .42)",
       },
       keyframes: {

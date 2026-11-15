@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 
 /**
  * Cartões do protótipo. `areia` é o cartão de seção (Configurações, KPIs);
- * `branco` é o cartão de item em listas e grades, com sombra quente.
+ * `branco` é o cartão de item em listas e grades, chapado (só borda).
  */
 const variantesCartao = cva("rounded-cartao border border-contorno", {
   variants: {
     tom: {
       areia: "bg-areia-cartao p-6",
-      branco: "bg-white p-5 shadow-cartao",
+      branco: "bg-white p-5",
     },
   },
   defaultVariants: { tom: "areia" },

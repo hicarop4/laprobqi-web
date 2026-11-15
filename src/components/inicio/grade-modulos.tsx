@@ -99,7 +99,7 @@ function CartaoModulo({ modulo }: { modulo: Modulo }) {
   return (
     <Link
       href={modulo.href}
-      className="flex h-full items-start gap-4 rounded-cartao border border-contorno bg-white p-5 shadow-cartao transition hover:border-ouro-borda hover:shadow-cartao-alto"
+      className="flex h-full items-start gap-4 rounded-cartao border border-contorno bg-white p-5 hover:border-ouro-borda"
     >
       {conteudo}
       <IndicadorNavegacao className="mt-1 h-[18px] w-[18px]" />

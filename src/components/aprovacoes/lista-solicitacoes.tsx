@@ -26,6 +26,8 @@ type Decisao = { tipo: "aprovar" | "rejeitar"; solicitacao: SolicitacaoCoordenad
 const AVISO_APROVACAO: Record<ResultadoAprovacao, string> = {
   promovido: "aprovar.promovido",
   "ja-coordenador": "aprovar.jaCoordenador",
+  cadastrado: "aprovar.cadastrado",
+  "cadastrado-sem-email": "aprovar.cadastradoSemEmail",
   "sem-conta": "aprovar.semConta",
 };
 
@@ -54,7 +56,12 @@ export function ListaSolicitacoes() {
     try {
       if (decisao.tipo === "aprovar") {
         const resultado = await solicitacaoService.aprovar(decisao.solicitacao, decisor);
-        notificar(t(AVISO_APROVACAO[resultado], { nome: decisao.solicitacao.nome }));
+        notificar(
+          t(AVISO_APROVACAO[resultado], {
+            nome: decisao.solicitacao.nome || decisao.solicitacao.email,
+            email: decisao.solicitacao.email,
+          }),
+        );
       } else {
         await solicitacaoService.rejeitar(decisao.solicitacao, decisor, motivo);
         notificar(t("rejeitar.rejeitada"));
@@ -79,7 +86,12 @@ export function ListaSolicitacoes() {
       {!carregando && !erro && pendentes.length > 0 && (
         <ul className="flex flex-col gap-3">
           {pendentes.map((s) => (
-            <Cartao key={s.id} como="li" tom="branco" className="flex flex-wrap items-center gap-4 py-4">
+            <Cartao
+              key={s.id}
+              como="li"
+              tom="branco"
+              className="flex flex-wrap items-center gap-4 py-4"
+            >
               <Avatar nome={s.nome || s.email} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14.5px] font-extrabold text-tinta">{s.nome || "—"}</p>
@@ -127,6 +139,7 @@ export function ListaSolicitacoes() {
           decisao
             ? t(rejeitando ? "rejeitar.descricao" : "aprovar.descricao", {
                 nome: decisao.solicitacao.nome || decisao.solicitacao.email,
+                email: decisao.solicitacao.email,
               })
             : undefined
         }

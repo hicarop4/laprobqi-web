@@ -1,17 +1,13 @@
 import { repositorios } from "@/repositories";
 import type { Idioma } from "@/i18n/idiomas";
-import {
-  StatusCadastro,
-  aguardaPrimeiroAcesso,
-  type NovoMembro,
-  type Usuario,
-} from "@/models/usuario";
+import { StatusCadastro, type NovoMembro, type Usuario } from "@/models/usuario";
 import {
   EmailJaCadastradoError,
   type ContaCriada,
   type ContaRepository,
 } from "@/repositories/conta.repository";
 import type { UsuarioRepository } from "@/repositories/usuario.repository";
+import type { ReservaRepository } from "@/repositories/reserva.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /** Resultado do cadastro: a conta existe mesmo que o e-mail não tenha saído. */
@@ -32,6 +28,10 @@ export class UsuarioService {
   constructor(
     private readonly usuarios: UsuarioRepository = repositorios.usuarios,
     private readonly contas: ContaRepository = repositorios.contas,
+    private readonly reservas: Pick<
+      ReservaRepository,
+      "buscarAtivasDoUsuario" | "cancelar"
+    > = repositorios.reservas,
   ) {}
 
   /** Lista de membros sempre atualizada (RNF-05). */
@@ -106,15 +106,27 @@ export class UsuarioService {
   }
 
   /**
-   * Cancela o cadastro de quem ainda não entrou no sistema. O membro some da
-   * lista e o link que recebeu deixa de dar acesso. Quem já entrou não pode
-   * ser cancelado por aqui.
+   * Exclui um membro (Coordenador). O membro some da lista e perde o acesso,
+   * na web e no Android; se for um convite ainda não aceito, o link que
+   * recebeu deixa de funcionar. Reservas que ainda não começaram são
+   * canceladas, para não prenderem o equipamento; o histórico (usos,
+   * checklists, reservas passadas) fica. O e-mail pode ser cadastrado de novo
+   * depois, sobre a mesma conta.
+   *
+   * @throws {Error} se o Coordenador tentar excluir a si mesmo.
    */
-  async cancelarConvite(membro: Usuario, coordenadorId: string): Promise<void> {
-    if (!aguardaPrimeiroAcesso(membro)) {
-      throw new Error("Só é possível cancelar o cadastro de quem ainda não entrou.");
+  async excluirMembro(
+    membro: Usuario,
+    coordenadorId: string,
+    agora: Date = new Date(),
+  ): Promise<void> {
+    if (membro.id === coordenadorId) {
+      throw new Error("O Coordenador não pode excluir a si mesmo.");
     }
-    await this.usuarios.cancelarConvite(membro, coordenadorId);
+    const ativas = await this.reservas.buscarAtivasDoUsuario(membro.id);
+    const futuras = ativas.filter((r) => r.horaInicio.getTime() > agora.getTime());
+    await Promise.all(futuras.map((r) => this.reservas.cancelar(r.id!)));
+    await this.usuarios.removerPerfil(membro, coordenadorId);
   }
 
   /** Reenvia o e-mail para o membro definir a senha (perdeu o anterior, ou expirou). */

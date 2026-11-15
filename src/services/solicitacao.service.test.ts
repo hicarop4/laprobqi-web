@@ -14,7 +14,8 @@ const solicitacao: SolicitacaoCoordenador = {
 const decisor = { id: "c1", nome: "Coordenadora" };
 
 /** Repositórios em memória (RNF-07). */
-function montar(usuario: Usuario | null) {
+function montar(usuario: Usuario | null, cadastro: "ok" | "sem-email" | "falha" = "ok") {
+  const cadastrados: { nome: string; email: string; nivelAcesso: NivelAcesso; por: string }[] = [];
   const aprovadas: { id: string; promovido: string | null }[] = [];
   const rejeitadas: { id: string; motivo: string }[] = [];
   const repo: SolicitacaoRepository = {
@@ -26,11 +27,27 @@ function montar(usuario: Usuario | null) {
       rejeitadas.push({ id, motivo });
     },
   };
-  const service = new SolicitacaoService(repo, { buscarPorEmail: async () => usuario });
-  return { service, aprovadas, rejeitadas };
+  const membros = {
+    async cadastrarMembro(
+      dados: { nome: string; email: string; nivelAcesso: NivelAcesso },
+      por: string,
+    ) {
+      if (cadastro === "falha") throw new Error("E-mail inválido.");
+      cadastrados.push({ ...dados, por });
+      const novo: Usuario = { id: "novo", ...dados };
+      return { usuario: novo, emailEnviado: cadastro === "ok" };
+    },
+  };
+  const service = new SolicitacaoService(repo, { buscarPorEmail: async () => usuario }, membros);
+  return { service, aprovadas, rejeitadas, cadastrados };
 }
 
-const aluno: Usuario = { id: "u1", nome: "Ana", email: "ana@ufv.br", nivelAcesso: NivelAcesso.ALUNO };
+const aluno: Usuario = {
+  id: "u1",
+  nome: "Ana",
+  email: "ana@ufv.br",
+  nivelAcesso: NivelAcesso.ALUNO,
+};
 
 describe("SolicitacaoService.aprovar (RF-15)", () => {
   it("promove a Coordenador quem já tem conta de Aluno", async () => {
@@ -45,10 +62,38 @@ describe("SolicitacaoService.aprovar (RF-15)", () => {
     expect(aprovadas).toEqual([{ id: "s1", promovido: null }]);
   });
 
-  it("aprova mesmo sem conta, para o cadastro ser feito depois", async () => {
-    const { service, aprovadas } = montar(null);
-    expect(await service.aprovar(solicitacao, decisor)).toBe("sem-conta");
+  it("sem conta, cadastra já como Coordenador e aprova", async () => {
+    const { service, aprovadas, cadastrados } = montar(null);
+    expect(await service.aprovar(solicitacao, decisor)).toBe("cadastrado");
+    expect(cadastrados).toEqual([
+      { nome: "Ana", email: "Ana@UFV.br", nivelAcesso: NivelAcesso.COORDENADOR, por: "c1" },
+    ]);
     expect(aprovadas).toEqual([{ id: "s1", promovido: null }]);
+  });
+
+  it("avisa quando o cadastro saiu mas o e-mail de acesso não", async () => {
+    const { service, aprovadas } = montar(null, "sem-email");
+    expect(await service.aprovar(solicitacao, decisor)).toBe("cadastrado-sem-email");
+    expect(aprovadas).toHaveLength(1);
+  });
+
+  it("aprova mesmo se o cadastro falhar, para ser feito em Membros", async () => {
+    const { service, aprovadas, cadastrados } = montar(null, "falha");
+    expect(await service.aprovar(solicitacao, decisor)).toBe("sem-conta");
+    expect(cadastrados).toHaveLength(0);
+    expect(aprovadas).toEqual([{ id: "s1", promovido: null }]);
+  });
+
+  it("solicitação sem nome usa o e-mail como nome do cadastro", async () => {
+    const { service, cadastrados } = montar(null);
+    await service.aprovar({ ...solicitacao, nome: "" }, decisor);
+    expect(cadastrados[0]!.nome).toBe("Ana@UFV.br");
+  });
+
+  it("quem já tem conta não ganha um segundo cadastro", async () => {
+    const { service, cadastrados } = montar(aluno);
+    await service.aprovar(solicitacao, decisor);
+    expect(cadastrados).toHaveLength(0);
   });
 });
 

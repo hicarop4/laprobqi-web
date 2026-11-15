@@ -107,3 +107,96 @@ describe("ProdutoService — entradas e saídas (RF-11)", () => {
     }
   });
 });
+
+describe("ProdutoService.importar (Gestão)", () => {
+  const novo: NovoProduto = { ...dados, nome: "Etanol", quantidade: 3 };
+
+  it("cria os novos e atualiza os existentes, ajustando a quantidade só se ela mudou", async () => {
+    const { service, criados, editados, estado } = montar(5);
+    const resultado = await service.importar([
+      { linha: 2, nome: "Etanol", situacao: "novo", dados: novo },
+      {
+        linha: 3,
+        nome: "Glicose",
+        situacao: "atualizar",
+        alvoId: "p1",
+        mudancas: ["observacoes"],
+        dados: { ...novo, nome: "Glicose", quantidade: 99, observacoes: "seco" },
+      },
+    ]);
+    expect(resultado).toEqual({ gravados: 2, falhas: [] });
+    expect(criados).toHaveLength(1);
+    expect(editados[0]).toMatchObject({ nome: "Glicose", observacoes: "seco" });
+    expect(editados[0]).not.toHaveProperty("quantidade");
+    expect(estado.quantidade).toBe(5);
+  });
+
+  it("grava a quantidade contada como ajuste de inventário", async () => {
+    const { service, estado } = montar(5);
+    await service.importar([
+      {
+        linha: 2,
+        nome: "Glicose",
+        situacao: "atualizar",
+        alvoId: "p1",
+        mudancas: ["quantidade"],
+        dados: { ...novo, quantidade: 0.1 + 0.2 },
+      },
+    ]);
+    expect(estado.quantidade).toBe(0.3);
+  });
+
+  it("ignora linhas iguais, com erro ou sem dados", async () => {
+    const { service, criados, editados } = montar();
+    const resultado = await service.importar([
+      { linha: 2, nome: "A", situacao: "igual", alvoId: "p1", dados: novo },
+      { linha: 3, nome: "B", situacao: "erro", erro: "sem-nome" },
+      { linha: 4, nome: "C", situacao: "novo" },
+    ]);
+    expect(resultado).toEqual({ gravados: 0, falhas: [] });
+    expect(criados).toHaveLength(0);
+    expect(editados).toHaveLength(0);
+  });
+
+  it("uma linha recusada não impede as outras e fica listada", async () => {
+    const { service, criados } = montar();
+    const resultado = await service.importar([
+      { linha: 2, nome: "Etanol", situacao: "novo", dados: novo },
+      {
+        linha: 3,
+        nome: "Ruim",
+        situacao: "novo",
+        dados: { ...novo, nome: "Ruim", unidade: "pote" as NovoProduto["unidade"] },
+      },
+      { linha: 4, nome: "Negativo", situacao: "novo", dados: { ...novo, quantidade: -1 } },
+      { linha: 5, nome: "Metanol", situacao: "novo", dados: { ...novo, nome: "Metanol" } },
+    ]);
+    expect(resultado).toEqual({
+      gravados: 2,
+      falhas: [
+        { linha: 3, nome: "Ruim" },
+        { linha: 4, nome: "Negativo" },
+      ],
+    });
+    expect(criados.map((c) => c.nome)).toEqual(["Etanol", "Metanol"]);
+  });
+
+  it("lista a linha cujo produto sumiu do banco antes de importar", async () => {
+    const { service } = montar();
+    const repo = (service as unknown as { repo: { atualizarDados: () => Promise<void> } }).repo;
+    repo.atualizarDados = async () => {
+      throw new Error("not-found");
+    };
+    const resultado = await service.importar([
+      {
+        linha: 7,
+        nome: "Apagado",
+        situacao: "atualizar",
+        alvoId: "x",
+        mudancas: ["nome"],
+        dados: novo,
+      },
+    ]);
+    expect(resultado).toEqual({ gravados: 0, falhas: [{ linha: 7, nome: "Apagado" }] });
+  });
+});

@@ -34,19 +34,19 @@ export interface UsuarioRepository {
   registrarPrimeiroAcesso(id: string): Promise<void>;
 
   /**
-   * Cancela o convite de quem ainda não entrou: apaga o perfil e guarda o UID
-   * da conta, indexado pelo e-mail. A conta do Firebase Auth continua existindo,
-   * porque o SDK cliente não apaga a conta de outra pessoa; sem perfil, porém,
-   * ela não entra nem na web nem no Android.
+   * Exclui o membro: apaga o perfil e guarda o UID da conta, indexado pelo
+   * e-mail (coleção `convites_cancelados`). A conta do Firebase Auth continua
+   * existindo, porque o SDK cliente não apaga a conta de outra pessoa; sem
+   * perfil, porém, ela não entra nem na web nem no Android.
    */
-  cancelarConvite(usuario: Usuario, canceladoPorId: string): Promise<void>;
+  removerPerfil(usuario: Usuario, removidoPorId: string): Promise<void>;
 
-  /** UID da conta de um convite cancelado com este e-mail, ou `null`. */
+  /** UID da conta de um membro excluído com este e-mail, ou `null`. */
   obterContaDeConviteCancelado(email: string): Promise<string | null>;
 
   /**
-   * Recria o perfil de um convite cancelado sobre a conta que já existe, e
-   * descarta o registro do cancelamento.
+   * Recria o perfil de um membro excluído sobre a conta que já existe, e
+   * descarta o registro da exclusão.
    */
   reativarConvite(usuario: Usuario, criadoPorId: string): Promise<void>;
 }

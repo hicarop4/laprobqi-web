@@ -63,7 +63,8 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
       descricao: dados["descricao"] ?? "",
       status,
       emManutencao: Boolean(dados["emManutencao"]),
-      ...(typeof dados["linkPop"] === "string" && dados["linkPop"] && { linkPop: dados["linkPop"] }),
+      ...(typeof dados["linkPop"] === "string" &&
+        dados["linkPop"] && { linkPop: dados["linkPop"] }),
       ...(typeof dados["usoAtualId"] === "string" && { usoAtualId: dados["usoAtualId"] }),
       dataCriacao,
     };
@@ -121,7 +122,14 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
   ): CancelarEscuta {
     return onSnapshot(
       query(this.colecao, orderBy("nome")),
-      (snap) => aoReceber(snap.docs.map((d) => this.mapear(d.id, d.data()))),
+      // O Firestore ordena por código Unicode e põe "Ácido" depois de "Zinco";
+      // a ordem final é a alfabética do português.
+      (snap) =>
+        aoReceber(
+          snap.docs
+            .map((d) => this.mapear(d.id, d.data()))
+            .sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR", { sensitivity: "base" })),
+        ),
       aoFalhar,
     );
   }

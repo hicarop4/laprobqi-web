@@ -128,7 +128,7 @@ function LinhaMembro({
   const t = useTranslations("membros");
   const tPerfil = useTranslations("perfil");
   const [enviando, setEnviando] = useState(false);
-  const [cancelando, setCancelando] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
 
   async function reenviar() {
     setEnviando(true);
@@ -142,15 +142,15 @@ function LinhaMembro({
     }
   }
 
-  async function cancelarCadastro(): Promise<string | void> {
+  async function excluir(): Promise<string | void> {
     try {
-      await usuarioService.cancelarConvite(membro, coordenadorId);
-      notificar(t("cadastroCancelado", { nome: membro.nome || membro.email }));
+      await usuarioService.excluirMembro(membro, coordenadorId);
+      notificar(t("membroExcluido", { nome: membro.nome || membro.email }));
     } catch (e) {
       if (e instanceof FirebaseError && e.code === "permission-denied") {
-        return t("erroCancelarPermissao");
+        return t("erroExcluirPermissao");
       }
-      return t("erroCancelar");
+      return t("erroExcluir");
     }
   }
 
@@ -188,29 +188,31 @@ function LinhaMembro({
             {t("reenviar")}
           </Botao>
         )}
-        {convitePendente && (
+        {!ehVoce && (
           <Botao
             variante="fantasma"
             tamanho="sm"
-            onClick={() => setCancelando(true)}
+            onClick={() => setExcluindo(true)}
             className="hover:bg-negativo/10 hover:text-negativo"
           >
             <UserX aria-hidden className="h-4 w-4" />
-            {t("cancelarCadastro")}
+            {t("excluir")}
           </Botao>
         )}
       </div>
 
-      {convitePendente && (
+      {!ehVoce && (
         <DialogoConfirmacao
-          aberto={cancelando}
-          aoFechar={() => setCancelando(false)}
-          titulo={t("cancelarTitulo", { nome: membro.nome || membro.email })}
-          descricao={t("cancelarTexto", { email: membro.email })}
-          rotuloConfirmar={t("cancelarCadastro")}
+          aberto={excluindo}
+          aoFechar={() => setExcluindo(false)}
+          titulo={t("excluirTitulo", { nome: membro.nome || membro.email })}
+          descricao={t(convitePendente ? "excluirTextoConvite" : "excluirTexto", {
+            email: membro.email,
+          })}
+          rotuloConfirmar={t("excluir")}
           rotuloCancelar={t("manter")}
           perigo
-          aoConfirmar={cancelarCadastro}
+          aoConfirmar={excluir}
         />
       )}
     </Cartao>

@@ -18,6 +18,8 @@ import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 /** ID fixo do documento, no mesmo padrão de `configuracoes/documentos`. */
 const DOC_CHECKLIST = "checklist";
 const DOC_DOCUMENTOS = "documentos";
+/** Documento NOVO da versão web: módulos ocultos pelo Coordenador. */
+const DOC_MODULOS = "modulos";
 
 /**
  * Leitura recusada pelas regras conta como "documento inexistente". Enquanto a
@@ -107,5 +109,32 @@ export class ConfiguracaoRepositoryFirestore implements ConfiguracaoRepository {
   async salvarDocumentos(configuracao: ConfiguracaoDocumentos): Promise<void> {
     // Strings, como o Android grava: ele lê `ultimaAtualizacao` para exibir.
     await setDoc(this.refDocumentos, { ...configuracao });
+  }
+
+  private get refModulos() {
+    if (!firebaseConfigurado()) throw new FirebaseNaoConfiguradoError();
+    return doc(this.firestore, COLECOES.CONFIGURACOES, DOC_MODULOS);
+  }
+
+  escutarModulosOcultos(aoReceber: AoReceber<string[]>, aoFalhar: AoFalhar): CancelarEscuta {
+    return onSnapshot(
+      this.refModulos,
+      (snap) => {
+        const ocultos = snap.data()?.["ocultos"];
+        aoReceber(
+          Array.isArray(ocultos) ? ocultos.filter((c): c is string => typeof c === "string") : [],
+        );
+      },
+      // Sem a regra publicada, nada fica oculto — o menu não pode sumir por erro.
+      (e) => (semPermissao(e) ? aoReceber([]) : aoFalhar(e)),
+    );
+  }
+
+  async salvarModulosOcultos(chaves: string[], atualizadoPorId: string): Promise<void> {
+    await setDoc(this.refModulos, {
+      ocultos: chaves,
+      atualizadoEm: serverTimestamp(),
+      atualizadoPorId,
+    });
   }
 }

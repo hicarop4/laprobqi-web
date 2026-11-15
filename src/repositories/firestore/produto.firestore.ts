@@ -24,7 +24,10 @@ import {
   type NovoProduto,
   type Produto,
 } from "@/models/produto";
-import { ProdutoNaoEncontradoError, type ProdutoRepository } from "@/repositories/produto.repository";
+import {
+  ProdutoNaoEncontradoError,
+  type ProdutoRepository,
+} from "@/repositories/produto.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
 /**
@@ -147,7 +150,14 @@ export class ProdutoRepositoryFirestore implements ProdutoRepository {
   escutarTodosProdutos(aoReceber: AoReceber<Produto[]>, aoFalhar: AoFalhar): CancelarEscuta {
     return onSnapshot(
       query(this.colecao, orderBy("nome")),
-      (snap) => aoReceber(snap.docs.map((d) => this.mapear(d.id, d.data()))),
+      // O Firestore ordena por código Unicode e põe "Ácido" depois de "Zinco";
+      // a ordem final é a alfabética do português.
+      (snap) =>
+        aoReceber(
+          snap.docs
+            .map((d) => this.mapear(d.id, d.data()))
+            .sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR", { sensitivity: "base" })),
+        ),
       aoFalhar,
     );
   }

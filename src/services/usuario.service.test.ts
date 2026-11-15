@@ -4,19 +4,24 @@ import { UsuarioService } from "./usuario.service";
 import { NivelAcesso, StatusCadastro, type Usuario } from "@/models/usuario";
 import { EmailJaCadastradoError, type ContaRepository } from "@/repositories/conta.repository";
 import type { UsuarioRepository } from "@/repositories/usuario.repository";
+import { StatusReserva, type Reserva } from "@/models/reserva";
 
 function montar({
   perfilFalha = false,
   emailFalha = false,
   emailEmUso = false,
   convitesCancelados = {},
+  reservasAtivas = [],
 }: {
   perfilFalha?: boolean;
   emailFalha?: boolean;
   emailEmUso?: boolean;
   /** E-mail → UID da conta de um convite cancelado. */
   convitesCancelados?: Record<string, string>;
+  /** Reservas ativas do membro a excluir. */
+  reservasAtivas?: Reserva[];
 } = {}) {
+  const reservasCanceladas: string[] = [];
   const perfis: Usuario[] = [];
   const cancelados: Usuario[] = [];
   const reativados: Usuario[] = [];
@@ -33,7 +38,7 @@ function montar({
     escutarUsuarios: () => () => {},
     atualizarIdioma: async () => {},
     registrarPrimeiroAcesso: async () => {},
-    cancelarConvite: async (u) => {
+    removerPerfil: async (u) => {
       cancelados.push(u);
     },
     obterContaDeConviteCancelado: async (email) => convitesCancelados[email] ?? null,
@@ -52,7 +57,13 @@ function montar({
   };
 
   return {
-    servico: new UsuarioService(usuarios, contas),
+    servico: new UsuarioService(usuarios, contas, {
+      buscarAtivasDoUsuario: async () => reservasAtivas,
+      cancelar: async (id) => {
+        reservasCanceladas.push(id);
+      },
+    }),
+    reservasCanceladas,
     perfis,
     cancelados,
     reativados,
@@ -114,7 +125,7 @@ describe("UsuarioService.cadastrarMembro (RF-01, RF-02)", () => {
   });
 });
 
-describe("UsuarioService — cancelar cadastro não aceito", () => {
+describe("UsuarioService — excluir membro", () => {
   const convidado: Usuario = {
     id: "uid-convidado",
     nome: "Ana Souza",
@@ -123,20 +134,45 @@ describe("UsuarioService — cancelar cadastro não aceito", () => {
     status: StatusCadastro.APROVADO,
     criadoPorId: "coord-1",
   };
+  const agora = new Date("2026-11-13T12:00:00Z");
+  const reserva = (id: string, inicioEmHoras: number): Reserva => {
+    const inicio = new Date(agora.getTime() + inicioEmHoras * 60 * 60 * 1000);
+    return {
+      id,
+      equipamentoId: "e1",
+      equipamentoNome: "Autoclave",
+      usuarioId: convidado.id,
+      usuarioNome: convidado.nome,
+      dataReserva: inicio,
+      dataFim: inicio,
+      horaInicio: inicio,
+      horaFim: new Date(inicio.getTime() + 2 * 60 * 60 * 1000),
+      status: StatusReserva.ATIVA,
+    };
+  };
 
-  it("cancela quem foi cadastrado pela web e ainda não entrou", async () => {
+  it("exclui quem ainda não entrou, quem já entrou e quem veio do Android", async () => {
     const { servico, cancelados } = montar();
-    await servico.cancelarConvite(convidado, "coord-1");
-    expect(cancelados).toEqual([convidado]);
+    const { criadoPorId: _, ...doAndroid } = convidado;
+    await servico.excluirMembro(convidado, "coord-1", agora);
+    await servico.excluirMembro({ ...convidado, primeiroAcessoEm: new Date() }, "coord-1", agora);
+    await servico.excluirMembro(doAndroid, "coord-1", agora);
+    expect(cancelados).toHaveLength(3);
   });
 
-  it("recusa cancelar quem já entrou ou veio do Android", async () => {
+  it("cancela só as reservas que ainda não começaram", async () => {
+    const { servico, reservasCanceladas } = montar({
+      reservasAtivas: [reserva("futura", 3), reserva("em-andamento", -1)],
+    });
+    await servico.excluirMembro(convidado, "coord-1", agora);
+    expect(reservasCanceladas).toEqual(["futura"]);
+  });
+
+  it("não deixa o Coordenador excluir a si mesmo", async () => {
     const { servico, cancelados } = montar();
     await expect(
-      servico.cancelarConvite({ ...convidado, primeiroAcessoEm: new Date() }, "coord-1"),
+      servico.excluirMembro({ ...convidado, id: "coord-1" }, "coord-1", agora),
     ).rejects.toThrow();
-    const { criadoPorId: _, ...doAndroid } = convidado;
-    await expect(servico.cancelarConvite(doAndroid, "coord-1")).rejects.toThrow();
     expect(cancelados).toHaveLength(0);
   });
 

@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { CalendarPlus, ChevronRight, ExternalLink, Search, Wrench, X } from "lucide-react";
+import { CalendarPlus, ChevronRight, ExternalLink, FilePlus2, Search, Wrench, X } from "lucide-react";
 
 import { equipamentoService } from "@/services/equipamento.service";
 import { useTempoReal } from "@/hooks/use-tempo-real";
 import { useFormatarPeriodo } from "@/hooks/use-formatar-periodo";
 import { useAgora } from "@/hooks/use-agora";
+import { useAuthStore } from "@/stores/auth.store";
+import { isCoordenador } from "@/models/usuario";
+import { DialogoPop } from "@/components/equipamentos/dialogo-pop";
 import {
   disponivelNoPeriodo,
   filtrarPorNome,
@@ -63,6 +66,9 @@ export function ListaEquipamentos({
   const [inicioBusca, setInicioBusca] = useState("");
   const [fimBusca, setFimBusca] = useState("");
   const { dados, carregando, erro } = useTempoReal(equipamentoService.escutar, []);
+  const coordenador = isCoordenador(useAuthStore((s) => s.usuario));
+  // Equipamento cujo POP o Coordenador está cadastrando pelo atalho do cartão.
+  const [popPara, setPopPara] = useState<Equipamento | null>(null);
 
   const agora = useAgora();
   const periodoBusca = useMemo((): Periodo | null => {
@@ -224,8 +230,9 @@ export function ListaEquipamentos({
                   )
                 )}
 
-                {/* RF-10 — link do POP específico do equipamento. */}
-                {pop && (
+                {/* RF-10 — link do POP específico do equipamento. Sem POP, o
+                    Coordenador cadastra ali mesmo; os demais não veem nada. */}
+                {pop ? (
                   <a
                     href={pop}
                     target="_blank"
@@ -235,6 +242,17 @@ export function ListaEquipamentos({
                     <ExternalLink aria-hidden className="h-[14px] w-[14px]" />
                     {t("verPop")}
                   </a>
+                ) : (
+                  coordenador && (
+                    <button
+                      type="button"
+                      onClick={() => setPopPara(eq)}
+                      className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-extrabold text-ouro-texto hover:underline"
+                    >
+                      <FilePlus2 aria-hidden className="h-[14px] w-[14px]" />
+                      {t("adicionarPop")}
+                    </button>
+                  )
                 )}
 
                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
@@ -260,6 +278,8 @@ export function ListaEquipamentos({
           })}
         </ul>
       )}
+
+      {coordenador && <DialogoPop equipamento={popPara} aoFechar={() => setPopPara(null)} />}
     </div>
   );
 }

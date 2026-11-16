@@ -85,6 +85,9 @@ describe("normalizarUnidade (RF-11)", () => {
     expect(normalizarUnidade("Litros")).toBe("L");
     expect(normalizarUnidade("gramas")).toBe("g");
     expect(normalizarUnidade("und.")).toBe("un");
+    // "U" é atividade enzimática, e não pode ser confundido com "un" (itens).
+    expect(normalizarUnidade("U")).toBe("U");
+    expect(normalizarUnidade("un")).toBe("un");
   });
 
   it("devolve null para texto desconhecido ou vazio", () => {

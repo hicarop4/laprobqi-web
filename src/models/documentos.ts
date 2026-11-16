@@ -17,6 +17,29 @@ export interface ConfiguracaoDocumentos {
   atualizadoPor: string;
 }
 
+const DATA_HORA_ANDROID = /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/;
+
+/**
+ * Desfaz a troca de campos que o app Android grava ao salvar a pasta.
+ *
+ * Em `ConfigurarDocumentosActivity.executarSalvamento`, o Android chama o
+ * construtor `(url, ultimaAtualizacao, atualizadoPor, instrucoes)` com
+ * `(url, instrucoes, data, email)`: as instruções vão para
+ * `ultimaAtualizacao`, a data para `atualizadoPor` e o e-mail para
+ * `instrucoes`. O documento com o bug se reconhece pela data em
+ * `atualizadoPor` sem data em `ultimaAtualizacao`; os gravados pela web
+ * passam sem mudança.
+ */
+export function desfazerTrocaDoAndroid(c: ConfiguracaoDocumentos): ConfiguracaoDocumentos {
+  if (!DATA_HORA_ANDROID.test(c.atualizadoPor) || DATA_HORA_ANDROID.test(c.ultimaAtualizacao)) return c;
+  return {
+    urlPastaGoogleDrive: c.urlPastaGoogleDrive,
+    instrucoes: c.ultimaAtualizacao,
+    ultimaAtualizacao: c.atualizadoPor,
+    atualizadoPor: c.instrucoes,
+  };
+}
+
 /** `dd/MM/yyyy HH:mm` no horário do laboratório — o formato do Android. */
 export function dataHoraDoAndroid(instante: Date): string {
   const [ano, mes, dia] = dataNoLaboratorio(instante).split("-");

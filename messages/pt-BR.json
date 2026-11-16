@@ -297,6 +297,15 @@
       "manter": "Manter",
       "excluido": "Equipamento excluído.",
       "erroAcao": "Não foi possível concluir a ação. Tente novamente."
+    },
+    "adicionarPop": "Adicionar POP",
+    "pop": {
+      "titulo": "Adicionar POP",
+      "descricao": "Link do Procedimento Operacional Padrão de {nome}.",
+      "salvar": "Salvar POP",
+      "salvo": "POP de {nome} adicionado.",
+      "vazio": "Informe o link do POP.",
+      "erro": "Não foi possível salvar o POP."
     }
   },
   "estoque": {

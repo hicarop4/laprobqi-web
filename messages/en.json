@@ -297,6 +297,15 @@
       "manter": "Keep",
       "excluido": "Equipment deleted.",
       "erroAcao": "The action could not be completed. Please try again."
+    },
+    "adicionarPop": "Add SOP",
+    "pop": {
+      "titulo": "Add SOP",
+      "descricao": "Link to the Standard Operating Procedure of {nome}.",
+      "salvar": "Save SOP",
+      "salvo": "SOP for {nome} added.",
+      "vazio": "Enter the SOP link.",
+      "erro": "Could not save the SOP."
     }
   },
   "estoque": {

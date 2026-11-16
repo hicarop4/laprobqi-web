@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 
 import { modulosVisiveis, type Modulo } from "@/lib/modulos";
+import { Esqueleto } from "@/components/ui/esqueleto";
 import { isCoordenador } from "@/models/usuario";
 import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,9 @@ import { useModulosOcultos } from "@/hooks/use-modulos-ocultos";
 export function GradeModulos() {
   const t = useTranslations("inicio");
   const usuario = useAuthStore((s) => s.usuario);
-  const modulos = modulosVisiveis(isCoordenador(usuario), useModulosOcultos());
+  const ocultos = useModulosOcultos();
+  // Sem a lista de ocultos, um módulo escondido apareceria e logo sumiria.
+  const modulos = ocultos ? modulosVisiveis(isCoordenador(usuario), ocultos) : null;
 
   return (
     <>
@@ -29,7 +32,13 @@ export function GradeModulos() {
         {t("modulos")}
       </p>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {modulos.map((modulo) => (
+        {!modulos &&
+          [0, 1, 2, 3, 4, 5].map((i) => (
+            <li key={i} aria-hidden>
+              <Esqueleto className="h-[92px]" />
+            </li>
+          ))}
+        {modulos?.map((modulo) => (
           <li key={modulo.chave}>
             <CartaoModulo modulo={modulo} />
           </li>

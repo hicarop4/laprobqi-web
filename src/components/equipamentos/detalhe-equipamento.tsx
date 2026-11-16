@@ -97,7 +97,8 @@ export function DetalheEquipamento({ id }: { id: string }) {
     }
   }
 
-  if (carregando) return <Esqueleto className="h-80 max-w-[860px]" />;
+  // Sem as reservas, o status sairia "Disponível" e mudaria em seguida.
+  if (carregando || ativas === undefined) return <Esqueleto className="h-80 max-w-[860px]" />;
   if (erroCarregar) return <Alerta>{t("erroCarregar")}</Alerta>;
 
   const voltar = (

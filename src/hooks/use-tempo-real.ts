@@ -23,6 +23,10 @@ export interface EstadoTempoReal<T> {
  *
  * Uma falha síncrona (Firebase sem credenciais, RNF-04) vira `erro`, em vez de
  * derrubar a árvore de componentes.
+ *
+ * Quando `deps` muda (outro equipamento, outro período), os dados da escuta
+ * anterior são descartados na hora: a tela volta ao carregamento em vez de
+ * mostrar, por um instante, o conteúdo de antes como se fosse o novo.
  */
 export function useTempoReal<T>(
   assinar: (aoReceber: AoReceber<T>, aoFalhar: AoFalhar) => CancelarEscuta,
@@ -36,7 +40,7 @@ export function useTempoReal<T>(
 
   useEffect(() => {
     let ativo = true;
-    setEstado((anterior) => ({ ...anterior, carregando: true, erro: null }));
+    setEstado({ dados: undefined, carregando: true, erro: null });
 
     let cancelar: CancelarEscuta | undefined;
     try {

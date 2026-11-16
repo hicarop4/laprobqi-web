@@ -41,7 +41,7 @@ export function EnviosLaboratorio() {
     () => limitesDoPeriodo(inicio, fim, MAXIMO_DIAS_CONSULTA) !== null,
     [inicio, fim],
   );
-  const { dados, carregando, erro } = useTempoReal<EnvioChecklist[]>(
+  const { dados, carregando: carregandoEnvios, erro } = useTempoReal<EnvioChecklist[]>(
     (aoReceber, aoFalhar) => {
       if (!valido) {
         aoReceber([]);
@@ -53,7 +53,10 @@ export function EnviosLaboratorio() {
   );
   const envios = dados ?? [];
 
-  const { dados: membros } = useTempoReal(usuarioService.escutar, []);
+  const { dados: membros, erro: erroMembros } = useTempoReal(usuarioService.escutar, []);
+  // Espera os perfis também: o nome exibido é o do perfil, e sem ele a lista
+  // mostraria o nome gravado no envio e trocaria em seguida.
+  const carregando = carregandoEnvios || (membros === undefined && !erroMembros);
   const perfis = useMemo(
     () => new Map<string, Usuario>((membros ?? []).map((m) => [m.id, m])),
     [membros],

@@ -12,7 +12,7 @@ import { ITEM_INICIO, moduloDaRota } from "@/lib/modulos";
 import { ROTA_LOGIN } from "@/lib/redirecionamento";
 import { apagarCookieSessao } from "@/lib/sessao";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
-import { Esqueleto } from "@/components/ui/esqueleto";
+import { EsqueletoPagina } from "@/components/ui/esqueleto-pagina";
 import { variantesBotao } from "@/components/ui/botao";
 
 /** Tela para onde vai quem ainda não teve o cadastro liberado (RF-02). */
@@ -34,6 +34,7 @@ export const ROTA_AGUARDANDO = "/aguardando-aprovacao";
  */
 export function GuardaRota({ children }: { children: React.ReactNode }) {
   const t = useTranslations("acesso");
+  const tComum = useTranslations("comum");
   const router = useRouter();
   const caminho = usePathname();
   const usuario = useAuthStore((s) => s.usuario);
@@ -54,8 +55,12 @@ export function GuardaRota({ children }: { children: React.ReactNode }) {
 
   if (semSessao || pendente) return null;
 
+  // Enquanto o Firebase restaura a sessão e o perfil, não se sabe nem quem é
+  // a pessoa: nenhuma página é mostrada, só o esqueleto (em vez do fundo vazio
+  // ou de uma tela montada com o perfil errado).
+  if (carregando) return <EsqueletoPagina rotulo={tComum("carregando")} />;
+
   if (exigeCoordenador) {
-    if (carregando) return <Esqueleto className="h-64" />;
     if (!isCoordenador(usuario)) {
       return (
         <EstadoVazio

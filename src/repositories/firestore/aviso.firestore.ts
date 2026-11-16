@@ -5,7 +5,6 @@ import {
   deleteDoc,
   doc,
   limit,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -13,6 +12,7 @@ import {
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -38,7 +38,7 @@ export class AvisoRepositoryFirestore implements AvisoRepository {
   }
 
   escutar(limite: number, aoReceber: AoReceber<Aviso[]>, aoFalhar: AoFalhar): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(this.colecao, orderBy("criadoEm", "desc"), limit(limite)),
       (snap) =>
         aoReceber(snap.docs.map((d) => this.mapear(d.id, d.data({ serverTimestamps: "estimate" })))),

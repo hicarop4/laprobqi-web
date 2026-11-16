@@ -104,6 +104,12 @@ describe("validarPeriodo (RF-07)", () => {
     expect(validarPeriodo({ inicio: h(10), fim: h(9) }, agora)).toBe("fim-antes-do-inicio");
   });
 
+  it("recusa data inválida em vez de aceitar um período sem nenhum dia", () => {
+    const invalida = new Date(Number.NaN);
+    expect(validarPeriodo({ inicio: invalida, fim: h(10) }, agora)).toBe("fim-antes-do-inicio");
+    expect(validarPeriodo({ inicio: h(9), fim: invalida }, agora)).toBe("fim-antes-do-inicio");
+  });
+
   it("recusa início no passado ou agora", () => {
     expect(validarPeriodo({ inicio: h(8), fim: h(9) }, agora)).toBe("inicio-no-passado");
     expect(validarPeriodo({ inicio: h(7), fim: h(9) }, agora)).toBe("inicio-no-passado");

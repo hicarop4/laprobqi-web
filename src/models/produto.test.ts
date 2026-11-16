@@ -122,6 +122,10 @@ describe("arredondarQuantidade", () => {
   it("elimina o resíduo de ponto flutuante", () => {
     expect(arredondarQuantidade(0.1 + 0.2)).toBe(0.3);
   });
+
+  it("não transforma um número enorme em Infinity", () => {
+    expect(arredondarQuantidade(1e303)).toBe(1e303);
+  });
 });
 
 describe("vencido e temAlerta (RF-12)", () => {

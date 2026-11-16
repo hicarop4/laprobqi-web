@@ -109,12 +109,22 @@ describe("ProdutoService — entradas e saídas (RF-11)", () => {
 
   it("recusa quantidade zero, negativa ou não numérica", async () => {
     const { service } = montar();
-    for (const q of [0, -1, Number.NaN]) {
+    for (const q of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, 1e-7]) {
       await expect(service.registrarEntrada(PRODUTO, q, autor)).rejects.toBeInstanceOf(
         QuantidadeInvalidaError,
       );
       await expect(service.registrarSaida(PRODUTO, q, autor)).rejects.toBeInstanceOf(QuantidadeInvalidaError);
     }
+  });
+});
+
+describe("ProdutoService — totais extremos", () => {
+  it("recusa a entrada que estouraria o total para Infinity, sem gravar", async () => {
+    const { service, estado } = montar(Number.MAX_VALUE);
+    await expect(service.registrarEntrada(PRODUTO, Number.MAX_VALUE, autor)).rejects.toBeInstanceOf(
+      QuantidadeInvalidaError,
+    );
+    expect(estado.quantidade).toBe(Number.MAX_VALUE);
   });
 });
 

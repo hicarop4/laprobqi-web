@@ -41,8 +41,11 @@ export function codigoDaCategoria(codigo: unknown): CodigoCategoria {
  * livre, e o retorno dos usuários apontou a dúvida de a saída ser "1 pote ou
  * 1 g". A web só grava estes valores, e entradas e saídas são sempre na
  * unidade do produto.
+ *
+ * "U" é a unidade de atividade enzimática (ex.: DNase I, 1000 U), usada nas
+ * enzimas; não tem nada a ver com "un", que conta itens.
  */
-export const UNIDADES_PRODUTO = ["mg", "g", "kg", "mL", "L", "un"] as const;
+export const UNIDADES_PRODUTO = ["mg", "g", "kg", "mL", "L", "un", "U"] as const;
 
 export type UnidadeProduto = (typeof UNIDADES_PRODUTO)[number];
 
@@ -73,6 +76,8 @@ const SINONIMOS_UNIDADE: Record<string, UnidadeProduto> = {
   unid: "un",
   unidade: "un",
   unidades: "un",
+  // Atividade enzimática ("U" maiúsculo vira "u" na chave em minúsculas).
+  u: "U",
 };
 
 /**

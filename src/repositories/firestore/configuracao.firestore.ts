@@ -11,7 +11,7 @@ import { FirebaseError } from "firebase/app";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
-import type { ConfiguracaoDocumentos } from "@/models/documentos";
+import { desfazerTrocaDoAndroid, type ConfiguracaoDocumentos } from "@/models/documentos";
 import type { ConfiguracaoRepository } from "@/repositories/configuracao.repository";
 import type { AoFalhar, AoReceber, CancelarEscuta } from "@/repositories/tipos";
 
@@ -93,12 +93,13 @@ export class ConfiguracaoRepositoryFirestore implements ConfiguracaoRepository {
         const dados = snap.data();
         aoReceber(
           dados
-            ? {
+            ? // O Android grava estes campos trocados; ver desfazerTrocaDoAndroid.
+              desfazerTrocaDoAndroid({
                 urlPastaGoogleDrive: texto(dados["urlPastaGoogleDrive"]),
                 instrucoes: texto(dados["instrucoes"]),
                 ultimaAtualizacao: texto(dados["ultimaAtualizacao"]),
                 atualizadoPor: texto(dados["atualizadoPor"]),
-              }
+              })
             : null,
         );
       },

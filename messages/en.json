@@ -338,7 +338,8 @@
       "kg": "kg (kilogram)",
       "mL": "mL (millilitre)",
       "L": "L (litre)",
-      "un": "un (unit)"
+      "un": "un (unit)",
+      "U": "U (enzyme activity unit)"
     },
     "unidadeForaPadrao": "Unit “{unidade}” is not in the standard list. Edit the product to pick one.",
     "semValidade": "No expiry date",

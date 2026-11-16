@@ -5,7 +5,6 @@ import {
   deleteField,
   doc,
   getDoc,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -14,6 +13,7 @@ import {
   type Firestore,
   type DocumentData,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -120,7 +120,7 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
     aoReceber: AoReceber<Equipamento[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(this.colecao, orderBy("nome")),
       // O Firestore ordena por código Unicode e põe "Ácido" depois de "Zinco";
       // a ordem final é a alfabética do português.
@@ -139,7 +139,7 @@ export class EquipamentoRepositoryFirestore implements EquipamentoRepository {
     aoReceber: AoReceber<Equipamento | null>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       doc(this.colecao, id),
       (snap) => aoReceber(snap.exists() ? this.mapear(snap.id, snap.data()) : null),
       aoFalhar,

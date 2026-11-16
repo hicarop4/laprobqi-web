@@ -8,7 +8,6 @@ import { UsoEquipamentoRepositoryFirestore } from "./firestore/uso-equipamento.f
 import { ProdutoRepositoryFirestore } from "./firestore/produto.firestore";
 import { MovimentacaoEstoqueRepositoryFirestore } from "./firestore/movimentacao-estoque.firestore";
 import { AvisoRepositoryFirestore } from "./firestore/aviso.firestore";
-import { PresencaRepositoryFirestore } from "./firestore/presenca.firestore";
 import { SolicitacaoRepositoryFirestore } from "./firestore/solicitacao.firestore";
 import { ContaRepositoryFirebaseAuth } from "./firebase-auth/conta.firebase-auth";
 import type { ContaRepository } from "./conta.repository";
@@ -22,7 +21,6 @@ import type { UsuarioRepository } from "./usuario.repository";
 import type { ProdutoRepository } from "./produto.repository";
 import type { MovimentacaoEstoqueRepository } from "./movimentacao-estoque.repository";
 import type { AvisoRepository } from "./aviso.repository";
-import type { PresencaRepository } from "./presenca.repository";
 import type { SolicitacaoRepository } from "./solicitacao.repository";
 
 /**
@@ -45,6 +43,5 @@ export const repositorios = {
   movimentacoesEstoque:
     new MovimentacaoEstoqueRepositoryFirestore() as MovimentacaoEstoqueRepository,
   avisos: new AvisoRepositoryFirestore() as AvisoRepository,
-  presencas: new PresencaRepositoryFirestore() as PresencaRepository,
   solicitacoes: new SolicitacaoRepositoryFirestore() as SolicitacaoRepository,
 };

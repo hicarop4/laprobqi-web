@@ -1,7 +1,6 @@
 import {
   collection,
   doc,
-  onSnapshot,
   query,
   updateDoc,
   where,
@@ -9,6 +8,7 @@ import {
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -66,7 +66,7 @@ export class SolicitacaoRepositoryFirestore implements SolicitacaoRepository {
     aoReceber: AoReceber<SolicitacaoCoordenador[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(this.colecao, where("status", "==", StatusSolicitacao.PENDENTE)),
       (snap) => aoReceber(ordenarPorSolicitacao(snap.docs.map((d) => this.mapear(d.id, d.data())))),
       aoFalhar,

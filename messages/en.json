@@ -168,14 +168,12 @@
     "entreParaAcessar": "Sign in to access the laboratory modules.",
     "modulos": "Modules",
     "estatisticas": {
-      "presentes": "Present now",
       "equipEmUso": "Equipment in use",
       "reservados": "{n, plural, =0 {none booked} one {# booked} other {# booked}}",
       "falhaCarregar": "failed to load",
       "estoqueBaixo": "Low stock",
       "cadastrosPendentes": "Pending sign-ups",
       "vencendo": "{n, plural, =0 {none expired or expiring in 30 days} other {# expired or expiring in 30 days}}",
-      "presentesHoje": "{n, plural, =0 {no entries today} one {# entry today} other {# entries today}}",
       "pendentes": "Coordinator role requests"
     }
   },

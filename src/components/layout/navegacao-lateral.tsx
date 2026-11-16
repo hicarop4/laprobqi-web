@@ -10,6 +10,8 @@ import { ITEM_INICIO, modulosVisiveis } from "@/lib/modulos";
 import { Logo } from "@/components/layout/logo";
 import { IndicadorNavegacao } from "@/components/layout/indicador-navegacao";
 import { useModulosOcultos } from "@/hooks/use-modulos-ocultos";
+import { useAuthStore } from "@/stores/auth.store";
+import { Esqueleto } from "@/components/ui/esqueleto";
 
 /**
  * Navegação lateral do protótipo (256 px). Marca o item da rota atual e oculta
@@ -33,7 +35,11 @@ export function NavegacaoLateral({
   const tModulos = useTranslations("modulos");
   const tComum = useTranslations("comum");
   const caminho = usePathname();
-  const modulos = modulosVisiveis(ehCoordenador, useModulosOcultos());
+  const ocultos = useModulosOcultos();
+  // Sem saber o perfil e os módulos ocultos, a lista de itens seria um chute:
+  // o menu mostraria itens que logo em seguida sumiriam (ou apareceriam).
+  const carregandoSessao = useAuthStore((s) => s.carregando);
+  const modulos = ocultos && !carregandoSessao ? modulosVisiveis(ehCoordenador, ocultos) : null;
 
   const estiloItem = (ativo: boolean) =>
     cn(
@@ -56,9 +62,13 @@ export function NavegacaoLateral({
           <span className="block text-base font-extrabold tracking-wider text-vinho">
             LAPROBQI
           </span>
-          <span className="mt-0.5 block text-[10px] font-bold tracking-wide text-tinta-fraca">
-            {t(ehCoordenador ? "painelCoordenador" : "painelLaboratorio")}
-          </span>
+          {carregandoSessao ? (
+            <Esqueleto className="mt-1 h-2.5 w-24 rounded" />
+          ) : (
+            <span className="mt-0.5 block text-[10px] font-bold tracking-wide text-tinta-fraca">
+              {t(ehCoordenador ? "painelCoordenador" : "painelLaboratorio")}
+            </span>
+          )}
         </span>
       </Link>
 
@@ -74,7 +84,12 @@ export function NavegacaoLateral({
           <IndicadorNavegacao />
         </Link>
 
-        {modulos.map((modulo) => {
+        {!modulos &&
+          [0, 1, 2, 3, 4, 5].map((i) => (
+            <Esqueleto key={i} className="my-1 h-8 rounded-[11px]" />
+          ))}
+
+        {modulos?.map((modulo) => {
           const ativo = caminho.startsWith(modulo.href);
           const Icone = modulo.icone;
 

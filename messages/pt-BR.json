@@ -168,14 +168,12 @@
     "entreParaAcessar": "Entre para acessar os módulos do laboratório.",
     "modulos": "Módulos",
     "estatisticas": {
-      "presentes": "Presentes agora",
       "equipEmUso": "Equip. em uso",
       "reservados": "{n, plural, =0 {nenhum reservado} one {# reservado} other {# reservados}}",
       "falhaCarregar": "falha ao carregar",
       "estoqueBaixo": "Estoque baixo",
       "cadastrosPendentes": "Cadastros pend.",
       "vencendo": "{n, plural, =0 {nenhum vencido ou vencendo em 30 dias} other {# vencidos ou vencendo em 30 dias}}",
-      "presentesHoje": "{n, plural, =0 {nenhuma entrada hoje} one {# entrada hoje} other {# entradas hoje}}",
       "pendentes": "pedidos de perfil Coordenador"
     }
   },

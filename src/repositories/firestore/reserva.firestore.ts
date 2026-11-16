@@ -3,7 +3,6 @@ import {
   collection,
   doc,
   getDocs,
-  onSnapshot,
   query,
   serverTimestamp,
   updateDoc,
@@ -14,6 +13,7 @@ import {
   type QuerySnapshot,
   type WriteBatch,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -115,7 +115,7 @@ export class ReservaRepositoryFirestore implements ReservaRepository {
     aoReceber: AoReceber<Reserva[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(
         this.colecao,
         where("status", "==", StatusReserva.ATIVA),
@@ -132,7 +132,7 @@ export class ReservaRepositoryFirestore implements ReservaRepository {
     aoReceber: AoReceber<Reserva[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(
         this.colecao,
         where("usuarioId", "==", usuarioId),

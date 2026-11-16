@@ -1,12 +1,12 @@
 import {
   doc,
   getDoc,
-  onSnapshot,
   serverTimestamp,
   setDoc,
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 import { FirebaseError } from "firebase/app";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
@@ -52,7 +52,7 @@ export class ConfiguracaoRepositoryFirestore implements ConfiguracaoRepository {
   }
 
   escutarChecklist(aoReceber: AoReceber<string[] | null>, aoFalhar: AoFalhar): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       this.refChecklist,
       (snap) => aoReceber(this.mapear(snap.data())),
       (e) => (semPermissao(e) ? aoReceber(null) : aoFalhar(e)),
@@ -87,7 +87,7 @@ export class ConfiguracaoRepositoryFirestore implements ConfiguracaoRepository {
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
     const texto = (valor: unknown) => (typeof valor === "string" ? valor : "");
-    return onSnapshot(
+    return escutarConfirmado(
       this.refDocumentos,
       (snap) => {
         const dados = snap.data();
@@ -118,7 +118,7 @@ export class ConfiguracaoRepositoryFirestore implements ConfiguracaoRepository {
   }
 
   escutarModulosOcultos(aoReceber: AoReceber<string[]>, aoFalhar: AoFalhar): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       this.refModulos,
       (snap) => {
         const ocultos = snap.data()?.["ocultos"];

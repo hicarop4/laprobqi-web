@@ -56,7 +56,7 @@ export function PainelEquipamentos({ filtroInicial }: { filtroInicial?: StatusEx
         {visao === "equipamentos" ? (
           <ListaEquipamentos
             filtroInicial={filtroInicial}
-            reservas={reservas ?? []}
+            reservas={reservas}
             aoReservar={(equipamento, periodo) => setAlvo({ modo: "nova", equipamento, periodo })}
           />
         ) : (

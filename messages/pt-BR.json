@@ -338,7 +338,8 @@
       "kg": "kg (quilograma)",
       "mL": "mL (mililitro)",
       "L": "L (litro)",
-      "un": "un (unidade)"
+      "un": "un (unidade)",
+      "U": "U (unidade de atividade enzimática)"
     },
     "unidadeForaPadrao": "Unidade “{unidade}” fora da lista padronizada. Edite o produto para escolher uma.",
     "semValidade": "Sem validade",

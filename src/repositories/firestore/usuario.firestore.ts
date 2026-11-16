@@ -5,7 +5,6 @@ import {
   getDoc,
   getDocs,
   limit,
-  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
@@ -15,6 +14,7 @@ import {
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -113,7 +113,7 @@ export class UsuarioRepositoryFirestore implements UsuarioRepository {
     // Sem `orderBy("nome")` de propósito: o Firestore omite da consulta os
     // documentos que não têm o campo ordenado, e um perfil legado sem nome
     // sumiria da lista. Ordena-se em memória.
-    return onSnapshot(
+    return escutarConfirmado(
       this.colecao,
       (snap) =>
         aoReceber(

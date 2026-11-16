@@ -2,7 +2,6 @@ import {
   Timestamp,
   collection,
   doc,
-  onSnapshot,
   orderBy,
   query,
   setDoc,
@@ -10,6 +9,7 @@ import {
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -72,7 +72,7 @@ export class LogReservaRepositoryFirestore implements LogReservaRepository {
       where("dataHoraReserva", "<", Timestamp.fromDate(ate)),
       orderBy("dataHoraReserva", "desc"),
     );
-    return onSnapshot(
+    return escutarConfirmado(
       consulta,
       (snap) => aoReceber(snap.docs.map((d) => this.mapear(d.id, d.data()))),
       aoFalhar,

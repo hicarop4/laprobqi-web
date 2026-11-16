@@ -11,6 +11,7 @@ import { isCoordenador } from "@/models/usuario";
 import { Avatar } from "@/components/layout/selo-perfil";
 import { NavegacaoLateral } from "@/components/layout/navegacao-lateral";
 import { GuardaRota } from "@/components/layout/guarda-rota";
+import { Esqueleto } from "@/components/ui/esqueleto";
 import { Logo } from "@/components/layout/logo";
 import { ReconciliadorUso } from "@/components/layout/reconciliador-uso";
 import { BuscaGlobal } from "@/components/layout/busca-global";
@@ -85,20 +86,28 @@ export function ShellAplicacao({ children }: { children: React.ReactNode }) {
 
           <div className="flex-1" />
 
-          <div className="flex items-center gap-2.5">
-            <Avatar nome={nome} />
-            <div className="hidden leading-tight sm:block">
-              <div className="text-[13.5px] font-extrabold text-tinta">
-                {carregando ? tComum("carregando") : nome}
+          {/* Sem o perfil carregado, nada de nome nem de "Aluno" para um
+              Coordenador: só o esqueleto. */}
+          {carregando ? (
+            <div role="status" className="flex items-center gap-2.5">
+              <span className="sr-only">{tComum("carregando")}</span>
+              <Esqueleto className="h-10 w-10 rounded-full" />
+              <div className="hidden flex-col gap-1.5 sm:flex">
+                <Esqueleto className="h-3 w-24 rounded" />
+                <Esqueleto className="h-2.5 w-16 rounded" />
               </div>
-              {/* Sem o perfil carregado, não mostra "Aluno" para um Coordenador. */}
-              {!carregando && (
+            </div>
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <Avatar nome={nome} />
+              <div className="hidden leading-tight sm:block">
+                <div className="text-[13.5px] font-extrabold text-tinta">{nome}</div>
                 <div className="text-[11px] font-bold text-ouro-escuro">
                   {tPerfil(ehCoordenador ? "COORDENADOR" : "ALUNO")}
                 </div>
-              )}
+              </div>
             </div>
-          </div>
+          )}
         </header>
 
         <main className="rolagem-suave flex-1 overflow-auto p-5 sm:p-7">

@@ -513,10 +513,10 @@ Coordenador consulta por intervalo de `enviadoEm`, sem índice. Nome e e-mail
 gravados no envio são conferidos pelas regras, e a tela do Coordenador exibe o
 nome do perfil.
 
-A web **lê** `presencas_lab` para o relatório de presenças do Coordenador
-(RF-14). As strings do Android (`yyyy-MM-dd` + `HH:mm`) são interpretadas no
-horário de Brasília (`America/Sao_Paulo`), e as datas são exibidas nesse fuso,
-qualquer que seja o do computador — ver `src/models/presenca.ts`.
+A web não lê nem grava `presencas_lab`: o relatório do Coordenador (RF-14)
+passou a ser o histórico do estoque e das reservas. A coleção continua com o
+app Android, e a web só mantém as regras dela (para o Android seguir
+funcionando) e as presenças fictícias do `scripts/seed.ts`.
 
 ### 4. `produtos` — estoque mínimo
 

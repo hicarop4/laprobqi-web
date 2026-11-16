@@ -2,7 +2,6 @@ import {
   Timestamp,
   collection,
   doc,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -12,6 +11,7 @@ import {
   type Firestore,
   type QuerySnapshot,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -87,7 +87,7 @@ export class EnvioChecklistRepositoryFirestore implements EnvioChecklistReposito
     aoReceber: AoReceber<EnvioChecklist[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(
         this.colecao,
         where("usuarioId", "==", usuarioId),
@@ -105,7 +105,7 @@ export class EnvioChecklistRepositoryFirestore implements EnvioChecklistReposito
     aoReceber: AoReceber<EnvioChecklist[]>,
     aoFalhar: AoFalhar,
   ): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(
         this.colecao,
         where("enviadoEm", ">=", Timestamp.fromDate(de)),

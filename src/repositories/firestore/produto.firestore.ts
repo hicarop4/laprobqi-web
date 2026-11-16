@@ -4,7 +4,6 @@ import {
   deleteDoc,
   deleteField,
   doc,
-  onSnapshot,
   orderBy,
   query,
   runTransaction,
@@ -13,6 +12,7 @@ import {
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -148,7 +148,7 @@ export class ProdutoRepositoryFirestore implements ProdutoRepository {
   }
 
   escutarTodosProdutos(aoReceber: AoReceber<Produto[]>, aoFalhar: AoFalhar): CancelarEscuta {
-    return onSnapshot(
+    return escutarConfirmado(
       query(this.colecao, orderBy("nome")),
       // O Firestore ordena por código Unicode e põe "Ácido" depois de "Zinco";
       // a ordem final é a alfabética do português.

@@ -2,7 +2,6 @@ import {
   Timestamp,
   collection,
   doc,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -11,6 +10,7 @@ import {
   type DocumentData,
   type Firestore,
 } from "firebase/firestore";
+import { escutarConfirmado } from "@/repositories/firestore/escuta";
 
 import { FirebaseNaoConfiguradoError, db, firebaseConfigurado } from "@/lib/firebase";
 import { COLECOES } from "@/lib/collections";
@@ -71,7 +71,7 @@ export class MovimentacaoEstoqueRepositoryFirestore implements MovimentacaoEstoq
       where("dataHora", "<", Timestamp.fromDate(ate)),
       orderBy("dataHora", "desc"),
     );
-    return onSnapshot(
+    return escutarConfirmado(
       consulta,
       (snap) =>
         aoReceber(

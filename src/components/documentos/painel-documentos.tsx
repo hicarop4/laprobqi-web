@@ -103,13 +103,25 @@ export function PainelDocumentos() {
         <h2 id="documentos-pops" className="text-[16px] font-extrabold text-tinta">
           {t("pops.titulo")}
         </h2>
+        {/* 1 coluna no celular, 2 no tablet e 3 no desktop. */}
+        {!equipamentos && (
+          <ul aria-hidden className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <li key={i}>
+                <Esqueleto className="h-[72px]" />
+              </li>
+            ))}
+          </ul>
+        )}
         {equipamentos && pops.length === 0 && <EstadoVazio icone={FileText} titulo={t("pops.vazio")} />}
         {pops.length > 0 && (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {pops.map(({ equipamento: e, pop }) => (
               <li
                 key={e.id}
-                className="flex items-center rounded-cartao border border-contorno bg-white hover:border-vinho/40"
+                // min-w-0: sem isso o item da grade cresce com o nome e o
+                // truncamento não acontece.
+                className="flex min-w-0 items-center rounded-cartao border border-contorno bg-white hover:border-vinho/40"
               >
                 <a
                   href={pop}
@@ -123,7 +135,9 @@ export function PainelDocumentos() {
                   >
                     <FileText className="h-[18px] w-[18px]" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[14px] font-extrabold text-tinta">
+                  {/* Nome longo termina em reticências, numa linha só; o nome
+                      inteiro aparece ao passar o mouse. */}
+                  <span title={e.nome} className="min-w-0 flex-1 truncate text-[14px] font-extrabold text-tinta">
                     {e.nome}
                   </span>
                   <ExternalLink aria-hidden className="h-4 w-4 shrink-0 text-tinta-fraca" />

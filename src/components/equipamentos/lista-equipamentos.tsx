@@ -48,14 +48,17 @@ export const TOM_STATUS: Record<StatusExibido, SeloProps["tom"]> = {
  * memória sobre o que já chegou.
  */
 export function ListaEquipamentos({
-  reservas,
+  reservas: reservasRecebidas,
   aoReservar,
   filtroInicial = "TODOS",
 }: {
   /** Filtro de status já aplicado ao abrir (link do painel inicial). */
   filtroInicial?: StatusExibido | "TODOS";
-  /** Reservas ativas de todos, escutadas pelo painel. */
-  reservas: Reserva[];
+  /**
+   * Reservas ativas de todos, escutadas pelo painel; `undefined` enquanto
+   * chegam. Sem elas o status sairia "Disponível" para tudo e mudaria depois.
+   */
+  reservas: Reserva[] | undefined;
   aoReservar: (equipamento: Equipamento, periodo?: Periodo) => void;
 }) {
   const t = useTranslations("equipamentos");
@@ -65,7 +68,9 @@ export function ListaEquipamentos({
   const [filtro, setFiltro] = useState<StatusExibido | "TODOS">(filtroInicial);
   const [inicioBusca, setInicioBusca] = useState("");
   const [fimBusca, setFimBusca] = useState("");
-  const { dados, carregando, erro } = useTempoReal(equipamentoService.escutar, []);
+  const { dados, carregando: carregandoEquipamentos, erro } = useTempoReal(equipamentoService.escutar, []);
+  const carregando = carregandoEquipamentos || reservasRecebidas === undefined;
+  const reservas = useMemo(() => reservasRecebidas ?? [], [reservasRecebidas]);
   const coordenador = isCoordenador(useAuthStore((s) => s.usuario));
   // Equipamento cujo POP o Coordenador está cadastrando pelo atalho do cartão.
   const [popPara, setPopPara] = useState<Equipamento | null>(null);

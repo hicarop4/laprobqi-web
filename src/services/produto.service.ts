@@ -70,9 +70,22 @@ function validarDados<T extends DadosProduto>(dados: T): T {
   return { ...dados, nome, observacoes: dados.observacoes.trim() };
 }
 
+/**
+ * A quantidade movimentada, já arredondada como será gravada. Abaixo de
+ * 0,000001 o arredondamento a zera: a entrada ou saída não mudaria nada e só
+ * deixaria um registro vazio no histórico.
+ */
 function validarMovimentacao(quantidade: number): number {
-  if (!Number.isFinite(quantidade) || quantidade <= 0) throw new QuantidadeInvalidaError();
-  return quantidade;
+  if (!Number.isFinite(quantidade)) throw new QuantidadeInvalidaError();
+  const arredondada = arredondarQuantidade(quantidade);
+  if (arredondada <= 0) throw new QuantidadeInvalidaError();
+  return arredondada;
+}
+
+/** O total depois da movimentação, recusado se estourar o limite do número. */
+function totalFinito(valor: number): number {
+  if (!Number.isFinite(valor)) throw new QuantidadeInvalidaError();
+  return valor;
 }
 
 /**
@@ -182,7 +195,7 @@ export class ProdutoService {
   ): Promise<number> {
     const entrada = validarMovimentacao(quantidade);
     return this.alterar(produto, TipoMovimentacao.ENTRADA, autor, (atual) =>
-      arredondarQuantidade(atual + entrada),
+      totalFinito(arredondarQuantidade(atual + entrada)),
     );
   }
 

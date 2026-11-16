@@ -560,3 +560,161 @@ describe("mural de avisos", () => {
     await assertSucceeds(deleteDoc(ref));
   });
 });
+
+// ---------------------------------------------------------------------------
+// Casos extremos: se passar por outra pessoa e tomar equipamento alheio
+// ---------------------------------------------------------------------------
+
+describe("uso de equipamento: só com a própria reserva, deste equipamento, em andamento", () => {
+  /** Lote de quem tenta marcar `equipamento` como em uso pela `reservaId`. */
+  function iniciarUso(conta: Conta, equipamento: string, reservaId: string) {
+    const db = como(conta);
+    const lote = writeBatch(db);
+    lote.set(doc(db, `registros_uso/${reservaId}`), {
+      usuarioId: CONTAS[conta].uid,
+      equipamentoId: equipamento,
+      reservaId,
+      status: "EM_ANDAMENTO",
+    });
+    lote.update(doc(db, `equipamentos/${equipamento}`), { status: "EM_USO", usoAtualId: reservaId });
+    return lote.commit();
+  }
+
+  beforeEach(async () => {
+    // O outro aluno está usando o eq2 agora, pela reserva dele.
+    await ambiente.withSecurityRulesDisabled(async (contexto) => {
+      const db = banco(contexto);
+      await Promise.all([
+        setDoc(doc(db, "equipamentos/eq2"), {
+          id: "eq2",
+          nome: "Centrífuga",
+          status: "EM_USO",
+          usoAtualId: "r-outro-agora",
+          emManutencao: false,
+        }),
+        setDoc(doc(db, "reservas/r-outro-agora"), {
+          equipamentoId: "eq2",
+          usuarioId: "outro",
+          status: "ATIVA",
+          horaInicio: Timestamp.fromMillis(Date.now() - HORA_MS),
+          horaFim: Timestamp.fromMillis(Date.now() + HORA_MS),
+        }),
+        setDoc(doc(db, "registros_uso/r-outro-agora"), {
+          usuarioId: "outro",
+          equipamentoId: "eq2",
+          reservaId: "r-outro-agora",
+          status: "EM_ANDAMENTO",
+        }),
+        setDoc(doc(db, "reservas/r-cancelada"), {
+          equipamentoId: "eq2",
+          usuarioId: "aluno",
+          status: "CANCELADA",
+          horaInicio: Timestamp.fromMillis(Date.now() - HORA_MS),
+          horaFim: Timestamp.fromMillis(Date.now() + HORA_MS),
+        }),
+        // Reserva atual do aluno no eq2, que começa logo depois da do outro
+        // (horários colados): quem chega assume o equipamento.
+        setDoc(doc(db, "reservas/r-aluno-eq2"), {
+          equipamentoId: "eq2",
+          usuarioId: "aluno",
+          status: "ATIVA",
+          horaInicio: Timestamp.fromMillis(Date.now() - 60 * 1000),
+          horaFim: Timestamp.fromMillis(Date.now() + HORA_MS),
+        }),
+      ]);
+    });
+  });
+
+  it("não toma o equipamento com uma reserva de outro equipamento", async () => {
+    // r-agora é do aluno e está em andamento, mas é do eq1.
+    await assertFails(iniciarUso("aluno", "eq2", "r-agora"));
+  });
+
+  it("não toma o equipamento com uma reserva que ainda não começou", async () => {
+    await ambiente.withSecurityRulesDisabled(async (contexto) => {
+      await setDoc(doc(banco(contexto), "reservas/r-futura-eq2"), {
+        equipamentoId: "eq2",
+        usuarioId: "aluno",
+        status: "ATIVA",
+        horaInicio: Timestamp.fromMillis(Date.now() + 24 * HORA_MS),
+        horaFim: Timestamp.fromMillis(Date.now() + 25 * HORA_MS),
+      });
+    });
+    await assertFails(iniciarUso("aluno", "eq2", "r-futura-eq2"));
+  });
+
+  it("não toma o equipamento com uma reserva cancelada", async () => {
+    await assertFails(iniciarUso("aluno", "eq2", "r-cancelada"));
+  });
+
+  it("assume o equipamento com a própria reserva em andamento dele (horários colados)", async () => {
+    await assertSucceeds(iniciarUso("aluno", "eq2", "r-aluno-eq2"));
+  });
+});
+
+describe("ninguém escreve no histórico em nome de outra pessoa", () => {
+  const log = (usuarioId: string, usuarioNome: string) => ({
+    equipamentoId: "eq1",
+    equipamentoNome: "Autoclave",
+    usuarioId,
+    usuarioNome,
+    status: "ATIVA",
+  });
+
+  it("o Aluno registra log só com o próprio id e o próprio nome", async () => {
+    const db = como("aluno");
+    await assertSucceeds(addDoc(collection(db, "logs_reservas"), log("aluno", "Aluno")));
+    await assertFails(addDoc(collection(db, "logs_reservas"), log("outro", "Outro Aluno")));
+    await assertFails(addDoc(collection(db, "logs_reservas"), log("aluno", "Coordenadora")));
+  });
+
+  it("o Coordenador registra log ao agir na reserva de um membro", async () => {
+    await assertSucceeds(
+      addDoc(collection(como("coordenador"), "logs_reservas"), log("outro", "Outro Aluno")),
+    );
+  });
+
+  it("o Aluno não reserva com o nome de outra pessoa", async () => {
+    const db = como("aluno");
+    await assertFails(
+      addDoc(collection(db, "reservas"), { ...novaReserva("aluno"), usuarioNome: "Coordenadora" }),
+    );
+    await assertSucceeds(addDoc(collection(db, "reservas"), { ...novaReserva("aluno"), usuarioNome: "Aluno" }));
+  });
+
+  it("o Coordenador reserva com o nome do membro", async () => {
+    await assertSucceeds(
+      addDoc(collection(como("coordenador"), "reservas"), {
+        ...novaReserva("outro"),
+        usuarioNome: "Outro Aluno",
+      }),
+    );
+  });
+});
+
+describe("limites de tamanho do aviso com acentos e emoji", () => {
+  const aviso = (titulo: string, conteudo: string) => ({
+    titulo,
+    conteudo,
+    fixado: false,
+    autorId: "coord",
+    autorNome: "Coordenadora",
+    criadoEm: serverTimestamp(),
+  });
+
+  it("aceita título e texto no limite da tela, mesmo só com letras acentuadas", async () => {
+    const db = como("coordenador");
+    await assertSucceeds(addDoc(collection(db, "avisos"), aviso("ã".repeat(150), "ç".repeat(20000))));
+  });
+
+  it("aceita um título de 150 unidades da tela feito de emoji", async () => {
+    // "😀" conta 2 no `length` do JavaScript, que é o que a tela limita.
+    await assertSucceeds(addDoc(collection(como("coordenador"), "avisos"), aviso("😀".repeat(75), "ok")));
+  });
+
+  it("recusa passar do limite", async () => {
+    const db = como("coordenador");
+    await assertFails(addDoc(collection(db, "avisos"), aviso("a".repeat(151), "ok")));
+    await assertFails(addDoc(collection(db, "avisos"), aviso("ok", "a".repeat(20001))));
+  });
+});

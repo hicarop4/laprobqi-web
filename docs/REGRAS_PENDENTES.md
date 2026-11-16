@@ -45,6 +45,8 @@ propósito.
 | 14 | `solicitacoes_coordenador` | pedido só para o e-mail da própria conta, nascendo pendente; só o Coordenador e o próprio solicitante leem | auditoria | qualquer conta pede o perfil para um e-mail de terceiros, e aprovar cria a conta dele como Coordenador |
 | 15 | `reservas` | reservas de vários dias: campos do grupo conferidos na criação; dono encerra antes da hora cancelando os dias seguintes | BUG-01 | encerrar antes da hora falha ao cancelar um dia seguinte que começa em menos de 2 h, e um grupo com início inventado burla o prazo de 2 h |
 | 16 | `registros_uso` | o dono só atualiza o próprio registro enquanto está em andamento | BUG-03 | uma aba atrasada reabre um uso já encerrado e prende o equipamento em "Em uso" |
+| 17 | `equipamentos` e `registros_uso` | iniciar o uso exige uma reserva ativa do próprio usuário, deste equipamento e em andamento; o registro de uso precisa ser do mesmo equipamento da reserva | QA | um aluno toma de outra pessoa um equipamento em uso, usando qualquer reserva própria (cancelada, futura ou de outro equipamento), e cria registros de uso inventados no relatório |
+| 18 | `reservas` e `logs_reservas` | o membro grava reserva e log só com o próprio id e o nome do perfil (o Coordenador age em nome de membros) | QA | um aluno reserva exibindo o nome de outra pessoa no calendário e escreve no histórico em nome de outro membro |
 
 **Testes.** Todas as regras acima têm testes no emulador do Firestore, em
 [`tests/regras`](../tests/regras/firestore.rules.test.ts). Rode antes de
@@ -420,3 +422,79 @@ Registros antigos, com id aleatório, continuam valendo: a web procura o uso
 aberto pela reserva (`reservaId`), não pelo id.
 
 **Efeitos no Android.** Nenhum: o app só lista registros de uso.
+
+## 17. `equipamentos` e `registros_uso` — uso só com a reserva certa, na hora certa
+
+```diff
+  function iniciaUsoProprio() {
+    let uso = getAfter(.../registros_uso/$(request.resource.data.usoAtualId)).data;
++   let reserva = get(.../reservas/$(uso.reservaId)).data;
+    return ehMembro() && soStatusEUso() &&
+           request.resource.data.status == 'EM_USO' &&
+           uso.usuarioId == request.auth.uid &&
+           uso.equipamentoId == equipamentoId &&
+-          uso.status == 'EM_ANDAMENTO';
++          uso.status == 'EM_ANDAMENTO' &&
++          reserva.usuarioId == request.auth.uid &&
++          reserva.equipamentoId == equipamentoId &&
++          reserva.status == 'ATIVA' &&
++          reserva.horaInicio <= request.time + duration.value(5, 'm') &&
++          reserva.horaFim > request.time;
+  }
+
+  // registros_uso
+  allow create: if ehMembro() &&
+                   request.resource.data.usuarioId == request.auth.uid &&
+-                  get(.../reservas/$(...reservaId)).data.usuarioId == request.auth.uid;
++                  get(.../reservas/$(...reservaId)).data.usuarioId == request.auth.uid &&
++                  get(.../reservas/$(...reservaId)).data.equipamentoId == request.resource.data.equipamentoId;
+```
+
+**Por quê.** A regra do item 6 conferia só o registro de uso, e o registro só
+precisava apontar para *alguma* reserva do próprio aluno. Bastava uma reserva
+qualquer — cancelada, de semana que vem ou de outro equipamento — para marcar
+um equipamento como "Em uso" no próprio nome, tirando-o de quem o estava
+usando. Agora a reserva precisa ser do aluno, deste equipamento, estar ativa e
+em andamento. Reservas coladas (uma termina quando a outra começa) continuam
+funcionando: quem chega assume o equipamento. Os 5 minutos de folga cobrem o
+relógio do computador um pouco adiantado, já que a web inicia o uso pelo
+relógio local.
+
+**Efeitos no Android.** Nenhum: o app não grava `usoAtualId` nem registros de
+uso com reserva.
+
+## 18. `reservas` e `logs_reservas` — ninguém grava em nome de outra pessoa
+
+```diff
+  // reservas
+  allow create: if ehMembro() &&
+-                  (request.resource.data.usuarioId == request.auth.uid || isCoordinator()) &&
++                  (isCoordinator() || (
++                    request.resource.data.usuarioId == request.auth.uid &&
++                    nomeProprioOuAusente()
++                  )) &&
+                   ...
+
+  // logs_reservas
+- allow create: if ehMembro();
++ allow create: if ehMembro() &&
++                  (isCoordinator() || (
++                    request.resource.data.usuarioId == request.auth.uid &&
++                    nomeProprioOuAusente()
++                  ));
+```
+
+`nomeProprioOuAusente()` aceita o documento sem `usuarioNome` ou com o nome
+igual ao do perfil de quem grava.
+
+**Por quê.** O calendário e o relatório mostram o nome gravado na reserva e no
+log, não o do perfil. Um aluno reservava no próprio id exibindo o nome da
+Coordenadora, e qualquer membro escrevia no histórico em nome de outro. O
+Coordenador continua livre: ele reserva em nome de membros (Gestão) e
+registra as ações que faz nas reservas deles.
+
+**Efeitos no Android.** Nenhum no uso normal: o app grava a reserva e o log com
+o id e o nome do perfil de quem está logado. A exceção é o log de cancelamento
+de uma reserva feita *antes* de o Coordenador corrigir o nome do aluno: ele
+leva o nome antigo e é recusado. A reserva é cancelada mesmo assim; só esse
+log não é gravado.

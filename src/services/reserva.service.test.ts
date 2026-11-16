@@ -166,6 +166,23 @@ describe("ReservaService.alterar e cancelar (RF-08)", () => {
     expect(logs[0]?.observacao).toBe("Horário alterado");
   });
 
+  it("ao virar reserva de vários dias, grava o nome atual do perfil do dono", async () => {
+    // O Coordenador corrigiu o nome depois da reserva: as regras exigem o
+    // nome do perfil, então o nome antigo faria a gravação ser recusada.
+    const propria = reserva("r1", 3, 5, { usuarioNome: "Ana (nome antigo)" });
+    const { servico, substituidas } = montar([propria]);
+    await servico.alterar(ana, propria, { inicio: h(4), fim: h(50) }, agora);
+    expect(substituidas[0]?.nova.usuarioNome).toBe("Ana");
+  });
+
+  it("o Coordenador, ao alterar a reserva de um membro, mantém o nome do membro", async () => {
+    const coordenadora: Usuario = { ...ana, id: "c1", nome: "Coordenadora", nivelAcesso: NivelAcesso.COORDENADOR };
+    const daAna = reserva("r1", 3, 5);
+    const { servico, substituidas } = montar([daAna]);
+    await servico.alterar(coordenadora, daAna, { inicio: h(4), fim: h(50) }, agora);
+    expect(substituidas[0]?.nova).toMatchObject({ usuarioId: "u1", usuarioNome: "Ana" });
+  });
+
   it("recusa alteração que conflita com outra reserva", async () => {
     const propria = reserva("r1", 3, 5);
     const outra = reserva("r2", 6, 8, { usuarioId: "u2" });

@@ -28,6 +28,15 @@ service cloud.firestore {
              get(caminhoPerfil()).data.nivelAcesso == 'COORDENADOR';
     }
 
+    // O `usuarioNome` gravado (reserva, log) é o do perfil de quem grava. Sem
+    // isso, um aluno reservava em nome próprio exibindo o nome de outra pessoa
+    // — no calendário e no relatório, que mostram o nome gravado. A web e o
+    // Android preenchem o nome a partir do perfil; sem o campo, nada a conferir.
+    function nomeProprioOuAusente() {
+      return !('usuarioNome' in request.resource.data) ||
+             request.resource.data.usuarioNome == get(caminhoPerfil()).data.get('nome', '');
+    }
+
     // Coleção usuarios
     match /usuarios/{userId} {
       // Usuário lê o próprio documento — mesmo pendente ou rejeitado, pois é
@@ -102,13 +111,24 @@ service cloud.firestore {
 
       // Iniciar: o equipamento passa a EM_USO apontando para um registro aberto
       // deste usuário e deste equipamento, criado na mesma escrita (getAfter).
+      // O registro precisa vir de uma reserva ativa do usuário, NESTE
+      // equipamento e em andamento agora — senão qualquer reserva própria
+      // (cancelada, futura, de outro equipamento) servia para tomar o
+      // equipamento de quem o está usando. Os 5 min de folga cobrem o relógio
+      // do computador um pouco adiantado: a web inicia o uso pelo relógio local.
       function iniciaUsoProprio() {
         let uso = getAfter(/databases/$(database)/documents/registros_uso/$(request.resource.data.usoAtualId)).data;
+        let reserva = get(/databases/$(database)/documents/reservas/$(uso.reservaId)).data;
         return ehMembro() && soStatusEUso() &&
                request.resource.data.status == 'EM_USO' &&
                uso.usuarioId == request.auth.uid &&
                uso.equipamentoId == equipamentoId &&
-               uso.status == 'EM_ANDAMENTO';
+               uso.status == 'EM_ANDAMENTO' &&
+               reserva.usuarioId == request.auth.uid &&
+               reserva.equipamentoId == equipamentoId &&
+               reserva.status == 'ATIVA' &&
+               reserva.horaInicio <= request.time + duration.value(5, 'm') &&
+               reserva.horaFim > request.time;
       }
 
       // Encerrar: volta a DISPONIVEL, sem uso atual, e quem encerra é o dono do
@@ -137,7 +157,10 @@ service cloud.firestore {
       // Não se exige início no futuro aqui: o Android permite horários de
       // hoje já passados, e recusar quebraria o app (a web valida antes).
       allow create: if ehMembro() &&
-                       (request.resource.data.usuarioId == request.auth.uid || isCoordinator()) &&
+                       (isCoordinator() || (
+                         request.resource.data.usuarioId == request.auth.uid &&
+                         nomeProprioOuAusente()
+                       )) &&
                        request.resource.data.status == 'ATIVA' &&
                        request.resource.data.horaFim > request.resource.data.horaInicio &&
                        grupoValido();
@@ -204,10 +227,12 @@ service cloud.firestore {
       allow read: if ehMembro() &&
                      (resource.data.usuarioId == request.auth.uid || isCoordinator());
 
-      // Membro cria registros em seu nome, ligados a uma reserva sua (RF-09)
+      // Membro cria registros em seu nome, ligados a uma reserva sua do mesmo
+      // equipamento (RF-09) — senão o relatório mostraria usos inventados.
       allow create: if ehMembro() &&
                        request.resource.data.usuarioId == request.auth.uid &&
-                       get(/databases/$(database)/documents/reservas/$(request.resource.data.reservaId)).data.usuarioId == request.auth.uid;
+                       get(/databases/$(database)/documents/reservas/$(request.resource.data.reservaId)).data.usuarioId == request.auth.uid &&
+                       get(/databases/$(database)/documents/reservas/$(request.resource.data.reservaId)).data.equipamentoId == request.resource.data.equipamentoId;
 
       // Membro pode atualizar apenas seus registros em andamento (finalizar
       // uso). A web grava o registro com o id da reserva; uma segunda gravação
@@ -328,8 +353,14 @@ service cloud.firestore {
       // Membros podem ler
       allow read: if ehMembro();
 
-      // Membros podem criar logs
-      allow create: if ehMembro();
+      // Membros criam logs só em nome próprio (id e nome do perfil): o
+      // relatório confia neles. O Coordenador registra também as ações que faz
+      // nas reservas dos membros.
+      allow create: if ehMembro() &&
+                       (isCoordinator() || (
+                         request.resource.data.usuarioId == request.auth.uid &&
+                         nomeProprioOuAusente()
+                       ));
 
       // Apenas coordenadores podem atualizar/deletar
       allow update, delete: if isCoordinator();

@@ -17,32 +17,46 @@ import { Esqueleto } from "@/components/ui/esqueleto";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
 import { cn } from "@/lib/utils";
 
-/** Botão de filtro em pílula, como os de status dos equipamentos. */
+/**
+ * Botão de filtro em pílula, como os de status dos equipamentos.
+ *
+ * `dica` aparece num balão acima da pílula assim que o mouse passa por ela (ou
+ * o teclado a foca) — o `title` nativo do navegador demora cerca de um segundo
+ * e passa despercebido. O balão é só visual: quem usa leitor de tela recebe o
+ * mesmo texto dentro do botão.
+ */
 export function Pilula({
   ativa,
   onClick,
   children,
-  title,
+  dica,
 }: {
   ativa: boolean;
   onClick: () => void;
   children: React.ReactNode;
-  title?: string;
+  dica?: string;
 }) {
   return (
     <button
       type="button"
       aria-pressed={ativa}
       onClick={onClick}
-      title={title}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1.5 text-[12.5px] font-bold",
+        "group relative inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1.5 text-[12.5px] font-bold",
         ativa
           ? "border-vinho bg-vinho text-white"
           : "border-contorno-forte bg-white text-tinta-media hover:border-vinho/40",
       )}
     >
       {children}
+      {dica && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-tinta px-2.5 py-1.5 text-[12px] font-semibold text-white group-hover:block group-focus-visible:block"
+        >
+          {dica}
+        </span>
+      )}
     </button>
   );
 }
@@ -108,7 +122,7 @@ export function ListaProdutos({
               key={codigo}
               ativa={categoria === codigo}
               onClick={() => setCategoria(codigo)}
-              title={t(`categorias.${codigo}`)}
+              dica={t(`categorias.${codigo}`)}
             >
               <span
                 aria-hidden

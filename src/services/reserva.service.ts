@@ -183,7 +183,11 @@ export class ReservaService {
         equipamentoId: reserva.equipamentoId,
         equipamentoNome: reserva.equipamentoNome,
         usuarioId: reserva.usuarioId,
-        usuarioNome: reserva.usuarioNome,
+        // Quando o próprio dono altera, vai o nome atual do perfil, não o
+        // gravado na reserva antiga: as regras exigem o nome do perfil, e o
+        // Coordenador pode tê-lo corrigido depois. O Coordenador, ao alterar a
+        // reserva de um membro, mantém o nome do membro.
+        usuarioNome: reserva.usuarioId === usuario.id ? usuario.nome : reserva.usuarioNome,
         periodo,
       });
     }

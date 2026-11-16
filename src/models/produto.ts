@@ -153,7 +153,11 @@ export function lerQuantidade(texto: string): number | null {
  * somar 0,1 + 0,2 gravaria 0,30000000000000004 no banco.
  */
 export function arredondarQuantidade(valor: number): number {
-  return Math.round(valor * 1e6) / 1e6;
+  const escalado = valor * 1e6;
+  // Acima de ~1e302 a multiplicação estoura para Infinity; números desse
+  // tamanho já não têm casas decimais a arredondar.
+  if (!Number.isFinite(escalado)) return valor;
+  return Math.round(escalado) / 1e6;
 }
 
 /** Dias de antecedência para alertar sobre validade próxima (RF-12). */

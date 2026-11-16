@@ -184,6 +184,11 @@ export function validarPeriodo(
   periodo: Periodo,
   agora: Date = new Date(),
 ): MotivoPeriodoInvalido | null {
+  // Data inválida (NaN) passaria por todas as comparações abaixo, que dão
+  // falso com NaN, e o período seria aceito sem nenhum dia.
+  if (Number.isNaN(periodo.inicio.getTime()) || Number.isNaN(periodo.fim.getTime())) {
+    return "fim-antes-do-inicio";
+  }
   if (periodo.fim.getTime() <= periodo.inicio.getTime()) return "fim-antes-do-inicio";
   if (periodo.inicio.getTime() <= agora.getTime()) return "inicio-no-passado";
   if (dividirPorDia(periodo).length > MAXIMO_DIAS_RESERVA) return "longo-demais";

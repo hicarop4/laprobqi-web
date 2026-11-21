@@ -102,7 +102,12 @@ export class UsuarioService {
     return this.contas
       .enviarDefinicaoSenha(email)
       .then(() => true)
-      .catch(() => false);
+      .catch((e: unknown) => {
+        // Na Vercel, o mais comum é `auth/unauthorized-continue-uri`: o
+        // domínio do site não está nos domínios autorizados do Authentication.
+        console.error("Falha ao enviar o e-mail de definição de senha:", e);
+        return false;
+      });
   }
 
   /**

@@ -135,7 +135,11 @@ function LinhaMembro({
     try {
       await usuarioService.reenviarAcesso(membro.email);
       notificar(t("reenviado", { email: membro.email }));
-    } catch {
+    } catch (e) {
+      // O código do Firebase fica no console para o diagnóstico. Na Vercel, o
+      // mais comum é `auth/unauthorized-continue-uri`: o domínio do site não
+      // está em Authentication → Configurações → Domínios autorizados.
+      console.error("Falha ao reenviar o acesso:", e);
       notificar(t("falhaReenviar", { email: membro.email }), "erro");
     } finally {
       setEnviando(false);

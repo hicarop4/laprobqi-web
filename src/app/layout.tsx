@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTimeZone } from "next-intl/server";
 import { AuthProvider } from "@/providers/auth-provider";
 import { Notificador } from "@/components/ui/toast";
+import { ManterTitulo } from "@/components/layout/manter-titulo";
 import "./globals.css";
 
 /**
@@ -47,6 +48,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
           <AuthProvider>{children}</AuthProvider>
           <Notificador />
+          <ManterTitulo />
         </NextIntlClientProvider>
       </body>
     </html>

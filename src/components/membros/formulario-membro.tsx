@@ -16,7 +16,7 @@ import { Dialogo } from "@/components/ui/dialogo";
 import { Campo } from "@/components/ui/campo";
 import { Botao } from "@/components/ui/botao";
 import { Alerta } from "@/components/ui/alerta";
-import { notificar } from "@/components/ui/toast";
+import { DURACAO_SUCESSO_MS, notificar } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const ID_FORMULARIO = "formulario-membro";
@@ -82,9 +82,12 @@ export function FormularioMembro({ aberto, aoFechar }: { aberto: boolean; aoFech
         dados,
         coordenador.id,
       );
+      // Um segundo a mais que os outros avisos: a mensagem traz o e-mail
+      // para onde foi o link, e dá tempo de conferir.
       notificar(
         emailEnviado ? t("sucesso", { email: usuario.email }) : t("sucessoSemEmail"),
         emailEnviado ? "sucesso" : "erro",
+        { duracaoMs: DURACAO_SUCESSO_MS + 1000 },
       );
       reset();
       aoFechar();

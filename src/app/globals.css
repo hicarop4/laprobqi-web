@@ -82,6 +82,33 @@
 }
 
 @layer components {
+  /* Saída do aviso (toast): desce um pouco e some. Quem pediu ao sistema
+     menos movimento vê o aviso sumir sem deslizar. */
+  .toast-saida {
+    animation: toast-saida 0.2s ease-in forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-saida {
+      animation-name: toast-sumir;
+    }
+  }
+
+  @keyframes toast-saida {
+    to {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes toast-sumir {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+@layer components {
   /* Conteúdo do editor visual de avisos: o mesmo visual do aviso publicado
      (ver components/avisos/markdown.tsx), para o que se vê ao escrever ser
      o que vai para o mural. */

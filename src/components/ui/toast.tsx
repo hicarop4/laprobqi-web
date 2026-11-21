@@ -10,30 +10,48 @@ interface Notificacao {
   id: number;
   mensagem: string;
   tom: "sucesso" | "erro";
+  /** Animação de saída em andamento; some de vez ao fim dela. */
+  saindo: boolean;
+}
+
+interface OpcoesNotificacao {
+  /** Quanto tempo um aviso de sucesso fica na tela. */
+  duracaoMs?: number;
 }
 
 interface EstadoNotificacao {
   atual: Notificacao | null;
-  mostrar: (mensagem: string, tom: Notificacao["tom"]) => void;
+  mostrar: (mensagem: string, tom: Notificacao["tom"], opcoes?: OpcoesNotificacao) => void;
   esconder: (id: number) => void;
+  remover: (id: number) => void;
 }
 
-const DURACAO_SUCESSO_MS = 2200;
+/** Tempo padrão de um aviso de sucesso na tela. */
+export const DURACAO_SUCESSO_MS = 2200;
+/** Duração da animação de saída (`.toast-saida` em `globals.css`). */
+const DURACAO_SAIDA_MS = 200;
 let proximoId = 0;
 
 const useNotificacao = create<EstadoNotificacao>((set) => ({
   atual: null,
-  mostrar: (mensagem, tom) => {
+  mostrar: (mensagem, tom, { duracaoMs = DURACAO_SUCESSO_MS } = {}) => {
     const id = ++proximoId;
-    set({ atual: { id, mensagem, tom } });
+    set({ atual: { id, mensagem, tom, saindo: false } });
     // Erros ficam até a pessoa fechar: um aviso como "cadastro feito, mas o
     // e-mail não saiu" pede uma ação e não pode sumir antes de ser lido.
     if (tom === "sucesso") {
-      setTimeout(() => useNotificacao.getState().esconder(id), DURACAO_SUCESSO_MS);
+      setTimeout(() => useNotificacao.getState().esconder(id), duracaoMs);
     }
   },
-  // Só esconde se ainda for a mesma notificação — uma mais nova não some antes da hora.
-  esconder: (id) => set((s) => (s.atual?.id === id ? { atual: null } : s)),
+  // Começa a animação de saída e tira o aviso ao fim dela. Só age se ainda
+  // for a mesma notificação — uma mais nova não some antes da hora.
+  esconder: (id) => {
+    const { atual } = useNotificacao.getState();
+    if (atual?.id !== id || atual.saindo) return;
+    set({ atual: { ...atual, saindo: true } });
+    setTimeout(() => useNotificacao.getState().remover(id), DURACAO_SAIDA_MS);
+  },
+  remover: (id) => set((s) => (s.atual?.id === id ? { atual: null } : s)),
 }));
 
 /**
@@ -41,8 +59,12 @@ const useNotificacao = create<EstadoNotificacao>((set) => ({
  * chamado de qualquer lugar do cliente; o {@link Notificador} montado no
  * layout raiz é quem desenha. Sucesso some sozinho; erro fica até ser fechado.
  */
-export function notificar(mensagem: string, tom: Notificacao["tom"] = "sucesso"): void {
-  useNotificacao.getState().mostrar(mensagem, tom);
+export function notificar(
+  mensagem: string,
+  tom: Notificacao["tom"] = "sucesso",
+  opcoes?: OpcoesNotificacao,
+): void {
+  useNotificacao.getState().mostrar(mensagem, tom, opcoes);
 }
 
 /** Área fixa no rodapé onde o toast aparece. Montada uma única vez. */
@@ -58,7 +80,8 @@ export function Notificador() {
           key={atual.id}
           role={atual.tom === "erro" ? "alert" : "status"}
           className={cn(
-            "flex animate-entrada items-center gap-2.5 rounded-[13px] px-5 py-3 text-sm font-bold text-white shadow-painel",
+            "flex items-center gap-2.5 rounded-[13px] px-5 py-3 text-sm font-bold text-white shadow-painel",
+            atual.saindo ? "toast-saida" : "animate-entrada",
             atual.tom === "sucesso" ? "bg-aviso-fundo" : "pointer-events-auto bg-vinho-escuro pr-2.5",
           )}
         >
